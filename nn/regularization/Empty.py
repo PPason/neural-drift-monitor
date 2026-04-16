@@ -4,8 +4,8 @@ class Empty(Regularization):
     def __init__(self, l):
         super().__init__(l)
 
-    def get(self, weights):
+    def value(self, weights):
         return 0
 
-    def derivative(self, weights):
+    def backward(self, weights):
         return 0

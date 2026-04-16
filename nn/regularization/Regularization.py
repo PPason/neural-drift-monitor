@@ -5,9 +5,9 @@ class Regularization:
         self.l = l
 
     @abstractmethod
-    def get(self, weights):
+    def value(self, weights):
         pass
 
     @abstractmethod
-    def derivative(self, weights):
+    def backward(self, weights):
         pass

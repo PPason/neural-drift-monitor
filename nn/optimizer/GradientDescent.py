@@ -1,0 +1,10 @@
+from nn.optimizer.Optimizer import Optimizer
+
+class GradientDescent(Optimizer):
+
+    def __init__(self, learning_rate):
+        super().__init__(learning_rate)
+
+    def optimize(self, layer):
+        layer.weights -= self.learning_rate * layer.weights_grad
+        layer.biases -= self.learning_rate * layer.biases_grad

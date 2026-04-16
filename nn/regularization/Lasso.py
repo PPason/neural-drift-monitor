@@ -5,8 +5,8 @@ class Lasso(Regularization):
     def __init__(self, l):
         super().__init__(l)
 
-    def get(self, weights):
+    def value(self, weights):
         return self.l * np.sum(np.abs(weights))
 
-    def derivative(self, weights):
+    def backward(self, weights):
         return self.l * np.sign(weights)
