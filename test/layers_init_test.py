@@ -3,6 +3,7 @@ import numpy as np
 from nn.MLP import MLP
 
 X = np.array([[1, 2, 3], [4, 5, 6], [7, 8, 9], [1, 1, 1]])
+y = np.array([1,0,1,0]).reshape(-1, 1)
 
 #print(X.shape)
 
@@ -19,5 +20,6 @@ mlp.submit(X)
 
 #mlp.show_shapes()
 
-print(mlp._forward(X))
-#mlp._backward(X)
+#print(mlp._forward(X))
+mlp._forward(X)
+mlp._backward(y.T)

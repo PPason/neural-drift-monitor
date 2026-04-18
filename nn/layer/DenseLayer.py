@@ -8,13 +8,21 @@ class DenseLayer(Layer):
     def forward(self, z):
         self.z = z
         self.forward_cache = self.activation_function.value(self.weights @ z + self.biases)
-        print("smigam")
         return self.forward_cache
 
     def backward(self, grad_from_previous_layer):
-        grad = self.weights.T @ grad_from_previous_layer * self.activation_function.backward(self.forward_cache)
+
+        print(grad_from_previous_layer.shape)
+        print(self.weights.T.shape)
+        print(self.forward_cache.shape)
+        print(self.activation_function.backward(self.forward_cache).shape)
+
+        grad = grad_from_previous_layer * self.activation_function.backward(self.forward_cache)
+        grad_out = self.weights.T @ grad
+
+        print("Dense layer")
 
         self.weights_grad = (grad @ self.z.T) / self.m
         self.biases_grad = np.sum(grad, axis=1, keepdims=True) / self.m
 
-        return grad
+        return grad_out

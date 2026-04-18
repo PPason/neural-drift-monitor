@@ -11,10 +11,15 @@ class SigmoidLayer(Layer):
         return self.forward_cache
 
     def backward(self, grad_from_previous_layer):
-        delta = self.forward_cache - 1 # change to y
+        # grad_from_previous_layer = y
+        print(f"sigmoid layer: forward cache size (y_pred) {self.forward_cache.shape}")
+        print(f"y shape: {grad_from_previous_layer.shape}")
+        delta = self.forward_cache - grad_from_previous_layer
         grad = self.weights.T @ delta
 
-        self.weights_grad = (grad @ self.z.T) / self.m
-        self.biases_grad = np.sum(grad, axis=1, keepdims=True) / self.m
+        print("Sigmoid last layer")
+
+        self.weights_grad = (delta @ self.z.T) / self.m
+        self.biases_grad = np.sum(delta, axis=1, keepdims=True) / self.m
 
         return grad

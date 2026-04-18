@@ -91,10 +91,13 @@ class MLP:
 
         self.layers_initialized = True
 
-    def _backward(self, X):
-        grad = X.T
+    def _backward(self, y):
+        grad = y
+        i = 0
         for layer in reversed(self.layers):
+            print(i)
             grad = layer.backward(grad)
+            i += 1
 
     def _forward(self, X):
         value = X.T
@@ -109,7 +112,7 @@ class MLP:
 
         for epoch in range(self.n_epochs):
             self._forward(X)
-            self._backward(X)
+            self._backward(y)
 
             for layer in self.layers:
                 self.optimizer.optimize(layer)
