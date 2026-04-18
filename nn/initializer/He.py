@@ -11,4 +11,4 @@ class He(Initializer):
                                          np.sqrt(2/self.neurons_in_previous_layer),
                                          (self.neurons_in_layer, self.neurons_in_previous_layer)
                                          )
-        layer.biases = 0
+        layer.biases = np.zeros((self.neurons_in_layer, 1))

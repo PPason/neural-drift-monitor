@@ -1,7 +1,7 @@
 import numpy as np
 from nn.loss.LossFunction import LossFunction
 
-class CrossEntropy(LossFunction):
+class BinaryCrossEntropy(LossFunction):
 
     def value(self, y, y_pred):
         epsilon = 1e-7

@@ -8,18 +8,24 @@ from nn.initializer.He import He
 from nn.initializer.Xavier import Xavier
 from nn.layer.DenseLayer import DenseLayer
 from nn.layer.SigmoidLayer import SigmoidLayer
+from nn.loss.BinaryCrossEntropy import BinaryCrossEntropy
 from nn.optimizer.GradientDescent import GradientDescent
 
 class MLP:
-    def __init__(self, learning_rate, n_epochs, optimizer_name):
+    def __init__(self, learning_rate, threshold, n_epochs, optimizer_name, loss_name):
         self.n_epochs = n_epochs
-        self._initialize_optimizer(optimizer_name, learning_rate)
         self.optimizer = None
+        self._initialize_optimizer(optimizer_name, learning_rate)
         self.layers = []
+        self.threshold = threshold
         self.n_neurons_in_layers = []
         self.activation_functions = []
         self.initializers = []
         self.layers_initialized = False
+        self.errors = []
+        self.loss = None
+        self._initializer_loss_function(loss_name)
+        self.is_fitted = False
 
     def add_layer(self, n_neurons, activation_function, initializer):
         self.n_neurons_in_layers.append(n_neurons)
@@ -35,12 +41,13 @@ class MLP:
         for layer in self.layers:
             print(f"Layer {i}")
             print(f"weights: {layer.weights.shape}")
-            # bias = 0
-            # print(f"bias: {len(layer.biases)}")
+            print(f"bias: {layer.biases.shape}")
             i += 1
 
-    def submit(self, X):
-        self._initialize_layers(X)
+    def _initializer_loss_function(self, loss_name):
+        match loss_name:
+            case "binary cross entropy":
+                self.loss = BinaryCrossEntropy()
 
     def _initialize_optimizer(self, optimizer_name, learning_rate):
         match optimizer_name:
@@ -49,7 +56,6 @@ class MLP:
 
     def _initialize_layers(self, X):
         prev_neurons = X.shape[1]
-        m = X.shape[0]
         activation = None
         init = None
 
@@ -71,9 +77,8 @@ class MLP:
                     init = Xavier(prev_neurons, self.n_neurons_in_layers[i])
 
             if i == len(self.n_neurons_in_layers) - 1:
-                #print("last")
                 if self.activation_functions[i] == 'sigmoid':
-                    layer = SigmoidLayer(prev_neurons, self.n_neurons_in_layers[i], activation, m)
+                    layer = SigmoidLayer(prev_neurons, self.n_neurons_in_layers[i], activation)
                     init.initialize(layer)
                     self.layers.append(layer)
 
@@ -82,8 +87,7 @@ class MLP:
                     #self.layers.append(SoftmaxLayer(prev_neurons, neurons, activation, m))
 
             else:
-                #print("nie last")
-                layer = DenseLayer(prev_neurons, self.n_neurons_in_layers[i], activation, m)
+                layer = DenseLayer(prev_neurons, self.n_neurons_in_layers[i], activation)
                 init.initialize(layer)
                 self.layers.append(layer)
 
@@ -91,13 +95,10 @@ class MLP:
 
         self.layers_initialized = True
 
-    def _backward(self, y):
+    def _backward(self, y, batch_size):
         grad = y
-        i = 0
         for layer in reversed(self.layers):
-            print(i)
-            grad = layer.backward(grad)
-            i += 1
+            grad = layer.backward(grad, batch_size)
 
     def _forward(self, X):
         value = X.T
@@ -110,12 +111,20 @@ class MLP:
         if not self.layers_initialized:
             self._initialize_layers(X)
 
+        batch_size = X.shape[0]
+
         for epoch in range(self.n_epochs):
-            self._forward(X)
-            self._backward(y)
+            y_pred = self._forward(X)
+            self.errors.append(self.loss.value(y, y_pred))
+            self._backward(y, batch_size)
 
             for layer in self.layers:
                 self.optimizer.optimize(layer)
 
+        self.is_fitted = True
+        return self
+
     def predict(self, X):
-        pass
+        if self.is_fitted:
+            return self._forward(X).T > self.threshold
+        return None
