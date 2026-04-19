@@ -6,5 +6,9 @@ class Optimizer:
         self.learning_rate = learning_rate
 
     @abstractmethod
+    def initialize(self, layer):
+        pass
+
+    @abstractmethod
     def optimize(self, layer):
         pass

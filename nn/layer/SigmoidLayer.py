@@ -2,8 +2,8 @@ import numpy as np
 from nn.layer.Layer import Layer
 
 class SigmoidLayer(Layer):
-    def __init__(self, neurons_in_previous_layer, neurons_in_layer, activation_function):
-        super().__init__(neurons_in_previous_layer, neurons_in_layer, activation_function)
+    def __init__(self, neurons_in_previous_layer, neurons_in_layer, activation_function, optimizer):
+        super().__init__(neurons_in_previous_layer, neurons_in_layer, activation_function, optimizer)
 
     def forward(self, z):
         self.z = z

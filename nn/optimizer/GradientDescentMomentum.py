@@ -1,0 +1,21 @@
+import numpy as np
+from nn.optimizer.Optimizer import Optimizer
+
+class GradientDescentMomentum(Optimizer):
+
+    def __init__(self, learning_rate, momentum_coefficient):
+        super().__init__(learning_rate)
+        self.momentum_coefficient = momentum_coefficient
+        self.weights_momentum = None
+        self.biases_momentum = None
+
+    def initialize(self, layer):
+        self.weights_momentum = np.zeros(layer.weights.shape)
+        self.biases_momentum = np.zeros(layer.biases.shape)
+
+    def optimize(self, layer):
+        self.weights_momentum = self.momentum_coefficient * self.weights_momentum + self.learning_rate * layer.weights_grad
+        self.biases_momentum = self.momentum_coefficient * self.biases_momentum + self.learning_rate * layer.biases_grad
+
+        layer.weights -= self.weights_momentum
+        layer.biases -= self.biases_momentum

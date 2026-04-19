@@ -10,12 +10,17 @@ from nn.layer.DenseLayer import DenseLayer
 from nn.layer.SigmoidLayer import SigmoidLayer
 from nn.loss.BinaryCrossEntropy import BinaryCrossEntropy
 from nn.optimizer.GradientDescent import GradientDescent
+from nn.optimizer.GradientDescentMomentum import GradientDescentMomentum
+
 
 class MLP:
-    def __init__(self, learning_rate, threshold, n_epochs, optimizer_name, loss_name):
+    def __init__(self, learning_rate, threshold, n_epochs, optimizer_name, loss_name, momentum_coefficient=0):
         self.n_epochs = n_epochs
-        self.optimizer = None
-        self._initialize_optimizer(optimizer_name, learning_rate)
+        self.learning_rate = learning_rate
+        self.optimizer_name = optimizer_name
+        #self.optimizer = None
+        #self._initialize_optimizer(optimizer_name, learning_rate)
+        self.momentum_coefficient = momentum_coefficient
         self.layers = []
         self.threshold = threshold
         self.n_neurons_in_layers = []
@@ -49,17 +54,23 @@ class MLP:
             case "binary cross entropy":
                 self.loss = BinaryCrossEntropy()
 
-    def _initialize_optimizer(self, optimizer_name, learning_rate):
+    def _initialize_optimizer(self, optimizer_name, learning_rate, momentum_coefficient):
         match optimizer_name:
             case 'gd':
-                self.optimizer = GradientDescent(learning_rate=learning_rate)
+                return GradientDescent(learning_rate=learning_rate)
+            case 'gd momementum':
+                return GradientDescentMomentum(learning_rate=learning_rate, momentum_coefficient=momentum_coefficient)
+        return None
 
     def _initialize_layers(self, X):
         prev_neurons = X.shape[1]
         activation = None
         init = None
+        optimizer = None
 
         for i in range(len(self.n_neurons_in_layers)):
+            optimizer = self._initialize_optimizer(self.optimizer_name, self.learning_rate, self.momentum_coefficient)
+
             match self.activation_functions[i]:
                 case 'relu':
                    activation = Relu()
@@ -78,8 +89,9 @@ class MLP:
 
             if i == len(self.n_neurons_in_layers) - 1:
                 if self.activation_functions[i] == 'sigmoid':
-                    layer = SigmoidLayer(prev_neurons, self.n_neurons_in_layers[i], activation)
+                    layer = SigmoidLayer(prev_neurons, self.n_neurons_in_layers[i], activation, optimizer)
                     init.initialize(layer)
+                    layer.optimizer.initialize(layer)
                     self.layers.append(layer)
 
                 elif activation == 'softmax':
@@ -87,8 +99,9 @@ class MLP:
                     #self.layers.append(SoftmaxLayer(prev_neurons, neurons, activation, m))
 
             else:
-                layer = DenseLayer(prev_neurons, self.n_neurons_in_layers[i], activation)
+                layer = DenseLayer(prev_neurons, self.n_neurons_in_layers[i], activation, optimizer)
                 init.initialize(layer)
+                layer.optimizer.initialize(layer)
                 self.layers.append(layer)
 
             prev_neurons = self.n_neurons_in_layers[i]
@@ -119,7 +132,7 @@ class MLP:
             self._backward(y, batch_size)
 
             for layer in self.layers:
-                self.optimizer.optimize(layer)
+                layer.optimize()
 
         self.is_fitted = True
         return self
