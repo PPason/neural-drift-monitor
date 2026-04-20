@@ -1,9 +1,7 @@
 from abc import abstractmethod
 
 class Layer:
-    def __init__(self, neurons_in_previous_layer, neurons_in_layer, activation_function, optimizer):
-        self.neurons_in_previous_layer = neurons_in_previous_layer
-        self.neurons_in_layer = neurons_in_layer
+    def __init__(self, activation_function, optimizer):
         self.activation_function = activation_function
         self.weights = None
         self.biases = None
@@ -13,7 +11,6 @@ class Layer:
         self.z = None
         self.previous_a = None
         self.optimizer = optimizer
-        self.clip_threshold = 0.1
 
     @abstractmethod
     def forward(self, previous_a):

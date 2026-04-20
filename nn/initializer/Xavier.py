@@ -3,12 +3,9 @@ from nn.initializer.Initializer import Initializer
 
 class Xavier(Initializer):
 
-    def __init__(self, neurons_in_previous_layer, neurons_in_layer):
-        super().__init__(neurons_in_previous_layer, neurons_in_layer)
-
-    def initialize(self, layer):
+    def initialize(self, layer, neurons_in_previous_layer, neurons_in_layer):
         layer.weights = np.random.normal(0,
-                                         np.sqrt(1/self.neurons_in_previous_layer),
-                                         (self.neurons_in_previous_layer, self.neurons_in_layer)
+                                         np.sqrt(1/neurons_in_previous_layer),
+                                         (neurons_in_previous_layer, neurons_in_layer)
                                          )
-        layer.biases = np.zeros((1, self.neurons_in_layer))
+        layer.biases = np.zeros((1, neurons_in_layer))

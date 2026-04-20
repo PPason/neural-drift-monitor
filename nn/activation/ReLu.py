@@ -1,7 +1,7 @@
 import numpy as np
 from nn.activation.ActivationFunction import ActivationFunction
 
-class Relu(ActivationFunction):
+class ReLu(ActivationFunction):
 
     def value(self, z):
         return np.maximum(0, z)
