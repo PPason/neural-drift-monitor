@@ -3,7 +3,7 @@ from nn.activation.ActivationFunction import ActivationFunction
 class Linear(ActivationFunction):
 
     def value(self, z):
-        pass
+        return z
 
     def backward(self, z):
-        pass
+        return 1

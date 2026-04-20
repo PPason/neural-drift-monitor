@@ -19,6 +19,3 @@ class GradientDescentMomentum(Optimizer):
 
         layer.weights -= self.weights_momentum
         layer.biases -= self.biases_momentum
-
-    def clip(self):
-        pass

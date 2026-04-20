@@ -130,8 +130,7 @@ class MLP:
 
         for epoch in range(self.n_epochs):
             y_pred = self._forward(X)
-            print(y_pred.shape)
-            print(y.shape)
+
             error = self.loss.value(y, y_pred)
             self.errors.append(error)
 
@@ -140,7 +139,7 @@ class MLP:
             self._backward(grad, batch_size)
 
             for layer in self.layers:
-                #layer.clip()
+                layer.optimizer.clip(layer)
                 layer.optimize()
 
         self.is_fitted = True
@@ -148,6 +147,8 @@ class MLP:
 
     def predict(self, X):
         if self.is_fitted:
+            predictions = self._predict_forward(X)
             if self.activation_functions[-1] == 'sigmoid':
-                return self._predict_forward(X).T > self.threshold
+                return predictions > self.threshold
+            return predictions
         return None

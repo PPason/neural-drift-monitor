@@ -23,6 +23,3 @@ class Adam(Optimizer):
         # TO - DO
 
         self.t += 1
-
-    def clip(self):
-        pass
