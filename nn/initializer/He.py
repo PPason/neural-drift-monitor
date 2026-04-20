@@ -9,6 +9,6 @@ class He(Initializer):
     def initialize(self, layer):
         layer.weights = np.random.normal(0,
                                          np.sqrt(2/self.neurons_in_previous_layer),
-                                         (self.neurons_in_layer, self.neurons_in_previous_layer)
+                                         (self.neurons_in_previous_layer, self.neurons_in_layer)
                                          )
-        layer.biases = np.zeros((self.neurons_in_layer, 1))
+        layer.biases = np.zeros((1, self.neurons_in_layer))

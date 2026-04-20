@@ -1,0 +1,10 @@
+import numpy as np
+from nn.loss.LossFunction import LossFunction
+
+class MSE(LossFunction):
+
+    def value(self, y, y_pred):
+        return np.mean((y_pred - y)**2)
+
+    def backward(self, y, y_pred):
+        return 2*(y_pred - y)

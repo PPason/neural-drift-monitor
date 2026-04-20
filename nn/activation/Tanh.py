@@ -7,4 +7,4 @@ class Tanh(ActivationFunction):
         return np.tanh(z)
 
     def backward(self, z):
-        return 4/(np.exp(z) + np.exp(-z))**2
+        return 1 - np.tanh(z)**2

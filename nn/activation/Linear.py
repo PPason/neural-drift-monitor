@@ -1,11 +1,9 @@
-import numpy as np
 from nn.activation.ActivationFunction import ActivationFunction
 
-class Softmax(ActivationFunction):
+class Linear(ActivationFunction):
 
     def value(self, z):
-        z = np.clip(z, -500, 500)
-        # return TO- DO
+        pass
 
     def backward(self, z):
         pass
