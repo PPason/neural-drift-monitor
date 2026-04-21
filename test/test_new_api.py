@@ -16,6 +16,7 @@ from nn.loss.BinaryCrossEntropy import BinaryCrossEntropy
 from nn.loss.HuberLoss import HuberLoss
 from nn.loss.MAE import MAE
 from nn.loss.MSE import MSE
+from nn.optimizer.Adam import Adam
 from nn.optimizer.GradientDescent import GradientDescent
 
 random_state = 7
@@ -32,7 +33,7 @@ n_epochs = 300
 
 mlp = MLP(n_epochs)
 
-mlp.add_optimizer(GradientDescent(learning_rate=0.1))
+mlp.add_optimizer(Adam(0.001, 0.9, 0.999))
 mlp.add_loss_function(MSE())
 
 mlp.add_layer(16, ReLu(), He())

@@ -15,12 +15,26 @@ class Adam(Optimizer):
         self.name = 'Adam'
 
     def initialize(self, layer):
-        self.m_weights_momentum = np.zeros_like(layer.weights.shape)
-        self.m_biases_momentum = np.zeros_like(layer.biases.shape)
-        self.v_weights_momentum = np.zeros_like(layer.weights.shape)
-        self.v_biases_momentum = np.zeros_like(layer.biases.shape)
+        self.m_weights_momentum = np.zeros(layer.weights.shape)
+        self.m_biases_momentum = np.zeros(layer.biases.shape)
+        self.v_weights_momentum = np.zeros(layer.weights.shape)
+        self.v_biases_momentum = np.zeros(layer.biases.shape)
 
     def optimize(self, layer):
-        # TO - DO
+        self.m_weights_momentum = self.momentum_coefficient_1 * self.m_weights_momentum + (1 - self.momentum_coefficient_1) * layer.weights_grad
+        self.m_biases_momentum = self.momentum_coefficient_1 * self.m_biases_momentum + (1 - self.momentum_coefficient_1) * layer.biases_grad
+
+        self.v_weights_momentum = self.momentum_coefficient_2 * self.v_weights_momentum + (1 - self.momentum_coefficient_2) * layer.weights_grad**2
+        self.v_biases_momentum = self.momentum_coefficient_2 * self.v_biases_momentum + (1 - self.momentum_coefficient_2) * layer.biases_grad**2
+
+        m_weights_hat = self.m_weights_momentum / (1 - self.momentum_coefficient_1**self.t)
+        m_biases_hat = self.m_biases_momentum / (1 - self.momentum_coefficient_1**self.t)
+
+        v_weights_hat = self.v_weights_momentum / (1 - self.momentum_coefficient_2**self.t)
+        v_biases_hat = self.v_biases_momentum / (1 - self.momentum_coefficient_2**self.t)
+
+        epsilon = 1e-7
+        layer.weights -= self.learning_rate * m_weights_hat / (np.sqrt(v_weights_hat) + epsilon)
+        layer.biases -= self.learning_rate * m_biases_hat / (np.sqrt(v_biases_hat) + epsilon)
 
         self.t += 1

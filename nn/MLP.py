@@ -89,6 +89,33 @@ class MLP:
         self.is_fitted = True
         return self
 
+    def partial_fit(self, X, y):
+        if not self.optimizer and not self.loss_function_added:
+            return None
+
+        if not self.layers_initialized:
+            self._initialize_layers(X)
+
+        y = y.reshape(-1, 1)
+
+        batch_size = X.shape[0]
+
+        y_pred = self._forward(X)
+
+        error = self.loss.value(y, y_pred)
+        self.errors.append(error)
+
+        grad = self.loss.backward(y, y_pred)
+
+        self._backward(grad, batch_size)
+
+        for layer in self.layers:
+            layer.optimizer.clip(layer)
+            layer.optimize()
+
+        self.is_fitted = True
+        return self
+
     def predict(self, X):
         if self.is_fitted:
             predictions = self._predict_forward(X)
