@@ -30,23 +30,11 @@ class MLP:
         self.optimizer = optimizer
         self.optimizer_added = True
 
-    def show_layers(self):
-        for i in range(len(self.initializers)):
-            print(f"Layer {i}: {self.n_neurons_in_layers[i]}, {self.activation_functions[i]}, {self.initializers[i]}")
-
-    def show_shapes(self):
-        i = 0
-        for layer in self.layers:
-            print(f"Layer {i}")
-            print(f"weights: {layer.weights.shape}")
-            print(f"bias: {layer.biases.shape}")
-            i += 1
-
     def _initialize_layers(self, X):
         prev_neurons = X.shape[1]
 
         for i in range(len(self.n_neurons_in_layers)):
-            layer = DenseLayer(self.activation_functions[i], self.optimizer)
+            layer = DenseLayer(self.activation_functions[i], self.optimizer.copy())
             self.initializers[i].initialize(layer, prev_neurons, self.n_neurons_in_layers[i])
             layer.optimizer.initialize(layer)
             self.layers.append(layer)

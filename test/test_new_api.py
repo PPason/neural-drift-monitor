@@ -4,12 +4,17 @@ from sklearn.datasets import make_circles
 from sklearn.metrics import accuracy_score
 from sklearn.model_selection import train_test_split
 
+from debug.LayerInfo import LayerInfo
 from nn.MLP import MLP
 from nn.activation.ReLu import ReLu
 from nn.activation.Sigmoid import Sigmoid
+from nn.activation.Softplus import Softplus
+from nn.activation.Tanh import Tanh
 from nn.initializer.He import He
 from nn.initializer.Xavier import Xavier
 from nn.loss.BinaryCrossEntropy import BinaryCrossEntropy
+from nn.loss.HuberLoss import HuberLoss
+from nn.loss.MAE import MAE
 from nn.loss.MSE import MSE
 from nn.optimizer.GradientDescent import GradientDescent
 
@@ -23,19 +28,26 @@ X, y = make_circles(n_samples=500,
 X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.2, random_state=random_state)
 
-n_epochs = 1000
+n_epochs = 300
 
 mlp = MLP(n_epochs)
 
 mlp.add_optimizer(GradientDescent(learning_rate=0.1))
-mlp.add_loss_function(BinaryCrossEntropy())
+mlp.add_loss_function(MSE())
 
-mlp.add_layer(32, ReLu(), He())
 mlp.add_layer(16, ReLu(), He())
 mlp.add_layer(8, ReLu(), He())
-mlp.add_layer(1, Sigmoid(), Xavier())
+mlp.add_layer(1, Tanh(), Xavier())
+
+layer_info = LayerInfo(mlp)
+
+layer_info.show_layers_pre_fit()
 
 predictions = mlp.fit(X_train, y_train).predict(X_test)
+
+layer_info.show_layers_post_fit()
+layer_info.show_weights_and_bias_shapes()
+layer_info.show_weights_and_bias_grads_shapes()
 
 errors = mlp.errors
 

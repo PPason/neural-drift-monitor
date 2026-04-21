@@ -4,6 +4,7 @@ class GradientDescent(Optimizer):
 
     def __init__(self, learning_rate):
         super().__init__(learning_rate)
+        self.name = 'GradientDescent'
 
     def initialize(self, layer):
         return

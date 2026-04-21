@@ -4,6 +4,7 @@ from nn.layer.Layer import Layer
 class DenseLayer(Layer):
     def __init__(self, activation_function, optimizer):
         super().__init__(activation_function, optimizer)
+        self.name = 'DenseLayer'
 
     def forward(self, previous_a):
         self.previous_a = previous_a

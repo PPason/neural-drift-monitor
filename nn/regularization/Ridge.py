@@ -4,6 +4,7 @@ import numpy as np
 class Ridge(Regularization):
     def __init__(self, l):
         super().__init__(l)
+        self.name = 'Ridge'
 
     def value(self, weights):
         return self.l * np.sum(weights**2)

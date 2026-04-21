@@ -3,6 +3,7 @@ from nn.regularization.Regularization import Regularization
 class Empty(Regularization):
     def __init__(self, l):
         super().__init__(l)
+        self.name = 'Empty (no regularization)'
 
     def value(self, weights):
         return 0

@@ -3,14 +3,15 @@ from nn.loss.LossFunction import LossFunction
 
 class HuberLoss(LossFunction):
 
-    def __init__(self, delta):
+    def __init__(self, delta=1):
         super().__init__()
         self.delta = delta
+        self.name = 'HuberLoss'
 
     def value(self, y, y_pred):
-        return np.where(np.abs(y - y_pred) <= self.delta,
-                        0.5 * np.mean((y - y_pred)**2),
-                        np.mean(self.delta * np.abs(y - y_pred) - 0.5 * self.delta))
+        return np.mean(np.where(np.abs(y - y_pred) <= self.delta,
+                                0.5 * (y - y_pred) ** 2,
+                                self.delta * (np.abs(y - y_pred) - 0.5 * self.delta)))
 
     def backward(self, y, y_pred):
         return np.where(np.abs(y - y_pred) <= self.delta,

@@ -11,6 +11,7 @@ class Layer:
         self.z = None
         self.previous_a = None
         self.optimizer = optimizer
+        self.name = ''
 
     @abstractmethod
     def forward(self, previous_a):

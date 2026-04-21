@@ -4,6 +4,7 @@ import numpy as np
 class Lasso(Regularization):
     def __init__(self, l):
         super().__init__(l)
+        self.name = 'Lasso'
 
     def value(self, weights):
         return self.l * np.sum(np.abs(weights))

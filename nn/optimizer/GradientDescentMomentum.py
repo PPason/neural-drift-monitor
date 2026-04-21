@@ -8,6 +8,7 @@ class GradientDescentMomentum(Optimizer):
         self.momentum_coefficient = momentum_coefficient
         self.weights_momentum = None
         self.biases_momentum = None
+        self.name ='GradientDescentMomentum'
 
     def initialize(self, layer):
         self.weights_momentum = np.zeros(layer.weights.shape)

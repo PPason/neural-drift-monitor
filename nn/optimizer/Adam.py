@@ -12,6 +12,7 @@ class Adam(Optimizer):
         self.v_weights_momentum = None
         self.v_biases_momentum = None
         self.t = 1
+        self.name = 'Adam'
 
     def initialize(self, layer):
         self.m_weights_momentum = np.zeros_like(layer.weights.shape)
