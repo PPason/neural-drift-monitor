@@ -13,3 +13,6 @@ class He(Initializer):
                                          (neurons_in_previous_layer, neurons_in_layer)
                                          )
         layer.biases = np.zeros((1, neurons_in_layer))
+
+        layer.weights_grad = np.zeros((neurons_in_previous_layer, neurons_in_layer))
+        layer.biases_grad = np.zeros((1, neurons_in_layer))

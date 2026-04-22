@@ -1,3 +1,4 @@
+import copy
 from abc import abstractmethod
 
 class Regularization:
@@ -12,3 +13,6 @@ class Regularization:
     @abstractmethod
     def backward(self, weights):
         pass
+
+    def copy(self):
+        return copy.deepcopy(self)
