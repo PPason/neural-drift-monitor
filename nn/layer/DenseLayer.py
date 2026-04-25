@@ -2,8 +2,8 @@ import numpy as np
 from nn.layer.Layer import Layer
 
 class DenseLayer(Layer):
-    def __init__(self, activation_function, optimizer):
-        super().__init__(activation_function, optimizer)
+    def __init__(self, activation_function, optimizer ,regularization):
+        super().__init__(activation_function, optimizer, regularization)
         self.name = 'DenseLayer'
 
     def forward(self, previous_a):
@@ -23,7 +23,7 @@ class DenseLayer(Layer):
         grad = previous_grad * self.activation_function.backward(self.z)
         grad_out = grad @ self.weights.T
 
-        self.weights_grad = (self.previous_a.T @ grad) / batch_size
+        self.weights_grad = (self.previous_a.T @ grad) / batch_size + self.regularization.backward(self.weights)
         self.biases_grad = np.sum(grad, axis=0, keepdims=True) / batch_size
 
         return grad_out

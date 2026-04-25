@@ -2,6 +2,7 @@ import numpy as np
 from nn.layer.DenseLayer import DenseLayer
 from nn.regularization.Empty import Empty
 
+
 class MLP:
     def __init__(self,n_epochs=100, threshold=0.5):
         self.n_epochs = n_epochs
@@ -13,10 +14,13 @@ class MLP:
         self.layers_initialized = False
         self.optimizer_added = False
         self.loss_function_added = False
+        self.regularization_added = False
         self.errors = []
         self.loss = None
         self.is_fitted = False
         self.optimizer = None
+        self.weights = []
+        self.regularization = None
 
     def add_layer(self, n_neurons, activation_function, initializer):
         self.n_neurons_in_layers.append(n_neurons)
@@ -31,11 +35,20 @@ class MLP:
         self.optimizer = optimizer
         self.optimizer_added = True
 
+    def add_regularization(self, regularization):
+        self.regularization = regularization
+        self.regularization_added = True
+
     def _initialize_layers(self, X):
         prev_neurons = X.shape[1]
 
+        if not self.regularization_added:
+            self.regularization = Empty(0)
+
+        self.loss.set_regularization(self.regularization)
+
         for i in range(len(self.n_neurons_in_layers)):
-            layer = DenseLayer(self.activation_functions[i], self.optimizer.copy())
+            layer = DenseLayer(self.activation_functions[i], self.optimizer.copy(), self.regularization)
             self.initializers[i].initialize(layer, prev_neurons, self.n_neurons_in_layers[i])
             layer.optimizer.initialize(layer)
             self.layers.append(layer)
@@ -62,6 +75,14 @@ class MLP:
 
         return value
 
+    def _collect_weights(self):
+        weights = []
+
+        for layer in self.layers:
+            weights.append(np.ravel(layer.weights))
+
+        return weights
+
     def fit(self, X, y):
         if not self.optimizer and not self.loss_function_added:
             return None
@@ -74,8 +95,12 @@ class MLP:
         batch_size = X.shape[0]
 
         for epoch in range(self.n_epochs):
+
+            weights = self._collect_weights()
+
             y_pred = self._forward(X)
 
+            self.loss.set_weights(np.concatenate(weights))
             error = self.loss.value(y, y_pred)
             self.errors.append(error)
 
@@ -103,6 +128,9 @@ class MLP:
 
         y_pred = self._forward(X)
 
+        self.weights = self._collect_weights()
+
+        self.loss.set_weights(np.concatenate(self.weights))
         error = self.loss.value(y, y_pred)
         self.errors.append(error)
 
@@ -120,7 +148,5 @@ class MLP:
     def predict(self, X):
         if self.is_fitted:
             predictions = self._predict_forward(X)
-            #if self.activation_functions[-1] == 'sigmoid':
             return predictions > self.threshold
-            #return predictions
         return None

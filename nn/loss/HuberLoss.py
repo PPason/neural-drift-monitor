@@ -11,7 +11,7 @@ class HuberLoss(LossFunction):
     def value(self, y, y_pred):
         return np.mean(np.where(np.abs(y - y_pred) <= self.delta,
                                 0.5 * (y - y_pred) ** 2,
-                                self.delta * (np.abs(y - y_pred) - 0.5 * self.delta)))
+                                self.delta * (np.abs(y - y_pred) - 0.5 * self.delta))) + self.regularization.value(self.weights)
 
     def backward(self, y, y_pred):
         return np.where(np.abs(y - y_pred) <= self.delta,
