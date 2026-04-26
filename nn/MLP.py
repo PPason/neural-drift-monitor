@@ -2,7 +2,6 @@ import numpy as np
 from nn.layer.DenseLayer import DenseLayer
 from nn.regularization.Empty import Empty
 
-
 class MLP:
     def __init__(self,n_epochs=100, threshold=0.5):
         self.n_epochs = n_epochs

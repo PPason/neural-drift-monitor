@@ -1,24 +1,13 @@
 import numpy as np
 import matplotlib.pyplot as plt
-from sklearn.datasets import make_circles, make_moons
-from sklearn.metrics import accuracy_score
-from sklearn.model_selection import train_test_split
+from sklearn.datasets import make_circles
 
-from debug.LayerInfo import LayerInfo
 from nn.MLP import MLP
 from nn.activation.ReLu import ReLu
 from nn.activation.Sigmoid import Sigmoid
-from nn.activation.Softplus import Softplus
-from nn.activation.Tanh import Tanh
-from nn.activation.LeakyReLu import LeakyReLu
 from nn.initializer.He import He
 from nn.initializer.Xavier import Xavier
 from nn.loss.BinaryCrossEntropy import BinaryCrossEntropy
-from nn.loss.HuberLoss import HuberLoss
-from nn.loss.MAE import MAE
-from nn.loss.MSE import MSE
-from nn.optimizer.Adam import Adam
-from nn.optimizer.GradientDescent import GradientDescent
 
 from matplotlib.animation import FuncAnimation
 
