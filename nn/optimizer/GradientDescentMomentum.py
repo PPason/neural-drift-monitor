@@ -3,8 +3,8 @@ from nn.optimizer.Optimizer import Optimizer
 
 class GradientDescentMomentum(Optimizer):
 
-    def __init__(self, learning_rate=0.001, momentum_coefficient=0.9):
-        super().__init__(learning_rate)
+    def __init__(self, learning_rate=0.001, momentum_coefficient=0.9, clip_threshold=1):
+        super().__init__(learning_rate, clip_threshold)
         self.momentum_coefficient = momentum_coefficient
         self.weights_momentum = None
         self.biases_momentum = None

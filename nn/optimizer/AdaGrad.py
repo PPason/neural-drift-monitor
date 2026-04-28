@@ -2,8 +2,8 @@ import numpy as np
 from nn.optimizer.Optimizer import Optimizer
 
 class AdaGrad(Optimizer):
-    def __init__(self, learning_rate=0.01):
-        super().__init__(learning_rate)
+    def __init__(self, learning_rate=0.01, clip_threshold=1):
+        super().__init__(learning_rate, clip_threshold)
         self.name = 'AdaGrad'
         self.G_weights = None
         self.G_biases = None

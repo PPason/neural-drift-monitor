@@ -2,8 +2,8 @@ from nn.optimizer.Optimizer import Optimizer
 
 class GradientDescent(Optimizer):
 
-    def __init__(self, learning_rate=0.001):
-        super().__init__(learning_rate)
+    def __init__(self, learning_rate=0.001, clip_threshold=1):
+        super().__init__(learning_rate, clip_threshold)
         self.name = 'GradientDescent'
 
     def initialize(self, layer):

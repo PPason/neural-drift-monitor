@@ -3,8 +3,8 @@ import numpy as np
 from nn.optimizer.Optimizer import Optimizer
 
 class RMSprop(Optimizer):
-    def __init__(self, learning_rate=0.001, gamma=0.9):
-        super().__init__(learning_rate)
+    def __init__(self, learning_rate=0.001, gamma=0.9, clip_threshold=1):
+        super().__init__(learning_rate, clip_threshold)
         self.gamma = gamma
         self.name = 'RMSprop'
         self.ema_weights = None

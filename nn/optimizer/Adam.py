@@ -3,8 +3,8 @@ from nn.optimizer.Optimizer import Optimizer
 
 class Adam(Optimizer):
 
-    def __init__(self, learning_rate=0.001, momentum_coefficient_1=0.9, momentum_coefficient_2=0.999):
-        super().__init__(learning_rate)
+    def __init__(self, learning_rate=0.001, momentum_coefficient_1=0.9, momentum_coefficient_2=0.999, clip_threshold=1):
+        super().__init__(learning_rate, clip_threshold)
         self.momentum_coefficient_1 = momentum_coefficient_1
         self.momentum_coefficient_2 = momentum_coefficient_2
         self.m_weights_momentum = None

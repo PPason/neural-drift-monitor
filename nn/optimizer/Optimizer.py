@@ -5,7 +5,7 @@ import numpy as np
 
 class Optimizer:
 
-    def __init__(self, learning_rate, clip_threshold=0.1):
+    def __init__(self, learning_rate, clip_threshold):
         self.learning_rate = learning_rate
         self.clip_threshold = clip_threshold
         self.name = ''
