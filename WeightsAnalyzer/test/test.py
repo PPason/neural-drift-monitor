@@ -25,13 +25,13 @@ from nn.regularization.Ridge import Ridge
 
 n_chunks = 500
 
-stream = StreamGenerator(n_chunks=n_chunks, chunk_size=300, n_drifts=1, random_state=13)
+stream = StreamGenerator(n_chunks=n_chunks, chunk_size=300, n_drifts=2, random_state=13)
 
 mlp = MLP()
 
-mlp.add_optimizer(Adam())
+mlp.add_optimizer(GradientDescentMomentum(learning_rate=0.1))
 mlp.add_loss_function(MSE())
-mlp.add_regularization(Ridge())
+#mlp.add_regularization(Ridge())
 
 mlp.add_layer(32, ReLu(), He())
 mlp.add_layer(16, ReLu(), He())
@@ -43,14 +43,16 @@ accuracies = []
 
 first = True
 
-analyzer = Analyzer(5)
+analyzer = Analyzer(n_layers=5)
 
 for n_chunk in range(n_chunks):
     X_chunk, y_chunk = stream.get_chunk()
 
     if first:
+        analyzer.ultra_precise_initial_analyze(mlp.initializer_layers_manually_and_get_weights(X_chunk))
         mlp.partial_fit(X_chunk, y_chunk)
         first = False
+        analyzer.initial_analyze(mlp.weights)
         continue
 
     predictions = mlp.predict(X_chunk)
@@ -65,17 +67,24 @@ errors = mlp.errors
 velocities = analyzer.get_velocities()
 accelerations = analyzer.get_accelerations()
 
-fig, ax = plt.subplots(nrows=1, ncols=2)
+fig, ax = plt.subplots(nrows=1, ncols=1)
 fig1, ax1 = plt.subplots(nrows=5, ncols=2)
 
-ax[0].plot(np.arange(1,n_chunks), accuracies)
-ax[1].plot(np.arange(n_chunks), errors)
+#ax[0].plot(np.arange(1,n_chunks), accuracies)
+ax.plot(np.arange(n_chunks), errors)
+ax.set_title("Loss over n batch")
+ax.set_xlabel("n batch")
+ax.set_ylabel("loss")
 
 for i in range(5):
-    ax1[i][0].plot(np.arange(n_chunks - 1), velocities[i, :])
-    ax1[i][1].plot(np.arange(n_chunks - 1), accelerations[i, :])
+    ax1[i][0].plot(np.arange(n_chunks), velocities[i, :])
+    ax1[i][1].plot(np.arange(n_chunks), accelerations[i, :])
+    ax1[i][0].set_title(f"Layer {i}")
+    ax1[i][1].set_xlabel(f"n Batch")
 
-    ax1[i][0].set_ylim([np.min(velocities[i, :]), np.max(velocities[i, 2:])])
-    ax1[i][1].set_ylim([np.min(accelerations[i, :]), np.max(accelerations[i, 2:])])
+    ax1[i][0].set_ylim([np.min(velocities[i, :]), np.max(velocities[i, :])])
+    ax1[i][1].set_ylim([np.min(accelerations[i, :]), np.max(accelerations[i, :])])
+    ax1[i][0].set_title(f"Layer {i}")
+    ax1[i][1].set_xlabel(f"n Batch")
 
 plt.show()

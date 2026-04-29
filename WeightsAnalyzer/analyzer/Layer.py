@@ -15,17 +15,22 @@ class Layer:
         self.velocities = []
         self.accelerations = []
 
-    def set_new(self, weights):
+    def update_weights(self, weights):
         if not self._weights_inited:
             self._init_weights(weights.shape)
 
         self._prev_weights = self._weights.copy()
         self._weights = weights.copy()
 
-        #print(f"prev_wagi:layer {self.n_of_layer} {self._prev_weights}")
-        #print(f"wagi: layer {self.n_of_layer} {self._weights}")
-        #print(self._prev_weights == self._weights)
+    def ultra_precise_init_update(self, weights):
+        self._prev_weights = weights.copy()
 
+    def init_update(self, weights):
+        self._weights = weights.copy()
+        self._weights_inited = True
+        self._initial_velocity_and_acceleration()
+
+    # will happen if you haven't used init_update
     def _init_weights(self, weights_shape):
         self._prev_weights = np.zeros(weights_shape)
         self._weights = np.zeros(weights_shape)
@@ -36,21 +41,32 @@ class Layer:
         self._v = velocity
         self._prev_v = tmp
 
-    def velocity(self):
-
-        #print(f"{self.n_of_layer}, v: {self._v}")
-        #print(f"{self.n_of_layer}, prev_vi: {self._prev_v}")
-
-        #print(self._weights == self._prev_weights)
-
-        velocity = np.linalg.norm(self._weights - self._prev_weights)
-
-        #print(f"layer n_of_layer: {self.n_of_layer}, velocity: {velocity}")
+    def _initial_velocity_and_acceleration(self):
+        if self._prev_weights is None:
+            velocity = np.linalg.norm(self._weights - 0)
+        else:
+            velocity = np.linalg.norm(self._weights - self._prev_weights)
 
         self.velocities.append(velocity)
 
         self._update_velocities(velocity)
 
+        acceleration = self._v - self._prev_v
+        self.accelerations.append(acceleration)
+
+        return velocity
+
+    def velocity(self):
+        velocity = np.linalg.norm(self._weights - self._prev_weights)
+
+        self.velocities.append(velocity)
+
+        self._update_velocities(velocity)
+
+        return velocity
+
     def acceleration(self):
-        a = self._v - self._prev_v
-        self.accelerations.append(a)
+        acceleration = self._v - self._prev_v
+        self.accelerations.append(acceleration)
+
+        return acceleration

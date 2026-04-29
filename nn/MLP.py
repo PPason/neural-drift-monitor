@@ -56,6 +56,12 @@ class MLP:
 
         self.layers_initialized = True
 
+    # TO - DO / for more precise Analyzer
+    def initializer_layers_manually_and_get_weights(self, X):
+        self._initialize_layers(X)
+
+        return self._collect_weights()
+
     def _backward(self, grad, batch_size):
         for layer in reversed(self.layers):
             grad = layer.backward(grad, batch_size)
@@ -81,6 +87,10 @@ class MLP:
             weights.append(np.ravel(layer.weights))
 
         return weights
+
+    # TO - DO / required for 1-Dimensional Linear Interpolation
+    def set_weights(self, weights):
+        pass
 
     def fit(self, X, y):
         if not self.optimizer and not self.loss_function_added:
