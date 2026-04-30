@@ -11,4 +11,4 @@ class MSE(LossFunction):
         return np.mean((y_pred - y)**2) + self.regularization.value(self.weights)
 
     def backward(self, y, y_pred):
-        return 2*(y_pred - y)
+        return 2*(y_pred - y) / y.shape[0]

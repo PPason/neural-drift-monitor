@@ -14,4 +14,4 @@ class BinaryCrossEntropy(LossFunction):
     def backward(self, y, y_pred):
         epsilon = 1e-7
         y_pred = np.clip(y_pred, epsilon, 1.0 - epsilon)
-        return -1 * (y/y_pred - (1 - y)/(1 - y_pred))
+        return -1 * (y/y_pred - (1 - y)/(1 - y_pred)) / y.shape[0]

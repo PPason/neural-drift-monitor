@@ -23,7 +23,7 @@ class Layer:
         pass
 
     @abstractmethod
-    def backward(self, grad_from_previous_layer, batch_size):
+    def backward(self, grad_from_previous_layer):
         pass
 
     def optimize(self):

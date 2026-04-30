@@ -20,6 +20,7 @@ class MLP:
         self.optimizer = None
         self.weights = []
         self.regularization = None
+        self._classification_type = ''
 
     def add_layer(self, n_neurons, activation_function, initializer):
         self.n_neurons_in_layers.append(n_neurons)
@@ -29,6 +30,11 @@ class MLP:
     def add_loss_function(self, loss_function):
         self.loss = loss_function
         self.loss_function_added = True
+
+        if self.loss.name == 'CrossEntropyWithSoftmax':
+            self._classification_type = 'multiclass'
+        else:
+            self._classification_type = 'binary'
 
     def add_optimizer(self, optimizer):
         self.optimizer = optimizer
@@ -61,9 +67,9 @@ class MLP:
 
         return self._collect_weights()
 
-    def _backward(self, grad, batch_size):
+    def _backward(self, grad):
         for layer in reversed(self.layers):
-            grad = layer.backward(grad, batch_size)
+            grad = layer.backward(grad)
 
     def _forward(self, X):
         value = X
@@ -87,6 +93,13 @@ class MLP:
 
         return weights
 
+    def _one_hot_encoding(self, y):
+        arr = np.array(y)
+        encoded_arr = np.zeros((arr.size, arr.max() + 1), dtype=int)
+        encoded_arr[np.arange(arr.size), arr] = 1
+
+        return encoded_arr
+
     def set_weights(self, weights):
         for (weight, layer) in zip(weights, self.layers):
             layer.weights = weight
@@ -98,9 +111,12 @@ class MLP:
         if not self.layers_initialized:
             self._initialize_layers(X)
 
-        y = y.reshape(-1, 1)
+        if self._classification_type == 'binary':
+            y = y.reshape(-1, 1)
 
-        batch_size = X.shape[0]
+        # multiclass
+        else:
+            y = self._one_hot_encoding(y)
 
         for epoch in range(self.n_epochs):
 
@@ -114,7 +130,7 @@ class MLP:
 
             grad = self.loss.backward(y, y_pred)
 
-            self._backward(grad, batch_size)
+            self._backward(grad)
 
             for layer in self.layers:
                 layer.optimizer.clip(layer)
@@ -130,9 +146,12 @@ class MLP:
         if not self.layers_initialized:
             self._initialize_layers(X)
 
-        y = y.reshape(-1, 1)
+        if self._classification_type == 'binary':
+            y = y.reshape(-1, 1)
 
-        batch_size = X.shape[0]
+        # multiclass
+        else:
+            y = self._one_hot_encoding(y)
 
         y_pred = self._forward(X)
 
@@ -144,7 +163,7 @@ class MLP:
 
         grad = self.loss.backward(y, y_pred)
 
-        self._backward(grad, batch_size)
+        self._backward(grad)
 
         for layer in self.layers:
             layer.optimizer.clip(layer)
@@ -156,5 +175,14 @@ class MLP:
     def predict(self, X):
         if self.is_fitted:
             predictions = self._predict_forward(X)
-            return predictions > self.threshold
+
+            if self._classification_type == 'binary':
+                return predictions > self.threshold
+
+            # multiclass
+            else:
+                predictions = self.loss._softmax(predictions)
+                print(predictions)
+                return np.argmax(predictions, axis=1)
+
         return None

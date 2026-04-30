@@ -16,4 +16,4 @@ class HuberLoss(LossFunction):
     def backward(self, y, y_pred):
         return np.where(np.abs(y - y_pred) <= self.delta,
                         y_pred - y,
-                        np.sign(y_pred - y))
+                        np.sign(y_pred - y)) / y.shape[0]

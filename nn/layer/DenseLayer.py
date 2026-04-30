@@ -19,11 +19,11 @@ class DenseLayer(Layer):
 
         return a
 
-    def backward(self, previous_grad, batch_size):
+    def backward(self, previous_grad):
         grad = previous_grad * self.activation_function.backward(self.z)
         grad_out = grad @ self.weights.T
 
-        self.weights_grad = (self.previous_a.T @ grad) / batch_size + self.regularization.backward(self.weights)
-        self.biases_grad = np.sum(grad, axis=0, keepdims=True) / batch_size
+        self.weights_grad = (self.previous_a.T @ grad) + self.regularization.backward(self.weights)
+        self.biases_grad = np.sum(grad, axis=0, keepdims=True)
 
         return grad_out

@@ -11,4 +11,4 @@ class MAE(LossFunction):
         return np.mean(np.abs(y_pred - y)) + self.regularization.value(self.weights)
 
     def backward(self, y, y_pred):
-        return np.sign(y_pred - y)
+        return np.sign(y_pred - y) / y.shape[0]
