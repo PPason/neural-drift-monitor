@@ -56,7 +56,6 @@ class MLP:
 
         self.layers_initialized = True
 
-    # TO - DO / for more precise Analyzer
     def initializer_layers_manually_and_get_weights(self, X):
         self._initialize_layers(X)
 
@@ -88,9 +87,9 @@ class MLP:
 
         return weights
 
-    # TO - DO / required for 1-Dimensional Linear Interpolation
     def set_weights(self, weights):
-        pass
+        for (weight, layer) in zip(weights, self.layers):
+            layer.weights = weight
 
     def fit(self, X, y):
         if not self.optimizer and not self.loss_function_added:
