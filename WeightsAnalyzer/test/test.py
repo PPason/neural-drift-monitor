@@ -12,6 +12,7 @@ from nn.activation.Sigmoid import Sigmoid
 from nn.initializer.He import He
 from nn.initializer.Xavier import Xavier
 from nn.loss.BinaryCrossEntropy import BinaryCrossEntropy
+from nn.loss.MAE import MAE
 from nn.loss.MSE import MSE
 from nn.optimizer.AdaGrad import AdaGrad
 from nn.optimizer.Adam import Adam
@@ -26,24 +27,24 @@ from nn.regularization.Ridge import Ridge
 
 n_chunks = 1000
 
-stream = StreamGenerator(n_chunks=n_chunks, chunk_size=300, n_drifts=2, random_state=49)
+stream = StreamGenerator(n_chunks=n_chunks, chunk_size=500, n_drifts=1, concept_sigmoid_spacing=10, random_state=49)
 
 mlp = MLP()
 
 mlp.add_optimizer(Adam(learning_rate=0.001))
-mlp.add_loss_function(MSE())
+mlp.add_loss_function(BinaryCrossEntropy())
 #mlp.add_regularization(Lasso(l=0.001))
 
-mlp.add_layer(32, ReLu(), He())
-mlp.add_layer(16, ReLu(), He())
-mlp.add_layer(8, ReLu(), He())
+mlp.add_layer(100, ReLu(), He())
+mlp.add_layer(100, ReLu(), He())
+#mlp.add_layer(8, ReLu(), He())
 mlp.add_layer(1, Sigmoid(), Xavier())
 
 accuracies = []
 
 first = True
 
-n_layers = 4
+n_layers = 3
 
 analyzer = Analyzer(n_layers=n_layers)
 

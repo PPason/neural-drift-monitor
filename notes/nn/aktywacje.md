@@ -99,6 +99,10 @@ $$
 
 Ale zwrot akcji :O
 
+$$
+f(x) = \int \sigma(x) dx
+$$
+
 ## Tanh
 
 Tangens hiperboliczny
@@ -153,11 +157,11 @@ Czyli tak naprawdę threshold odpowiada na pytanie: "Czy klasa 1?" -
 - jezeli $sigma(z) > threshold$ to tak
 - jezelie nie to nie
 
-`Sprawdzic czy to ma sens`
-
 ## Softmax
 
 K = ilość klas
+
+Przyjmuje logity (liczby), zwraca prawdopodobieństwo.
 
 $$
 S_i = \frac{e^{z_i}}{\sum_{j=1}^K e^{j_i}}
@@ -170,7 +174,7 @@ $$
 $$
 \frac{\partial S_i}{\partial z} =
 \frac{e^{z_i^2} \sum_{j=1}^K e^{j_i} - e^{z_i^2}}{(\sum_{j=1}^K e^{j_i})^2} =
-\frac{e^{z_i^2 \sum_{j=1}^K e^{j_i}}}{(\sum_{j=1}^K e^{j_i})^2} - \frac{e^{z_i^2}}{(\sum_{j=1}^K e^{j_i})^2} =
+\frac{e^{z_i^2 \sum_{j=1}^K e^{j_i}}}{(\sum_{j=1}^K e^{j_i})^2} - \frac{(e^{z_i})^2}{(\sum_{j=1}^K e^{j_i})^2} =
 S_i - S_i^2 = S_i (1 - S_i)
 $$
 
