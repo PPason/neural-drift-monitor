@@ -3,7 +3,7 @@ from nn.layer.DenseLayer import DenseLayer
 from nn.regularization.Empty import Empty
 
 class MLP:
-    def __init__(self,n_epochs=100, threshold=0.5):
+    def __init__(self,n_epochs=100, threshold=0.5, random_state=None):
         self.n_epochs = n_epochs
         self.layers = []
         self.threshold = threshold
@@ -21,6 +21,7 @@ class MLP:
         self.weights = []
         self.regularization = None
         self._classification_type = ''
+        self.random_state = random_state
 
     def add_layer(self, n_neurons, activation_function, initializer):
         self.n_neurons_in_layers.append(n_neurons)
@@ -54,6 +55,7 @@ class MLP:
 
         for i in range(len(self.n_neurons_in_layers)):
             layer = DenseLayer(self.activation_functions[i], self.optimizer.copy(), self.regularization)
+            self.initializers[i].set_random_state(self.random_state)
             self.initializers[i].initialize(layer, prev_neurons, self.n_neurons_in_layers[i])
             layer.optimizer.initialize(layer)
             self.layers.append(layer)
@@ -100,9 +102,9 @@ class MLP:
 
         return encoded_arr
 
-    def set_weights(self, weights):
-        for (weight, layer) in zip(weights, self.layers):
-            layer.weights = weight
+    #def set_weights(self, weights):
+    #    for (weight, layer) in zip(weights, self.layers):
+    #        layer.weights = weight
 
     def fit(self, X, y):
         if not self.optimizer and not self.loss_function_added:
@@ -181,8 +183,7 @@ class MLP:
 
             # multiclass
             else:
-                predictions = self.loss._softmax(predictions)
-                print(predictions)
+                #predictions = self.loss._softmax(predictions)
                 return np.argmax(predictions, axis=1)
 
         return None

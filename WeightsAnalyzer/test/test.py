@@ -6,6 +6,7 @@ from strlearn.streams import StreamGenerator
 
 from WeightsAnalyzer.analyzer.Analyzer import Analyzer
 from nn.MLP import MLP
+from nn.activation.LeakyReLu import LeakyReLu
 from nn.activation.Linear import Linear
 from nn.activation.ReLu import ReLu
 from nn.activation.Sigmoid import Sigmoid
@@ -27,7 +28,7 @@ from nn.regularization.Ridge import Ridge
 
 n_chunks = 1000
 
-stream = StreamGenerator(n_chunks=n_chunks, chunk_size=500, n_drifts=1, concept_sigmoid_spacing=10, random_state=49)
+stream = StreamGenerator(n_chunks=n_chunks, chunk_size=500, n_drifts=1, random_state=654)
 
 mlp = MLP()
 
@@ -35,8 +36,8 @@ mlp.add_optimizer(Adam(learning_rate=0.001))
 mlp.add_loss_function(BinaryCrossEntropy())
 #mlp.add_regularization(Lasso(l=0.001))
 
-mlp.add_layer(100, ReLu(), He())
-mlp.add_layer(100, ReLu(), He())
+mlp.add_layer(64, LeakyReLu(), He())
+mlp.add_layer(32, LeakyReLu(), He())
 #mlp.add_layer(8, ReLu(), He())
 mlp.add_layer(1, Sigmoid(), Xavier())
 

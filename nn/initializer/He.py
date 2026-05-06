@@ -8,9 +8,11 @@ class He(Initializer):
         self.name = 'He'
 
     def initialize(self, layer, neurons_in_previous_layer, neurons_in_layer):
-        layer.weights = np.random.normal(0,
+        rng = np.random.default_rng(seed=self.random_state)
+
+        layer.weights = rng.normal(0,
                                          np.sqrt(2/neurons_in_previous_layer),
-                                         (neurons_in_previous_layer, neurons_in_layer)
+                                    (neurons_in_previous_layer, neurons_in_layer)
                                          )
         layer.biases = np.zeros((1, neurons_in_layer))
 

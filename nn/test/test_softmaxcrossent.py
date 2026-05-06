@@ -33,9 +33,9 @@ y = data.target
 X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.2, random_state=random_state)
 
-n_epochs = 50
+n_epochs = 100
 
-mlp = MLP(n_epochs)
+mlp = MLP()
 
 mlp.add_optimizer(Adam(learning_rate=0.1))
 mlp.add_loss_function(SoftmaxCrossEntropy())
