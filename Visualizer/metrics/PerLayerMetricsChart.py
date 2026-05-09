@@ -21,4 +21,4 @@ class PerLayerMetricsChart(MetricsChart):
 
     def plot(self):
         self._create_chart()
-        plt.show()
+        #plt.show()

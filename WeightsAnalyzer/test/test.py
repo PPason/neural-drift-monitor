@@ -5,6 +5,7 @@ from sklearn.metrics import accuracy_score
 from strlearn.streams import StreamGenerator
 
 from Visualizer.metrics.PerLayerMetricsChart import PerLayerMetricsChart
+from Visualizer.norms.PerLayerNormsChart import PerLayerNormsChart
 from WeightsAnalyzer.analyzer.Analyzer import Analyzer
 from nn.MLP import MLP
 from nn.activation.LeakyReLu import LeakyReLu
@@ -31,9 +32,9 @@ stream = StreamGenerator(n_chunks=n_chunks, chunk_size=500, n_drifts=1)
 
 mlp = MLP()
 
-mlp.add_optimizer(GradientDescentMomentum(learning_rate=0.1))
+mlp.add_optimizer(GradientDescentMomentum(learning_rate=0.01))
 mlp.add_loss_function(BinaryCrossEntropy())
-#mlp.add_regularization(Lasso(l=0.001))
+mlp.add_regularization(Ridge(l=0.0001))
 
 mlp.add_layer(64, ReLu(), He())
 mlp.add_layer(32, ReLu(), He())
@@ -47,6 +48,8 @@ first = True
 n_layers = 3
 
 analyzer = Analyzer(n_layers=n_layers)
+
+norms_chart = PerLayerNormsChart(n_layers=n_layers)
 
 for n_chunk in range(n_chunks):
     X_chunk, y_chunk = stream.get_chunk()
@@ -65,6 +68,7 @@ for n_chunk in range(n_chunks):
     mlp.partial_fit(X_chunk, y_chunk)
 
     analyzer.analyze(mlp.weights)
+    norms_chart.add_weights(mlp.weights)
 
 errors = mlp.errors
 velocities = analyzer.get_velocities()
@@ -77,6 +81,8 @@ metrics_names = ["Velocity", "Acceleration", "Cosine similarity", "EMA velocity"
 
 per_layer_metrics_chart = PerLayerMetricsChart(metrics, metrics_names, cut_first_n_chunks=50)
 per_layer_metrics_chart.plot()
+
+norms_chart.plot()
 
 fig, ax = plt.subplots(nrows=1, ncols=1)
 fig2, ax2 = plt.subplots(nrows=1, ncols=1)
