@@ -5,8 +5,8 @@ from Visualizer.norms.NormsChart import NormsChart
 
 class PerLayerNormsChart(NormsChart):
 
-    def __init__(self, n_layers=None):
-        super().__init__(n_layers)
+    def __init__(self, n_layers=None, cut_first_n_chunks=0):
+        super().__init__(n_layers, cut_first_n_chunks)
         self.n_layers = n_layers
         self.weights_norms = None
         self.weights_norms_inited = False
@@ -41,7 +41,7 @@ class PerLayerNormsChart(NormsChart):
     def _create_chart(self):
         for n_layer in range(self.n_layers):
             self.ax[n_layer].set_title(f"Layer {n_layer}, Weights L2 norm per n chunk")
-            self.ax[n_layer].plot(np.arange(self.cut_first_n_chunks, len(self.weights_norms[n_layer])), self.weights_norms[n_layer])
+            self.ax[n_layer].plot(np.arange(self.cut_first_n_chunks, len(self.weights_norms[n_layer])), self.weights_norms[n_layer][self.cut_first_n_chunks:])
 
     def plot(self):
         self._create_chart()

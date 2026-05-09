@@ -28,13 +28,13 @@ from nn.regularization.Ridge import Ridge
 
 n_chunks = 1000
 
-stream = StreamGenerator(n_chunks=n_chunks, chunk_size=500, n_drifts=1)
+stream = StreamGenerator(n_chunks=n_chunks, chunk_size=300, n_drifts=0)
 
 mlp = MLP()
 
-mlp.add_optimizer(GradientDescentMomentum(learning_rate=0.01))
+mlp.add_optimizer(Adam(learning_rate=0.001))
 mlp.add_loss_function(BinaryCrossEntropy())
-mlp.add_regularization(Ridge(l=0.0001))
+#mlp.add_regularization(Ridge(l=0.0001))
 
 mlp.add_layer(64, ReLu(), He())
 mlp.add_layer(32, ReLu(), He())

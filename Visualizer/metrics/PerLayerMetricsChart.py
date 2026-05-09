@@ -6,8 +6,7 @@ from Visualizer.metrics.MetricsChart import MetricsChart
 class PerLayerMetricsChart(MetricsChart):
 
     def __init__(self, metrics, metrics_names, cut_first_n_chunks=0):
-        super().__init__(metrics, metrics_names)
-        self.cut_first_n_chunks = cut_first_n_chunks
+        super().__init__(metrics, metrics_names, cut_first_n_chunks)
         self.n_layers = metrics[0].shape[0]
         self.fig, self.ax = plt.subplots(nrows=self.n_layers, ncols=len(metrics), figsize=(10, 10))
 

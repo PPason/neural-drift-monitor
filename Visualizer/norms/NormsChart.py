@@ -1,10 +1,12 @@
 from abc import abstractmethod
 
-class NormsChart:
+from Visualizer.Animation import Chart
+
+class NormsChart(Chart):
 
     def __init__(self, n_layers=None, cut_first_n_chunks=0):
         self.n_layers = n_layers
-        self.cut_first_n_chunks = cut_first_n_chunks
+        super().__init__(cut_first_n_chunks)
 
     @abstractmethod
     def plot(self):

@@ -1,10 +1,13 @@
 from abc import abstractmethod
 
-class MetricsChart:
+from Visualizer.Animation import Chart
 
-    def __init__(self, metrics, metrics_names):
+class MetricsChart(Chart):
+
+    def __init__(self, metrics, metrics_names, cut_first_n_chunks=0):
         self.metrics = metrics
         self.metrics_names = metrics_names
+        super().__init__(cut_first_n_chunks)
 
     @abstractmethod
     def plot(self):
