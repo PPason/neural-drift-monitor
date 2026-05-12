@@ -52,7 +52,7 @@ analyzer = Analyzer(n_layers=n_layers)
 
 norms_chart = PerLayerNormsChart(n_layers=n_layers)
 
-trajectory_chart = PerLayerTrajectoryChart(n_layers=n_layers, method="tsne")
+trajectory_chart = PerLayerTrajectoryChart(n_layers=n_layers, method="pca")
 
 for n_chunk in range(n_chunks):
     X_chunk, y_chunk = stream.get_chunk()

@@ -37,12 +37,10 @@ class PerLayerTrajectoryChart(TrajectoryChart):
             self._init_weights()
 
         for (i, weight) in enumerate(weights):
-            weight = np.asarray(weight)
-
             if self.weights[i] is None:
-                self.weights[i] = weight.reshape(1, -1)
+                self.weights[i] = np.ravel(weight)
             else:
-                self.weights[i] = np.vstack((self.weights[i], weight.reshape(1, -1)))
+                self.weights[i] = np.vstack((self.weights[i], np.ravel(weight)))
 
     def _create_chart(self):
         for n_layer in range(self.n_layers):
