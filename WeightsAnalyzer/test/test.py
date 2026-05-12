@@ -75,25 +75,6 @@ for n_chunk in range(n_chunks):
     norms_chart.add_weights(mlp.weights)
     trajectory_chart.add_weights(mlp.weights)
 
-#print(weights[0][0].shape)
-#print(weights[0][1].shape)
-#print(weights[0][2].shape)
-
-#new_weights = []
-
-#new_weights.append([])
-#new_weights.append([])
-#new_weights.append([])
-
-#for (i, weight) in enumerate(weights):
-#    new_weights[i].append(np.concatenate(weight))
-
-#print(new_weights[0][0].shape)
-#print(new_weights[0][1].shape)
-#print(new_weights[0][2].shape)
-
-#trajectory_chart.debug_show_weights()
-
 errors = mlp.errors
 velocities = analyzer.get_velocities()
 accelerations = analyzer.get_accelerations()

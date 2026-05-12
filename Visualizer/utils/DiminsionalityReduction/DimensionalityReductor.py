@@ -8,7 +8,3 @@ class DimensionalityReductor:
     @abstractmethod
     def fit_transform(self, X):
         pass
-
-    @abstractmethod
-    def get_info(self):
-        pass
