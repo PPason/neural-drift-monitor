@@ -159,6 +159,10 @@ class MLP:
 
         self.weights = self._collect_weights()
 
+        #print(self.weights[0].shape)
+        #print(self.weights[1].shape)
+        #print(self.weights[2].shape)
+
         self.loss.set_weights(np.concatenate(self.weights))
         error = self.loss.value(y, y_pred)
         self.errors.append(error)
