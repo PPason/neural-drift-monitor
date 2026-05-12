@@ -1,12 +1,27 @@
 from abc import abstractmethod
 
+from sklearn.manifold import TSNE
+
 from Visualizer.Animation import Chart
+from Visualizer.utils.DiminsionalityReduction.PrincipleComponentAnalysis import PrincipleComponentAnalysis
 
 class TrajectoryChart(Chart):
 
-    def __init__(self, n_layers=None, cut_first_n_chunks=0):
+    def __init__(self, n_layers=None, cut_first_n_chunks=0, method='pca'):
         self.n_layers = n_layers
+        self.cut_first_n_chunks = cut_first_n_chunks
+        self.method = method
         super().__init__(cut_first_n_chunks)
+        self._init_dimensionality_reductor()
+
+    def _init_dimensionality_reductor(self):
+        match self.method:
+            case "pca":
+                self.dimensionality_reductor = PrincipleComponentAnalysis(n_components=2)
+            case "tsne":
+                self.dimensionality_reductor = TSNE(n_components=2)
+            case "umap":
+                print("potem")
 
     @abstractmethod
     def plot(self):

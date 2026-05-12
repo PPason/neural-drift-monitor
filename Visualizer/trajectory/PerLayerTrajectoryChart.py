@@ -1,21 +1,19 @@
 import numpy as np
 from matplotlib import pyplot as plt
-from sklearn.decomposition import PCA
 
 from Visualizer.trajectory.TrajectoryChart import TrajectoryChart
 
 class PerLayerTrajectoryChart(TrajectoryChart):
 
-    def __init__(self, n_layers=None, cut_first_n_chunks=0):
-        super().__init__(n_layers, cut_first_n_chunks)
+    def __init__(self, n_layers=None, cut_first_n_chunks=0, method='pca'):
+        super().__init__(n_layers, cut_first_n_chunks, method)
         self.weights = None
         self.weights_inited = False
 
         self.fig, self.ax = plt.subplots(nrows=1, ncols=self.n_layers, figsize=(10, 10))
 
     def _dimensionality_reduction(self, weights):
-            pca = PCA(n_components=2)
-            return pca.fit_transform(weights)
+        return self.dimensionality_reductor.fit_transform(weights)
 
     def debug_show_weights(self):
         print(f"len : {len(self.weights)}")
@@ -49,7 +47,7 @@ class PerLayerTrajectoryChart(TrajectoryChart):
     def _create_chart(self):
         for n_layer in range(self.n_layers):
             reduced_weights = self._dimensionality_reduction(self.weights[n_layer])
-            #print(reduced_weights.shape)
+
             self.ax[n_layer].set_title(f"Layer {n_layer}, Weights Trajectory")
             self.ax[n_layer].plot(reduced_weights[:, 0], reduced_weights[:, 1])
 
