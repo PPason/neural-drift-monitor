@@ -6,6 +6,7 @@ from strlearn.streams import StreamGenerator
 
 from Visualizer.metrics.PerLayerMetricsChart import PerLayerMetricsChart
 from Visualizer.norms.PerLayerNormsChart import PerLayerNormsChart
+from Visualizer.trajectory.PerLayerTrajectoryChart import PerLayerTrajectoryChart
 from WeightsAnalyzer.analyzer.Analyzer import Analyzer
 from nn.MLP import MLP
 from nn.activation.LeakyReLu import LeakyReLu
@@ -28,7 +29,7 @@ from nn.regularization.Ridge import Ridge
 
 n_chunks = 1000
 
-stream = StreamGenerator(n_chunks=n_chunks, chunk_size=300, n_drifts=0)
+stream = StreamGenerator(n_chunks=n_chunks, chunk_size=300, n_drifts=1)
 
 mlp = MLP()
 
@@ -51,6 +52,8 @@ analyzer = Analyzer(n_layers=n_layers)
 
 norms_chart = PerLayerNormsChart(n_layers=n_layers)
 
+trajectory_chart = PerLayerTrajectoryChart(n_layers=n_layers, method="tsne")
+
 for n_chunk in range(n_chunks):
     X_chunk, y_chunk = stream.get_chunk()
 
@@ -59,6 +62,7 @@ for n_chunk in range(n_chunks):
         mlp.partial_fit(X_chunk, y_chunk)
         first = False
         analyzer.initial_analyze(mlp.weights)
+        trajectory_chart.add_weights(mlp.weights)
         continue
 
     predictions = mlp.predict(X_chunk)
@@ -69,6 +73,7 @@ for n_chunk in range(n_chunks):
 
     analyzer.analyze(mlp.weights)
     norms_chart.add_weights(mlp.weights)
+    trajectory_chart.add_weights(mlp.weights)
 
 errors = mlp.errors
 velocities = analyzer.get_velocities()
@@ -83,6 +88,7 @@ per_layer_metrics_chart = PerLayerMetricsChart(metrics, metrics_names, cut_first
 per_layer_metrics_chart.plot()
 
 norms_chart.plot()
+trajectory_chart.plot()
 
 fig, ax = plt.subplots(nrows=1, ncols=1)
 fig2, ax2 = plt.subplots(nrows=1, ncols=1)

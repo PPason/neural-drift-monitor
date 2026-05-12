@@ -1,6 +1,6 @@
 import numpy as np
 import matplotlib.pyplot as plt
-from sklearn.datasets import make_circles
+from sklearn.datasets import make_circles, make_moons
 
 from nn.MLP import MLP
 from nn.activation.ReLu import ReLu
@@ -15,9 +15,8 @@ from nn.optimizer.GradientDescentMomentum import GradientDescentMomentum
 
 random_state = 7
 
-X, y = make_circles(n_samples=2000,
+X, y = make_moons(n_samples=2000,
                     noise=0.05,
-                    factor=0.4,
                     random_state=random_state)
 
 n_epochs = 500
@@ -27,8 +26,8 @@ mlp = MLP(n_epochs)
 mlp.add_optimizer(GradientDescentMomentum(0.1, 0.9))
 mlp.add_loss_function(BinaryCrossEntropy())
 
-mlp.add_layer(16, ReLu(), He())
-mlp.add_layer(8, ReLu(), He())
+mlp.add_layer(64, ReLu(), He())
+mlp.add_layer(32, ReLu(), He())
 mlp.add_layer(1, Sigmoid(), Xavier())
 
 n_samples_in_batch = 10

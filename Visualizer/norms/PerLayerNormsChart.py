@@ -21,7 +21,7 @@ class PerLayerNormsChart(NormsChart):
         for (i, weight) in enumerate(weights):
             self.weights_norms[i].append(np.linalg.norm(weight))
 
-    def _ini_weights_norms(self):
+    def _init_weights_norms(self):
         self.weights_norms_inited = True
 
         self.weights_norms = []
@@ -34,7 +34,7 @@ class PerLayerNormsChart(NormsChart):
             self._find_amount_of_layers(weights)
 
         if not self.weights_norms_inited:
-            self._ini_weights_norms()
+            self._init_weights_norms()
 
         self._calculate_weights_norms(weights)
 
