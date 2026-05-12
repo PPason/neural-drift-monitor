@@ -91,7 +91,7 @@ class MLP:
         weights = []
 
         for layer in self.layers:
-            weights.append(np.ravel(layer.weights))
+            weights.append(layer.weights)
 
         return weights
 
@@ -123,10 +123,11 @@ class MLP:
         for epoch in range(self.n_epochs):
 
             weights = self._collect_weights()
+            weights_flatten = [x.ravel() for x in weights]
 
             y_pred = self._forward(X)
 
-            self.loss.set_weights(np.concatenate(weights))
+            self.loss.set_weights(np.concatenate(weights_flatten))
             error = self.loss.value(y, y_pred)
             self.errors.append(error)
 
@@ -159,11 +160,9 @@ class MLP:
 
         self.weights = self._collect_weights()
 
-        #print(self.weights[0].shape)
-        #print(self.weights[1].shape)
-        #print(self.weights[2].shape)
+        weights_flatten = [x.ravel() for x in self.weights]
 
-        self.loss.set_weights(np.concatenate(self.weights))
+        self.loss.set_weights(np.concatenate(weights_flatten))
         error = self.loss.value(y, y_pred)
         self.errors.append(error)
 
