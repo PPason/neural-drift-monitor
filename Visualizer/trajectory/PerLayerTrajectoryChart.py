@@ -15,12 +15,6 @@ class PerLayerTrajectoryChart(TrajectoryChart):
     def _dimensionality_reduction(self, weights):
         return self.dimensionality_reductor.fit_transform(weights)
 
-    def debug_show_weights(self):
-        print(f"len : {len(self.weights)}")
-
-        for i in range(self.n_layers):
-            print(f"layer: {i}, shape: {self.weights[i].shape}")
-
     def _init_weights(self):
         self.weights_inited = True
 
