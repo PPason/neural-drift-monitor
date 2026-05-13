@@ -20,6 +20,10 @@ $$
 
 - Wartości od -1 do 1
 
+`TO-DO coś z nią zrobić, bo wydaje się być bez sensu, gdyż mierzy podobieństwo
+w chwilach t i t-1, powinno raczej być u i t. Żeby nie były to chwile oddalone od siebie
+o 1 krok, tylko np. w chwili gdy prędkość jest stabilna i gdy staje się niestabilna.`
+
 $$
 similarity(W_t, W_{t-1}) = \frac{\sum (W_t \odot W_{t-1})}{|| W_t ||_2 *|| W_{t-1}||_2}
 $$
