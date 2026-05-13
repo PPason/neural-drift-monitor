@@ -2,7 +2,7 @@ from Visualizer.utils.DiminsionalityReduction.DimensionalityReductor import Dime
 
 from sklearn.manifold import TSNE
 
-class PrincipleComponentAnalysis(DimensionalityReductor):
+class tSNE(DimensionalityReductor):
 
     def __init__(self, n_components):
         super().__init__(n_components)
