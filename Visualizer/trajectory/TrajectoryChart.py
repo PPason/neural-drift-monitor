@@ -1,9 +1,11 @@
 from abc import abstractmethod
 
-from sklearn.manifold import TSNE
-
 from Visualizer.Animation import Chart
 from Visualizer.utils.DiminsionalityReduction.PrincipleComponentAnalysis import PrincipleComponentAnalysis
+from Visualizer.utils.DiminsionalityReduction.UniformManifoldApproximationAndProjection import \
+    UniformManifoldApproximationAndProjection
+from Visualizer.utils.DiminsionalityReduction.tSNE import tSNE
+
 
 class TrajectoryChart(Chart):
 
@@ -19,9 +21,9 @@ class TrajectoryChart(Chart):
             case "pca":
                 self.dimensionality_reductor = PrincipleComponentAnalysis(n_components=2)
             case "tsne":
-                self.dimensionality_reductor = TSNE(n_components=2)
+                self.dimensionality_reductor = tSNE(n_components=2)
             case "umap":
-                print("potem")
+                self.dimensionality_reductor = UniformManifoldApproximationAndProjection(n_components=2)
 
     @abstractmethod
     def plot(self):

@@ -6,6 +6,7 @@ from strlearn.streams import StreamGenerator
 
 from Visualizer.metrics.PerLayerMetricsChart import PerLayerMetricsChart
 from Visualizer.norms.PerLayerNormsChart import PerLayerNormsChart
+from Visualizer.norms.PerNetNormsChart import PerNetNormsChart
 from Visualizer.trajectory.PerLayerTrajectoryChart import PerLayerTrajectoryChart
 from WeightsAnalyzer.analyzer.Analyzer import Analyzer
 from nn.MLP import MLP
@@ -51,6 +52,7 @@ n_layers = 3
 analyzer = Analyzer(n_layers=n_layers)
 
 norms_chart = PerLayerNormsChart(n_layers=n_layers)
+per_net_norms_chart = PerNetNormsChart()
 
 trajectory_chart = PerLayerTrajectoryChart(n_layers=n_layers, method="pca")
 
@@ -73,6 +75,7 @@ for n_chunk in range(n_chunks):
 
     analyzer.analyze(mlp.weights)
     norms_chart.add_weights(mlp.weights)
+    per_net_norms_chart.add_weights(mlp.weights)
     trajectory_chart.add_weights(mlp.weights)
 
 errors = mlp.errors
@@ -89,6 +92,7 @@ per_layer_metrics_chart.plot()
 
 norms_chart.plot()
 trajectory_chart.plot()
+per_net_norms_chart.plot()
 
 fig, ax = plt.subplots(nrows=1, ncols=1)
 fig2, ax2 = plt.subplots(nrows=1, ncols=1)
