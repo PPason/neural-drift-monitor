@@ -5,6 +5,7 @@ from sklearn.metrics import accuracy_score
 from strlearn.streams import StreamGenerator
 
 from Visualizer.metrics.PerLayerMetricsChart import PerLayerMetricsChart
+from Visualizer.metrics.PerNetMetricsChart import PerNetMetricsChart
 from Visualizer.norms.PerLayerNormsChart import PerLayerNormsChart
 from Visualizer.norms.PerNetNormsChart import PerNetNormsChart
 from Visualizer.trajectory.PerLayerTrajectoryChart import PerLayerTrajectoryChart
@@ -50,25 +51,30 @@ first = True
 
 n_layers = 3
 
-analyzer = Analyzer(n_layers=n_layers)
+#analyzer = Analyzer(n_layers=n_layers, type="per_layer")
+analyzer_per_net = Analyzer(n_layers=1, type="per_net")
 
-norms_chart = PerLayerNormsChart(n_layers=n_layers)
-per_net_norms_chart = PerNetNormsChart()
+#norms_chart = PerLayerNormsChart(n_layers=n_layers)
+#per_net_norms_chart = PerNetNormsChart()
 
-trajectory_chart = PerLayerTrajectoryChart(n_layers=n_layers, method="pca")
-per_net_trajectory_chart = PerNetTrajectoryChart(method="pca")
+#trajectory_chart = PerLayerTrajectoryChart(n_layers=n_layers, method="pca")
+#per_net_trajectory_chart = PerNetTrajectoryChart(method="pca")
 
 for n_chunk in range(n_chunks):
     X_chunk, y_chunk = stream.get_chunk()
 
     if first:
-        analyzer.ultra_precise_initial_analyze(mlp.initializer_layers_manually_and_get_weights(X_chunk))
+        analyzer_per_net.ultra_precise_initial_analyze(mlp.initializer_layers_manually_and_get_weights(X_chunk))
+        #analyzer_per_net.ultra_precise_initial_analyze(weights)
         mlp.partial_fit(X_chunk, y_chunk)
         first = False
-        analyzer.initial_analyze(mlp.weights)
-        trajectory_chart.add_weights(mlp.weights)
-        per_net_trajectory_chart.add_weights(mlp.weights)
+        #analyzer.initial_analyze(mlp.weights.copy())
+        analyzer_per_net.initial_analyze(mlp.weights.copy())
+        #trajectory_chart.add_weights(mlp.weights)
+        #per_net_trajectory_chart.add_weights(mlp.weights)
         continue
+
+    weights = mlp.weights.copy()
 
     predictions = mlp.predict(X_chunk)
 
@@ -76,31 +82,32 @@ for n_chunk in range(n_chunks):
 
     mlp.partial_fit(X_chunk, y_chunk)
 
-    analyzer.analyze(mlp.weights)
-    norms_chart.add_weights(mlp.weights)
-    per_net_norms_chart.add_weights(mlp.weights)
-    trajectory_chart.add_weights(mlp.weights)
-    per_net_trajectory_chart.add_weights(mlp.weights)
+    #analyzer.analyze(weights)
+    analyzer_per_net.analyze(weights)
+    #norms_chart.add_weights(mlp.weights)
+    #per_net_norms_chart.add_weights(mlp.weights)
+    #trajectory_chart.add_weights(mlp.weights)
+    #per_net_trajectory_chart.add_weights(mlp.weights)
 
 errors = mlp.errors
-velocities = analyzer.get_velocities()
-accelerations = analyzer.get_accelerations()
-cosine_similarities = analyzer.get_cosine_similarities()
-ema_velocities = analyzer.get_ema_velocities()
+velocities = analyzer_per_net.get_velocities()
+accelerations = analyzer_per_net.get_accelerations()
+cosine_similarities = analyzer_per_net.get_cosine_similarities()
+ema_velocities = analyzer_per_net.get_ema_velocities()
 
 metrics = [velocities, accelerations, cosine_similarities, ema_velocities]
 metrics_names = ["Velocity", "Acceleration", "Cosine similarity", "EMA velocity"]
 
-per_layer_metrics_chart = PerLayerMetricsChart(metrics, metrics_names, cut_first_n_chunks=50)
-per_layer_metrics_chart.plot()
+per_net_metrics_chart = PerNetMetricsChart(metrics, metrics_names, cut_first_n_chunks=50)
+per_net_metrics_chart.plot()
 
-norms_chart.plot()
-trajectory_chart.plot()
-per_net_norms_chart.plot()
-per_net_trajectory_chart.plot()
+#norms_chart.plot()
+#trajectory_chart.plot()
+#per_net_norms_chart.plot()
+#per_net_trajectory_chart.plot()
 
 fig, ax = plt.subplots(nrows=1, ncols=1)
-fig2, ax2 = plt.subplots(nrows=1, ncols=1)
+#fig2, ax2 = plt.subplots(nrows=1, ncols=1)
 
 #ax[0].plot(np.arange(1,n_chunks), accuracies)
 ax.plot(np.arange(n_chunks), errors)
@@ -108,11 +115,11 @@ ax.set_title("Loss over n batch")
 ax.set_xlabel("n batch")
 ax.set_ylabel("loss")
 
-ax2.plot(np.arange(n_chunks), errors, label="loss")
-ax2.plot(np.arange(n_chunks), velocities[0, :], label="velocity layer 1")
-ax2.plot(np.arange(n_chunks), velocities[1, :], label="velocity layer 2")
-ax2.plot(np.arange(n_chunks), velocities[2, :], label="velocity layer 3")
+#ax2.plot(np.arange(n_chunks), errors, label="loss")
+#ax2.plot(np.arange(n_chunks), velocities[0, :], label="velocity layer 1")
+#ax2.plot(np.arange(n_chunks), velocities[1, :], label="velocity layer 2")
+#ax2.plot(np.arange(n_chunks), velocities[2, :], label="velocity layer 3")
 
-ax2.legend()
+#ax2.legend()
 
 plt.show()
