@@ -33,4 +33,4 @@ class PerNetTrajectoryChart(TrajectoryChart):
         self._create_chart()
 
     def save(self, filename="PerNetTrajectoryChart.png", path="images/trajectories"):
-        self.fig.savefig(f"{path}/{filename}")
+        self.fig.savefig(fname=f"../../{path}/{filename}")

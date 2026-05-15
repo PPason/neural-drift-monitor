@@ -47,4 +47,4 @@ class PerLayerTrajectoryChart(TrajectoryChart):
         self._create_chart()
 
     def save(self, filename="PerLayerTrajectoryChart.png", path="images/trajectories"):
-        self.fig.savefig(f"{path}/{filename}")
+        self.fig.savefig(fname=f"../../{path}/{filename}")

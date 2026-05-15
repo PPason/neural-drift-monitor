@@ -29,4 +29,4 @@ class PerNetNormsChart(NormsChart):
         self._create_chart()
 
     def save(self, filename="PerNetNormsChart.png", path="images/norms"):
-        self.fig.savefig(f"{path}/{filename}")
+        self.fig.savefig(fname=f"../../{path}/{filename}")

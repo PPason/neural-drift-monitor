@@ -46,4 +46,4 @@ class PerLayerNormsChart(NormsChart):
         self._create_chart()
 
     def save(self, filename="PerLayerNormsChart.png", path="images/norms"):
-        self.fig.savefig(f"{path}/{filename}")
+        self.fig.savefig(fname=f"../../{path}/{filename}")
