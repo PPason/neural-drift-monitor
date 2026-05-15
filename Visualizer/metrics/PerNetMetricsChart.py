@@ -22,3 +22,6 @@ class PerNetMetricsChart(MetricsChart):
 
     def plot(self):
         self._create_chart()
+
+    def save(self, filename="PerNetMetricsChart.png", path="images/metrics"):
+        self.fig.savefig(fname=f"../../{path}/{filename}")

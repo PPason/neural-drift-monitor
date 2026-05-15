@@ -32,12 +32,12 @@ from nn.regularization.Ridge import Ridge
 
 n_chunks = 1000
 
-stream = StreamGenerator(n_chunks=n_chunks, chunk_size=300, n_drifts=1)
+stream = StreamGenerator(n_chunks=n_chunks, chunk_size=300, n_drifts=0, random_state=1231)
 
-mlp = MLP()
+mlp = MLP(random_state=1231)
 
 mlp.add_optimizer(Adam(learning_rate=0.001))
-mlp.add_loss_function(BinaryCrossEntropy())
+mlp.add_loss_function(MSE())
 #mlp.add_regularization(Ridge(l=0.0001))
 
 mlp.add_layer(64, ReLu(), He())
@@ -52,7 +52,7 @@ first = True
 n_layers = 3
 
 #analyzer = Analyzer(n_layers=n_layers, type="per_layer")
-analyzer_per_net = Analyzer(n_layers=1, type="per_net")
+analyzer_per_net = Analyzer(n_layers=3, type="per_layer")
 
 #norms_chart = PerLayerNormsChart(n_layers=n_layers)
 #per_net_norms_chart = PerNetNormsChart()
@@ -98,8 +98,9 @@ ema_velocities = analyzer_per_net.get_ema_velocities()
 metrics = [velocities, accelerations, cosine_similarities, ema_velocities]
 metrics_names = ["Velocity", "Acceleration", "Cosine similarity", "EMA velocity"]
 
-per_net_metrics_chart = PerNetMetricsChart(metrics, metrics_names, cut_first_n_chunks=50)
+per_net_metrics_chart = PerLayerMetricsChart(metrics, metrics_names, cut_first_n_chunks=50)
 per_net_metrics_chart.plot()
+#per_net_metrics_chart.save()
 
 #norms_chart.plot()
 #trajectory_chart.plot()
