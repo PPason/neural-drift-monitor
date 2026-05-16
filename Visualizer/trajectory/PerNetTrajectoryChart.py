@@ -13,7 +13,7 @@ class PerNetTrajectoryChart(TrajectoryChart, PerNet):
         self.fig, self.ax = plt.subplots(nrows=1, ncols=1, figsize=(10, 10))
 
     def _dimensionality_reduction(self, weights):
-        return self.dimensionality_reductor.fit_transform(weights)
+        return self.dimensionality_reductor.fit_transform(weights[self.cut_first_n_chunks:])
 
     def add_weights(self, weights):
             if self.weights is None:

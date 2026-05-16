@@ -16,6 +16,7 @@ class Monitor:
         for i, chart in enumerate(self.charts):
             if isinstance(chart, MetricsChart):
                 self.metrics_chart = self.charts.pop(i)
+                self.i = i
 
         self._inited = True
 
@@ -64,3 +65,5 @@ class Monitor:
 
         self.metrics_chart.set_metrics(self._get_metrics())
         self.metrics_chart.plot()
+
+        self.charts.insert(self.i, self.metrics_chart)

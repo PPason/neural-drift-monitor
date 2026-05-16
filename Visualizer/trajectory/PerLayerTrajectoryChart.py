@@ -14,7 +14,7 @@ class PerLayerTrajectoryChart(TrajectoryChart, PerLayer):
         self.fig, self.ax = None, None
 
     def _dimensionality_reduction(self, weights):
-        return self.dimensionality_reductor.fit_transform(weights)
+        return self.dimensionality_reductor.fit_transform(weights[self.cut_first_n_chunks:])
 
     def _init_weights(self):
         self.weights_inited = True

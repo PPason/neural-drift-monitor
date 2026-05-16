@@ -5,6 +5,7 @@ from sklearn.metrics import accuracy_score
 from strlearn.streams import StreamGenerator
 
 from Monitor.Monitor import Monitor
+from Visualizer.Loss.LossChart import LossChart
 from Visualizer.metrics.PerLayerMetricsChart import PerLayerMetricsChart
 from Visualizer.metrics.PerNetMetricsChart import PerNetMetricsChart
 from Visualizer.norms.PerLayerNormsChart import PerLayerNormsChart
@@ -34,7 +35,7 @@ from nn.regularization.Ridge import Ridge
 
 n_chunks = 1000
 
-stream = StreamGenerator(n_chunks=n_chunks, chunk_size=300, n_drifts=1, random_state=1231)
+stream = StreamGenerator(n_chunks=n_chunks, chunk_size=300, n_drifts=0, random_state=1231)
 
 mlp = MLP(random_state=1231)
 
@@ -49,7 +50,9 @@ mlp.add_layer(1, Sigmoid(), Xavier())
 
 first = True
 
-monitor = Monitor([PerLayerMetricsChart(cut_first_n_chunks=50)], PerLayerAnalyzer())
+charts = [PerNetMetricsChart(cut_first_n_chunks=50)]
+
+monitor = Monitor(charts, PerNetAnalyzer())
 
 for n_chunk in range(n_chunks):
     X_chunk, y_chunk = stream.get_chunk()
@@ -68,4 +71,8 @@ for n_chunk in range(n_chunks):
     monitor.add_weights(weights)
 
 monitor.plot()
+
+#loss_chart = LossChart(mlp.errors)
+#loss_chart.plot()
+
 plt.show()
