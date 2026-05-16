@@ -1,9 +1,10 @@
 from matplotlib import pyplot as plt
 
+from Monitor.PerNet import PerNet
 from Visualizer.trajectory.TrajectoryChart import TrajectoryChart
 import numpy as np
 
-class PerNetTrajectoryChart(TrajectoryChart):
+class PerNetTrajectoryChart(TrajectoryChart, PerNet):
 
     def __init__(self, n_layers=None, cut_first_n_chunks=0, method='pca'):
         super().__init__(n_layers, cut_first_n_chunks, method)
@@ -14,14 +15,11 @@ class PerNetTrajectoryChart(TrajectoryChart):
     def _dimensionality_reduction(self, weights):
         return self.dimensionality_reductor.fit_transform(weights)
 
-    def _flatten(self, weights):
-        return np.concatenate([x.ravel() for x in weights])
-
     def add_weights(self, weights):
             if self.weights is None:
-                self.weights = np.array(self._flatten(weights))
+                self.weights = np.array(weights)
             else:
-                self.weights = np.vstack((self.weights, self._flatten(weights)))
+                self.weights = np.vstack((self.weights, weights))
 
     def _create_chart(self):
         reduced_weights = self._dimensionality_reduction(self.weights)

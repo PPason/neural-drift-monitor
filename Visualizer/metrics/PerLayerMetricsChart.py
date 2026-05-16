@@ -1,22 +1,30 @@
 import numpy as np
 from matplotlib import pyplot as plt
 
+from Monitor.PerLayer import PerLayer
 from Visualizer.metrics.MetricsChart import MetricsChart
 
-class PerLayerMetricsChart(MetricsChart):
+class PerLayerMetricsChart(MetricsChart, PerLayer):
 
-    def __init__(self, metrics, metrics_names, cut_first_n_chunks=0):
-        super().__init__(metrics, metrics_names, cut_first_n_chunks)
-        self.n_layers = metrics[0].shape[0]
-        self.fig, self.ax = plt.subplots(nrows=self.n_layers, ncols=len(metrics), figsize=(10, 10))
+    def __init__(self, n_layers=None, cut_first_n_chunks=0):
+        super().__init__(n_layers, cut_first_n_chunks)
+        self.fig, self.ax = None, None
+
+    def _find_amount_of_layers(self):
+        self.n_layers = len(self.metrics[0])
 
     def _create_chart(self):
+        if self.n_layers is None:
+            self._find_amount_of_layers()
+
+        self.fig, self.ax = plt.subplots(nrows=self.n_layers, ncols=4, figsize=(10, 10))
+
         for n_layer in range(self.n_layers):
-            for n_metric in range(len(self.metrics)):
+            for n_metric in range(4):
                 metric_name = self.metrics_names[n_metric]
 
                 self.ax[n_layer][n_metric].set_title(f"Layer {n_layer}, {metric_name}")
-                self.ax[n_layer][n_metric].plot(np.arange(self.cut_first_n_chunks, self.metrics[n_metric].shape[1]), self.metrics[n_metric][n_layer, self.cut_first_n_chunks:])
+                self.ax[n_layer][n_metric].plot(np.arange(self.cut_first_n_chunks, len(self.metrics[n_metric][n_layer])), self.metrics[n_metric][n_layer][self.cut_first_n_chunks:])
 
     def plot(self):
         self._create_chart()
