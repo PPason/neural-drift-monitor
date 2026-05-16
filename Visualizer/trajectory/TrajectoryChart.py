@@ -1,19 +1,17 @@
 from abc import abstractmethod
 
-from Visualizer.Animation import Chart
+from Visualizer.Chart import Chart
 from Visualizer.utils.DiminsionalityReduction.PrincipleComponentAnalysis import PrincipleComponentAnalysis
 from Visualizer.utils.DiminsionalityReduction.UniformManifoldApproximationAndProjection import \
     UniformManifoldApproximationAndProjection
 from Visualizer.utils.DiminsionalityReduction.tSNE import tSNE
 
-
 class TrajectoryChart(Chart):
 
     def __init__(self, n_layers=None, cut_first_n_chunks=0, method='pca'):
-        self.n_layers = n_layers
-        self.cut_first_n_chunks = cut_first_n_chunks
-        self.method = method
         super().__init__(cut_first_n_chunks)
+        self.n_layers = n_layers
+        self.method = method
         self._init_dimensionality_reductor()
 
     def _init_dimensionality_reductor(self):
@@ -27,4 +25,12 @@ class TrajectoryChart(Chart):
 
     @abstractmethod
     def plot(self):
+        pass
+
+    @abstractmethod
+    def add_weights(self, weights):
+        pass
+
+    @abstractmethod
+    def save(self, filename, path):
         pass

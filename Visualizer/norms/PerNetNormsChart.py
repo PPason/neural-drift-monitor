@@ -7,13 +7,9 @@ class PerNetNormsChart(NormsChart):
 
     def __init__(self, n_layers=None, cut_first_n_chunks=0):
         super().__init__(n_layers, cut_first_n_chunks)
-        self.n_layers = n_layers
         self.weights_norms = []
 
         self.fig, self.ax = plt.subplots(nrows=1, ncols=1, figsize=(10, 10))
-
-    def plot(self):
-        self._create_chart()
 
     def _flatten(self, weights):
         return np.concatenate([x.ravel() for x in weights])
@@ -28,3 +24,9 @@ class PerNetNormsChart(NormsChart):
     def _create_chart(self):
         self.ax.set_title(f"Weights L2 norm per n chunk")
         self.ax.plot(np.arange(self.cut_first_n_chunks, len(self.weights_norms)), self.weights_norms[self.cut_first_n_chunks:])
+
+    def plot(self):
+        self._create_chart()
+
+    def save(self, filename="PerNetNormsChart.png", path="images/norms"):
+        self.fig.savefig(fname=f"../../{path}/{filename}")

@@ -77,17 +77,29 @@ class Analyzer:
 
         return np.array(last_ema_velocity)
 
+    def _flatten(self, weights):
+        return np.concatenate([x.ravel() for x in weights])
+
     def _update_weights(self, weights):
-        for (weight, layer) in zip(weights, self._layers):
-            layer.update_weights(weight)
+        if self.type == "per_layer":
+            for (weight, layer) in zip(weights, self._layers):
+                layer.update_weights(weight)
+        else:
+            self._layers[0].update_weights(self._flatten(weights))
 
     def ultra_precise_initial_analyze(self, weights):
-        for (weight, layer) in zip(weights, self._layers):
-            layer.ultra_precise_init_update(weight)
+        if self.type == "per_layer":
+            for (weight, layer) in zip(weights, self._layers):
+                layer.ultra_precise_init_update(weight)
+        else:
+            self._layers[0].ultra_precise_init_update(self._flatten(weights))
 
     def initial_analyze(self, weights):
-        for (weight, layer) in zip(weights, self._layers):
-            layer.init_update(weight)
+        if self.type == "per_layer":
+            for (weight, layer) in zip(weights, self._layers):
+                layer.init_update(weight)
+        else:
+            self._layers[0].init_update(self._flatten(weights))
 
     def analyze(self, weights):
         self._update_weights(weights)

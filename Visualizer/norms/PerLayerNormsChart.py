@@ -7,7 +7,6 @@ class PerLayerNormsChart(NormsChart):
 
     def __init__(self, n_layers=None, cut_first_n_chunks=0):
         super().__init__(n_layers, cut_first_n_chunks)
-        self.n_layers = n_layers
         self.weights_norms = None
         self.weights_norms_inited = False
 
@@ -45,4 +44,6 @@ class PerLayerNormsChart(NormsChart):
 
     def plot(self):
         self._create_chart()
-        #plt.show()
+
+    def save(self, filename="PerLayerNormsChart.png", path="images/norms"):
+        self.fig.savefig(fname=f"../../{path}/{filename}")
