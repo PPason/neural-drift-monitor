@@ -64,11 +64,6 @@ class MLP:
 
         self.layers_initialized = True
 
-    def initializer_layers_manually_and_get_weights(self, X):
-        self._initialize_layers(X)
-
-        return self._collect_weights()
-
     def _backward(self, grad):
         for layer in reversed(self.layers):
             grad = layer.backward(grad)

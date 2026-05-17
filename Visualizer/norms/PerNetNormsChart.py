@@ -1,9 +1,10 @@
 import numpy as np
 from matplotlib import pyplot as plt
 
+from Monitor.PerNet import PerNet
 from Visualizer.norms.NormsChart import NormsChart
 
-class PerNetNormsChart(NormsChart):
+class PerNetNormsChart(NormsChart, PerNet):
 
     def __init__(self, n_layers=None, cut_first_n_chunks=0):
         super().__init__(n_layers, cut_first_n_chunks)
@@ -11,11 +12,8 @@ class PerNetNormsChart(NormsChart):
 
         self.fig, self.ax = plt.subplots(nrows=1, ncols=1, figsize=(10, 10))
 
-    def _flatten(self, weights):
-        return np.concatenate([x.ravel() for x in weights])
-
     def add_weights(self, weights):
-        self._calculate_weights_norms(self._flatten(weights))
+        self._calculate_weights_norms(weights)
 
     def _calculate_weights_norms(self, weights):
         # actually weights has to be flattened vector
