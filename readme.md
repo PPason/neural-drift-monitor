@@ -5,7 +5,7 @@
 ### Parameters
 
 - n_epochs = amount of iterations (in case of fit()), default = 100
-- threshold = decides to which class y is assigned, default = 0.5
+- threshold = decides to which class $y_{pred}$ is assigned, default = 0.5
 - random_state = seed for initializers, default = None
 
 ### Activation Functions
@@ -25,7 +25,7 @@ initializer = He()
 initializer = Xavier()
 ```
 
-### Loss function
+### Loss functions
 
 ```python
 loss = BinaryCrossEntropy()
@@ -36,7 +36,7 @@ loss = SoftmaxCrossEntropy()
 loss = SoftmaxMSE() # not available yet
 ```
 
-### Optimizer
+### Optimizers
 
 ```python
 optimizer = Adam(learning_rate=0.001, momentum_coefficient_1=0.9, momentum_coefficient_2=0.999, clip_threshold=1)
@@ -46,7 +46,7 @@ optimizer = RMSprop(learning_rate=0.001, gamma=0.9, clip_threshold=1)
 optimizer = AdaGrad(learning_rate=0.01, clip_threshold=1)
 ```
 
-### Regularization
+### Regularizations
 
 ```python
 regularization = Ridge(l=0.001)
@@ -106,12 +106,6 @@ mlp = MLP()
 errors = mlp.errors
 ```
 
-### Crucial!
-
-SoftmaxCrossEntropy() is softmax connected with cross entropy. As 
-activation function in last layer use Linear() and set amount of 
-neurons to amount of classes.
-
 ## Use case
 
 ### Binary classification
@@ -130,6 +124,11 @@ mlp.add_layer(1, Sigmoid(), Xavier())
 ```
 
 ### Multiclass classification
+
+`IMPORTANT:`
+SoftmaxCrossEntropy() is softmax connected with cross entropy. As 
+activation function in last layer use Linear() and set amount of 
+neurons to amount of classes.
 
 ```pyhton
 mlp = MLP()
@@ -155,24 +154,32 @@ PerNet means that net is treated as a whole. And PerLayer means that each
 layer is treated individually. In per net scenario all weights matrices
 are flattened into 1 vector.
 
-Also you don't have to set n_layers attribute, it will automatically set
+Also you don't have to set n_layers attribute, it will be automatically set
 (based on weights list).
 
 #### Trajectory
 
+Trajectory of weights is 2D chart where axes are chosen weights. They are
+chosen by dimensionality reduction method (where n_components=2), you can choose:
+- PCA (method="pca")
+- tSNE (method="tsne")
+- UMAP (method="umap")
+
 ##### PerNetTrajectoryChart
 
 ```python
-chart = PerNetTrajectoryChart(n_layers=None, cut_first_n_chunks=0)
+chart = PerNetTrajectoryChart(n_layers=None, cut_first_n_chunks=0, method="pca")
 ```
 
 ##### PerLayerTrajectoryChart
 
 ```python
-chart = PerLayerTrajectoryChart(n_layers=None, cut_first_n_chunks=0)
+chart = PerLayerTrajectoryChart(n_layers=None, cut_first_n_chunks=0, method="pca")
 ```
 
 #### Norms
+
+L2 norms of weights.
 
 ##### PerNetNormsChart
 
