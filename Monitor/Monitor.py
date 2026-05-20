@@ -3,20 +3,25 @@ import numpy as np
 from Monitor.PerLayer import PerLayer
 from Monitor.PerNet import PerNet
 from Visualizer.metrics.MetricsChart import MetricsChart
+from WeightsAnalyzer.analyzer.PerLayerAnalyzer import PerLayerAnalyzer
+from WeightsAnalyzer.analyzer.PerNetAnalyzer import PerNetAnalyzer
 
 class Monitor:
 
-    def __init__(self, charts, analyzer):
+    def __init__(self, charts):
         self.charts = charts
-        self.analyzer = analyzer
-        self.metrics_chart = None
+        self.analyzers = [PerNetAnalyzer(), PerLayerAnalyzer()]
+        self.metrics_charts = []
+        self.metrics_charts_indexes = []
         self._inited = False
 
     def _init(self):
         for i, chart in enumerate(self.charts):
             if isinstance(chart, MetricsChart):
-                self.metrics_chart = self.charts.pop(i)
-                self.i = i
+                self.metrics_charts_indexes.append(i)
+
+        for i in reversed(self.metrics_charts_indexes):
+            self.metrics_charts.append(self.charts.pop(i))
 
         self._inited = True
 
@@ -35,22 +40,22 @@ class Monitor:
             if isinstance(chart, PerNet):
                 chart.add_weights(flattened_weights)
 
-        if isinstance(self.analyzer, PerLayer):
-            self.analyzer.analyze(weights)
+        for metric_chart in self.metrics_charts:
+            if isinstance(metric_chart, PerLayer):
+                self.analyzers[1].analyze(weights)
+            if isinstance(metric_chart, PerNet):
+                self.analyzers[0].analyze(flattened_weights)
 
-        if isinstance(self.analyzer, PerNet):
-            self.analyzer.analyze(flattened_weights)
-
-    def _get_metrics(self):
+    def _get_metrics(self, metric_chart):
         metrics = None
 
-        if isinstance(self.metrics_chart, PerNet):
+        if isinstance(metric_chart, PerNet):
             metrics = []
-            for val in self.analyzer.get_metrics().values():
+            for val in self.analyzers[0].get_metrics().values():
                 metrics.append(val)
 
-        if isinstance(self.metrics_chart, PerLayer):
-            metrics_per_layer = self.analyzer.get_metrics()
+        if isinstance(metric_chart, PerLayer):
+            metrics_per_layer = self.analyzers[1].get_metrics()
             metrics = [[], [], [], []]
 
             for n_of_layer, m in metrics_per_layer.items():
@@ -63,7 +68,9 @@ class Monitor:
         for chart in self.charts:
             chart.plot()
 
-        self.metrics_chart.set_metrics(self._get_metrics())
-        self.metrics_chart.plot()
+        for metric_chart in self.metrics_charts:
+            metric_chart.set_metrics(self._get_metrics(metric_chart))
+            metric_chart.plot()
 
-        self.charts.insert(self.i, self.metrics_chart)
+        for i, metric_chart in zip(self.metrics_charts_indexes, self.metrics_charts):
+            self.charts.insert(i, metric_chart)

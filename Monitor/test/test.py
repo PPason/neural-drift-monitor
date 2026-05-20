@@ -35,11 +35,11 @@ from nn.regularization.Ridge import Ridge
 
 n_chunks = 1000
 
-stream = StreamGenerator(n_chunks=n_chunks, chunk_size=300, n_drifts=0, random_state=1231)
+stream = StreamGenerator(n_chunks=n_chunks, chunk_size=300, n_drifts=1, concept_sigmoid_spacing=5, random_state=1231)
 
 mlp = MLP(random_state=1231)
 
-mlp.add_optimizer(Adam(learning_rate=0.001))
+mlp.add_optimizer(Adam())
 mlp.add_loss_function(MSE())
 #mlp.add_regularization(Ridge(l=0.0001))
 
@@ -50,9 +50,9 @@ mlp.add_layer(1, Sigmoid(), Xavier())
 
 first = True
 
-charts = [PerNetMetricsChart(cut_first_n_chunks=50)]
+charts = [PerLayerMetricsChart(cut_first_n_chunks=50), PerNetMetricsChart(cut_first_n_chunks=50), PerLayerTrajectoryChart(), PerNetNormsChart()]
 
-monitor = Monitor(charts, PerNetAnalyzer())
+monitor = Monitor(charts)
 
 for n_chunk in range(n_chunks):
     X_chunk, y_chunk = stream.get_chunk()
