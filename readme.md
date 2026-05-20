@@ -232,6 +232,57 @@ charts is list of Charts, can be chosen from:
 You can choose all of them or how many you want. Pass them as charts (list) argument
 into Monitor.
 
+#### get_last_metrics()
+
+You can get chosen last metric, for each layer and whole net. Make sure
+that you use correct chart.
+
+Format:
+
+- Per Net
+
+```JSON
+{
+  "Per Net": {
+    "velocity": x,
+    "acceleration": y,
+    "cosine_similarity": z,
+    "ema_velocity": t
+  }
+}
+```
+
+To get last velocity value use monitor.get_last_metrics["Per Net"]["velocity"]
+
+- Per Layer
+
+```JSON
+{
+  "Per Layer": {
+    0: {
+      "velocity": x0,
+      "acceleration": y0,
+      "cosine_similarity": z0,
+      "ema_velocity": t0
+    },
+    1: {
+      "velocity": x1,
+      "acceleration": y1,
+      "cosine_similarity": z1,
+      "ema_velocity": t1
+    },
+    2: {
+      "velocity": x2,
+      "acceleration": y2,
+      "cosine_similarity": z2,
+      "ema_velocity": t2
+    }
+  }
+}
+```
+
+To get last velocity value of first layer use monitor.get_last_metrics["Per Layer"][0]["velocity"]
+
 # Use case
 
 ```pyhton

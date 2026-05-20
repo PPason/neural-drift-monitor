@@ -70,6 +70,8 @@ for n_chunk in range(n_chunks):
     mlp.partial_fit(X_chunk, y_chunk)
     monitor.add_weights(weights)
 
+    print(monitor.get_last_metrics()["Per Layer"][2])
+
 monitor.plot()
 
 #loss_chart = LossChart(mlp.errors)

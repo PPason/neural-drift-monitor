@@ -64,7 +64,25 @@ class Monitor:
 
         return metrics
 
+    def get_last_metrics(self):
+        if not self._inited:
+            return None
+
+        last_metrics = {}
+
+        for metric_chart in self.metrics_charts:
+            if isinstance(metric_chart, PerNet):
+                last_metrics["Per Net"] = self.analyzers[0].get_last_metrics()
+
+            if isinstance(metric_chart, PerLayer):
+                last_metrics["Per Layer"] = self.analyzers[1].get_last_metrics()
+
+        return last_metrics
+
     def plot(self):
+        if not self._inited:
+            return None
+
         for chart in self.charts:
             chart.plot()
 
@@ -74,3 +92,5 @@ class Monitor:
 
         for i, metric_chart in zip(self.metrics_charts_indexes, self.metrics_charts):
             self.charts.insert(i, metric_chart)
+
+        return None

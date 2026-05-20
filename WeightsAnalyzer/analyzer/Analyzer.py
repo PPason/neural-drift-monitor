@@ -9,3 +9,7 @@ class Analyzer:
     @abstractmethod
     def get_metrics(self):
         pass
+
+    @abstractmethod
+    def get_last_metrics(self):
+        pass

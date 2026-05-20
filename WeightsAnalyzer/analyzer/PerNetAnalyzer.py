@@ -27,3 +27,11 @@ class PerNetAnalyzer(Analyzer, PerNet):
             "cosine_similarity": self.net.cosine_similarities,
             "ema_velocity": self.net.ema_velocities
         }
+
+    def get_last_metrics(self):
+        return {
+            "velocity": self.net.velocities[-1],
+            "acceleration": self.net.accelerations[-1],
+            "cosine_similarity": self.net.cosine_similarities[-1],
+            "ema_velocity": self.net.ema_velocities[-1]
+        }
