@@ -150,12 +150,12 @@ mlp.add_layer(10, Linear(), Xavier())
 
 `IMPORTANT:` Use charts with Monitor class!
 
+`IMPORTANT: `You don't have to set n_layers attribute, it will be automatically set
+(based on weights list).
+
 PerNet means that net is treated as a whole. And PerLayer means that each
 layer is treated individually. In per net scenario all weights matrices
 are flattened into 1 vector.
-
-Also you don't have to set n_layers attribute, it will be automatically set
-(based on weights list).
 
 #### Trajectory
 
@@ -218,7 +218,7 @@ chart = LossChart(errors, cut_first_n_chunks=0)
 ### Monitor
 
 ```python
-monitor = Monitor(charts, analyzer)
+monitor = Monitor(charts)
 ```
 
 charts is list of Charts, can be chosen from:
@@ -229,28 +229,76 @@ charts is list of Charts, can be chosen from:
 - PerNetMetricsChart
 - PerLayerMetricsChart
 
-analyzer is instance of Analyzer class, can be chosen from:
-- PerNetAnalyzer
-- PerLayerAnalyzer
+You can choose all of them or how many you want. Pass them as charts (list) argument
+into Monitor.
 
-`IMPORTANT`: For now you cannot choose both, per layer and per net analyzers.
-Please use one. It only applies to metrics charts. You can still see
-both per net and per layer norms and trajectories charts.
+#### get_last_metrics()
+
+You can get chosen last metric, for each layer and whole net. Make sure
+that you use correct chart.
+
+Format:
+
+- Per Net
+
+```JSON
+{
+  "Per Net": {
+    "velocity": x,
+    "acceleration": y,
+    "cosine_similarity": z,
+    "ema_velocity": t
+  }
+}
+```
+
+To get last velocity value use monitor.get_last_metrics["Per Net"]["velocity"]
+
+- Per Layer
+
+```JSON
+{
+  "Per Layer": {
+    0: {
+      "velocity": x0,
+      "acceleration": y0,
+      "cosine_similarity": z0,
+      "ema_velocity": t0
+    },
+    1: {
+      "velocity": x1,
+      "acceleration": y1,
+      "cosine_similarity": z1,
+      "ema_velocity": t1
+    },
+    2: {
+      "velocity": x2,
+      "acceleration": y2,
+      "cosine_similarity": z2,
+      "ema_velocity": t2
+    }
+  }
+}
+```
+
+To get last velocity value of first layer use monitor.get_last_metrics["Per Layer"][0]["velocity"]
 
 # Use case
-
-/monitor/test/test.py
 
 ```pyhton
 # imports
 
 n_chunks = 1000
 
-stream = StreamGenerator(n_chunks=n_chunks, chunk_size=300, n_drifts=1, random_state=1231)
+stream = StreamGenerator(n_chunks=n_chunks,
+                         chunk_size=300,
+                         n_drifts=1,
+                         concept_sigmoid_spacing=5,
+                         random_state=1231)
 
 mlp = MLP(random_state=1231)
 
-mlp.add_optimizer(Adam(learning_rate=0.001))
+mlp.add_optimizer(Adam())
 mlp.add_loss_function(MSE())
 
 mlp.add_layer(64, ReLu(), He())
@@ -259,9 +307,12 @@ mlp.add_layer(1, Sigmoid(), Xavier())
 
 first = True
 
-charts = [PerLayerTrajectoryChart(), PerNetMetricsChart(cut_first_n_chunks=50)]
+charts = [PerLayerMetricsChart(cut_first_n_chunks=50),
+          PerNetMetricsChart(cut_first_n_chunks=50),
+          PerLayerTrajectoryChart(),
+          PerNetNormsChart()]
 
-monitor = Monitor(charts, PerNetAnalyzer())
+monitor = Monitor(charts)
 
 for n_chunk in range(n_chunks):
     X_chunk, y_chunk = stream.get_chunk()
@@ -280,9 +331,6 @@ for n_chunk in range(n_chunks):
     monitor.add_weights(weights)
 
 monitor.plot()
-
-loss_chart = LossChart(mlp.errors)
-loss_chart.plot()
 
 plt.show()
 ```
