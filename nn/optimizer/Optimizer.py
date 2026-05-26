@@ -22,11 +22,12 @@ class Optimizer:
         return copy.deepcopy(self)
 
     def clip(self, layer):
-        weights_grad_norm = np.linalg.norm(layer.weights_grad)
-        biases_grad_norm = np.linalg.norm(layer.biases_grad)
+        total_norm = np.sqrt(
+            np.sum(layer.weights_grad ** 2) +
+            np.sum(layer.biases_grad ** 2)
+        )
 
-        if weights_grad_norm > self.clip_threshold:
-            layer.weights_grad = self.clip_threshold * layer.weights_grad / weights_grad_norm
-
-        if biases_grad_norm > self.clip_threshold:
-            layer.biases_grad = self.clip_threshold * layer.biases_grad / biases_grad_norm
+        if total_norm > self.clip_threshold:
+            scale = self.clip_threshold / (total_norm + 1e-8)
+            layer.weights_grad *= scale
+            layer.biases_grad *= scale

@@ -171,7 +171,7 @@ class MLP:
 
             # multiclass
             else:
-                #predictions = self.loss._softmax(predictions)
+                predictions = self.loss._softmax(predictions)
                 return np.argmax(predictions, axis=1)
 
         return None

@@ -35,22 +35,22 @@ from nn.regularization.Ridge import Ridge
 
 n_chunks = 1000
 
-stream = StreamGenerator(n_chunks=n_chunks, chunk_size=300, n_drifts=3, concept_sigmoid_spacing=5, random_state=1231)
+stream = StreamGenerator(n_chunks=n_chunks, chunk_size=32, n_drifts=3, concept_sigmoid_spacing=5, random_state=1231)
 
 mlp = MLP(random_state=1231)
 
-mlp.add_optimizer(GradientDescentMomentum())
-mlp.add_loss_function(MSE())
+mlp.add_optimizer(Adam(learning_rate=0.0003))
+mlp.add_loss_function(BinaryCrossEntropy())
 #mlp.add_regularization(Lasso(l=0.001))
 
-mlp.add_layer(8, ReLu(), He())
-mlp.add_layer(8, ReLu(), He())
+mlp.add_layer(32, LeakyReLu(), He())
+mlp.add_layer(32, LeakyReLu(), He())
 #mmlp.add_layer(8, ReLu(), He())
 mlp.add_layer(1, Sigmoid(), Xavier())
 
 first = True
 
-charts = [PerNetMetricsChart(cut_first_n_chunks=50)]
+charts = [PerNetMetricsChart(cut_first_n_chunks=100)]
 
 monitor = Monitor(charts)
 
