@@ -33,24 +33,24 @@ from nn.optimizer.RMSprop import RMSprop
 from nn.regularization.Lasso import Lasso
 from nn.regularization.Ridge import Ridge
 
-n_chunks = 1000
+n_chunks = 2000
 
-stream = StreamGenerator(n_chunks=n_chunks, chunk_size=300, n_drifts=1, concept_sigmoid_spacing=5, random_state=1231)
+stream = StreamGenerator(n_chunks=n_chunks, chunk_size=20, n_drifts=1, random_state=1231)
 
 mlp = MLP(random_state=1231)
 
 mlp.add_optimizer(Adam())
-mlp.add_loss_function(MSE())
-#mlp.add_regularization(Ridge(l=0.0001))
+mlp.add_loss_function(BinaryCrossEntropy())
+#mlp.add_regularization(Lasso(l=0.001))
 
 mlp.add_layer(64, ReLu(), He())
-mlp.add_layer(32, ReLu(), He())
+mlp.add_layer(64, ReLu(), He())
 #mmlp.add_layer(8, ReLu(), He())
 mlp.add_layer(1, Sigmoid(), Xavier())
 
 first = True
 
-charts = [PerLayerMetricsChart(cut_first_n_chunks=50), PerNetMetricsChart(cut_first_n_chunks=50), PerLayerTrajectoryChart(), PerNetNormsChart()]
+charts = [PerNetMetricsChart(cut_first_n_chunks=50)]
 
 monitor = Monitor(charts)
 
@@ -63,18 +63,14 @@ for n_chunk in range(n_chunks):
         monitor.add_weights(mlp.weights.copy())
         continue
 
-    weights = mlp.weights.copy()
-
     predictions = mlp.predict(X_chunk)
 
     mlp.partial_fit(X_chunk, y_chunk)
-    monitor.add_weights(weights)
-
-    print(monitor.get_last_metrics()["Per Layer"][2])
+    monitor.add_weights(mlp.weights.copy())
 
 monitor.plot()
 
-#loss_chart = LossChart(mlp.errors)
-#loss_chart.plot()
+loss_chart = LossChart(mlp.errors)
+loss_chart.plot()
 
 plt.show()

@@ -8,7 +8,7 @@ class MSE(LossFunction):
         self.name = 'MSE'
 
     def value(self, y, y_pred):
-        return np.mean((y_pred - y)**2) + self.regularization.value(self.weights)
+        return np.mean((y_pred - y)**2)
 
     def backward(self, y, y_pred):
         return 2*(y_pred - y) / y.shape[0]
