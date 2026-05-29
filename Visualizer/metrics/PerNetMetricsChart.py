@@ -17,8 +17,6 @@ class PerNetMetricsChart(MetricsChart, PerNet):
         for n_metric in range(len(self.metrics)):
             metric_name = self.metrics_names[n_metric]
 
-            print(self.metrics[n_metric])
-
             filtered = self.chart_filter.filter(self.metrics[n_metric][self.cut_first_n_chunks:])
 
             self.ax[n_metric].set_title(f"{metric_name}")

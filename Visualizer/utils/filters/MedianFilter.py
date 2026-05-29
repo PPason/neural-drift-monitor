@@ -7,5 +7,5 @@ class MedianFilter(Filter):
     def __init__(self):
         super().__init__()
 
-    def filter(self, data):
-        return median_filter(data, size=3)
+    def filter(self, data, attribute=3):
+        return median_filter(data, size=attribute)
