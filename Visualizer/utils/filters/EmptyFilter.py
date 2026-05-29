@@ -2,8 +2,11 @@ from Visualizer.utils.filters.Filter import Filter
 
 class EmptyFilter(Filter):
 
-    def __init__(self):
-        super().__init__()
+    def __init__(self, attribute=None):
+        super().__init__(attribute)
 
-    def filter(self, data, attribute=None):
+    def check_attribute(self):
+        pass
+
+    def filter(self, data):
         return data

@@ -7,6 +7,8 @@
 - n_epochs = amount of iterations (in case of fit()), default = 100
 - threshold = decides to which class $y_{pred}$ is assigned, default = 0.5
 - random_state = seed for initializers, default = None
+- n_classes = use only in data streams and with softmax, amount of classes
+in stream should be set as this parameter, default = 2
 
 ### Activation Functions
 
@@ -33,7 +35,7 @@ loss = HuberLoss(delta=1)
 loss = MAE()
 loss = MSE()
 loss = SoftmaxCrossEntropy()
-loss = SoftmaxMSE() # not available yet
+loss = SoftmaxMSE()
 ```
 
 ### Optimizers
@@ -157,6 +159,16 @@ PerNet means that net is treated as a whole. And PerLayer means that each
 layer is treated individually. In per net scenario all weights matrices
 are flattened into 1 vector.
 
+#### Filters
+
+You can set it in Metrics and Loss charts. You have to set chart_filter
+parameter to:
+- "gaussian"
+- "median"
+
+You can also set filter_attribute parameter. For gaussian filter it is
+sigma (default = 1) and for median parameter it is size (default = 3).
+
 #### Trajectory
 
 Trajectory of weights is 2D chart where axes are chosen weights. They are
@@ -198,13 +210,13 @@ chart = PerLayerTrajectoryChart(n_layers=None, cut_first_n_chunks=0)
 ##### PerNetMetricsChart
 
 ```python
-chart = PerNetMetricsChart(n_layers=None, cut_first_n_chunks=0)
+chart = PerNetMetricsChart(n_layers=None, cut_first_n_chunks=0, chart_filter=None, filter_attribute=None)
 ```
 
 ##### PerLayerMetricsChart
 
 ```python
-chart = PerLayerMetricsChart(n_layers=None, cut_first_n_chunks=0)
+chart = PerLayerMetricsChart(n_layers=None, cut_first_n_chunks=0, chart_filter=None, filter_attribute=None)
 ```
 
 #### Loss
@@ -212,14 +224,17 @@ chart = PerLayerMetricsChart(n_layers=None, cut_first_n_chunks=0)
 `IMPORTANT`: Don't use this in Monitor.
 
 ```python
-chart = LossChart(errors, cut_first_n_chunks=0)
+chart = LossChart(errors, cut_first_n_chunks=0, chart_filter=None, filter_attribute=None)
 ```
 
 ### Monitor
 
 ```python
-monitor = Monitor(charts)
+monitor = Monitor(charts, delta_t=1)
 ```
+
+delta_t parameter tells the difference between time in which
+samples are collected and analyzed (metrics are calculated).
 
 charts is list of Charts, can be chosen from:
 - PerNetTrajectoryChart
@@ -290,29 +305,24 @@ To get last velocity value of first layer use monitor.get_last_metrics["Per Laye
 
 n_chunks = 1000
 
-stream = StreamGenerator(n_chunks=n_chunks,
-                         chunk_size=300,
-                         n_drifts=1,
-                         concept_sigmoid_spacing=5,
-                         random_state=1231)
+stream = StreamGenerator(n_chunks=n_chunks, chunk_size=500, n_drifts=3, concept_sigmoid_spacing=5, random_state=1231)
 
 mlp = MLP(random_state=1231)
 
-mlp.add_optimizer(Adam())
-mlp.add_loss_function(MSE())
+mlp.add_optimizer(GradientDescentMomentum())
+mlp.add_loss_function(BinaryCrossEntropy())
+#mlp.add_regularization(Lasso(l=0.001))
 
-mlp.add_layer(64, ReLu(), He())
-mlp.add_layer(32, ReLu(), He())
+mlp.add_layer(32, LeakyReLu(), He())
+mlp.add_layer(32, LeakyReLu(), He())
+#mmlp.add_layer(8, ReLu(), He())
 mlp.add_layer(1, Sigmoid(), Xavier())
 
 first = True
 
-charts = [PerLayerMetricsChart(cut_first_n_chunks=50),
-          PerNetMetricsChart(cut_first_n_chunks=50),
-          PerLayerTrajectoryChart(),
-          PerNetNormsChart()]
+charts = [PerNetMetricsChart(cut_first_n_chunks=50)]
 
-monitor = Monitor(charts)
+monitor = Monitor(charts, delta_t=5)
 
 for n_chunk in range(n_chunks):
     X_chunk, y_chunk = stream.get_chunk()
@@ -323,14 +333,15 @@ for n_chunk in range(n_chunks):
         monitor.add_weights(mlp.weights.copy())
         continue
 
-    weights = mlp.weights.copy()
-
     predictions = mlp.predict(X_chunk)
 
     mlp.partial_fit(X_chunk, y_chunk)
-    monitor.add_weights(weights)
+    monitor.add_weights(mlp.weights.copy())
 
 monitor.plot()
+
+loss_chart = LossChart(mlp.errors)
+loss_chart.plot()
 
 plt.show()
 ```

@@ -6,8 +6,8 @@ from Visualizer.metrics.MetricsChart import MetricsChart
 
 class PerNetMetricsChart(MetricsChart, PerNet):
 
-    def __init__(self, n_layers=1, cut_first_n_chunks=0, chart_filter=None):
-        super().__init__(n_layers, cut_first_n_chunks, chart_filter)
+    def __init__(self, n_layers=1, cut_first_n_chunks=0, chart_filter=None, filter_attribute=None):
+        super().__init__(n_layers, cut_first_n_chunks, chart_filter, filter_attribute)
 
         self.fig, self.ax = plt.subplots(nrows=1, ncols=4, figsize=(10, 10))
 

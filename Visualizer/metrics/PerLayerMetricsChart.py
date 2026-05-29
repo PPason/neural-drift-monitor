@@ -6,8 +6,8 @@ from Visualizer.metrics.MetricsChart import MetricsChart
 
 class PerLayerMetricsChart(MetricsChart, PerLayer):
 
-    def __init__(self, n_layers=None, cut_first_n_chunks=0, chart_filter=None):
-        super().__init__(n_layers, cut_first_n_chunks, chart_filter)
+    def __init__(self, n_layers=None, cut_first_n_chunks=0, chart_filter=None, filter_attribute=None):
+        super().__init__(n_layers, cut_first_n_chunks, chart_filter, filter_attribute)
         self.fig, self.ax = None, None
 
     def _find_amount_of_layers(self):
