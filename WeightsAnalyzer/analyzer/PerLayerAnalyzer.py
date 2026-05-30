@@ -39,7 +39,8 @@ class PerLayerAnalyzer(Analyzer, PerLayer):
             "velocity": layer.velocities,
             "acceleration": layer.accelerations,
             "cosine_similarity": layer.cosine_similarities,
-            "ema_velocity": layer.ema_velocities
+            "ema_velocity": layer.ema_velocities,
+            "one_minus_similarity": layer.one_minus_similarities
             }
             for layer in self._layers}
 
@@ -49,6 +50,7 @@ class PerLayerAnalyzer(Analyzer, PerLayer):
                 "velocity": layer.velocities[-1],
                 "acceleration": layer.accelerations[-1],
                 "cosine_similarity": layer.cosine_similarities[-1],
-                "ema_velocity": layer.ema_velocities[-1]
+                "ema_velocity": layer.ema_velocities[-1],
+                "one_minus_similarity": layer.one_minus_similarities[-1]
             }
             for layer in self._layers}

@@ -20,6 +20,7 @@ class Layer:
         self.accelerations = []
         self.cosine_similarities = []
         self.ema_velocities = []
+        self.one_minus_similarities = []
 
     def update_weights(self, weights):
         if not self._weights_inited:
@@ -52,6 +53,7 @@ class Layer:
         cos_sim = (np.sum((self._weights_t - self._weights_t_minus_1) * (self._weights_t_minus_1 - self._weights_t_minus_2))/
                    (np.linalg.norm((self._weights_t - self._weights_t_minus_1)) * (np.linalg.norm((self._weights_t_minus_1 - self._weights_t_minus_2)) + 1e-7)))
 
+        self.one_minus_similarities.append(1 - cos_sim)
         self.cosine_similarities.append(cos_sim)
 
     def ema_velocity(self):

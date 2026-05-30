@@ -35,11 +35,11 @@ from nn.regularization.Ridge import Ridge
 
 n_chunks = 1000
 
-stream = StreamGenerator(n_chunks=n_chunks, chunk_size=500, n_drifts=3, random_state=1231)
+stream = StreamGenerator(n_chunks=n_chunks, chunk_size=500, n_drifts=1, concept_sigmoid_spacing=5, random_state=1231)
 
 mlp = MLP(random_state=1231)
 
-mlp.add_optimizer(GradientDescentMomentum())
+mlp.add_optimizer(Adam())
 mlp.add_loss_function(BinaryCrossEntropy())
 #mlp.add_regularization(Lasso(l=0.001))
 
