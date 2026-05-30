@@ -2,9 +2,6 @@ from abc import abstractmethod
 
 class Analyzer:
 
-    def __init__(self, delta_t=1):
-        self.delta_t = delta_t
-
     @abstractmethod
     def analyze(self, weights):
         pass

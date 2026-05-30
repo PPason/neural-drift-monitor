@@ -8,9 +8,9 @@ from WeightsAnalyzer.analyzer.PerNetAnalyzer import PerNetAnalyzer
 
 class Monitor:
 
-    def __init__(self, charts, delta_t=1):
+    def __init__(self, charts):
         self.charts = charts
-        self.analyzers = [PerNetAnalyzer(delta_t=delta_t), PerLayerAnalyzer(delta_t=delta_t)]
+        self.analyzers = [PerNetAnalyzer(), PerLayerAnalyzer()]
         self.metrics_charts = []
         self.metrics_charts_indexes = []
         self._inited = False
