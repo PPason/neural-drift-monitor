@@ -9,7 +9,7 @@ class PerNetMetricsChart(MetricsChart, PerNet):
     def __init__(self, n_layers=1, cut_first_n_chunks=0, chart_filter=None, filter_attribute=None):
         super().__init__(n_layers, cut_first_n_chunks, chart_filter, filter_attribute)
 
-        self.fig, self.ax = plt.subplots(nrows=1, ncols=5, figsize=(10, 10))
+        self.fig, self.ax = plt.subplots(nrows=1, ncols=4, figsize=(10, 10))
 
     def _create_chart(self):
         self._init_filter()
