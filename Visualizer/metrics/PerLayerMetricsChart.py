@@ -25,7 +25,7 @@ class PerLayerMetricsChart(MetricsChart, PerLayer):
             for n_metric in range(4):
                 metric_name = self.metrics_names[n_metric]
 
-                filtered = self.chart_filter.filter( self.metrics[n_metric][n_layer][self.cut_first_n_chunks:])
+                filtered = self.chart_filter.filter(self.metrics[n_metric][n_layer][self.cut_first_n_chunks:])
 
                 self.ax[n_layer][n_metric].set_title(f"Layer {n_layer}, {metric_name}")
                 self.ax[n_layer][n_metric].plot(np.arange(self.cut_first_n_chunks, len(self.metrics[n_metric][n_layer])), filtered)

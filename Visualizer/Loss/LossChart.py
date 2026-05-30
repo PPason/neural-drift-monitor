@@ -31,7 +31,7 @@ class LossChart(Chart):
         self.ax.set(xlabel='N Chunk', ylabel='Loss')
         self.ax.set_title('Loss')
 
-        filtered = self.chart_filter.filter(self.errors[self.cut_first_n_chunks:], self.filter_attribute)
+        filtered = self.chart_filter.filter(self.errors[self.cut_first_n_chunks:])
 
         self.ax.plot(np.arange(self.cut_first_n_chunks, len(self.errors)), filtered)
 

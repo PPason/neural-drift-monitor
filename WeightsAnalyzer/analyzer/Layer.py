@@ -73,7 +73,7 @@ class Layer:
             self.velocities.append(np.nan)
             return
 
-        velocity = np.linalg.norm(self._weights_t - self._weights_t_minus_delta_t)
+        velocity = np.linalg.norm(self._weights_t - self._weights_t_minus_delta_t) / self.delta_t
 
         self.velocities.append(velocity)
 
