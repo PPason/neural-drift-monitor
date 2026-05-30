@@ -6,20 +6,17 @@ class Layer:
 
     def __init__(self, n_of_layer, delta_t=1):
         self.n_of_layer = n_of_layer
-        self._weights_t = None
-        self._weights_t_minus_1 = None
-        self._weights_t_minus_2 = None
 
-        self._weights_inited = False
+        self._delta_t = None
+        self._delta_t_minus_1 = None
 
         self._alpha = 0.1
+        self._ema_v = 0
 
         self.t = 0
         self.delta_t = delta_t
 
-        self.history = deque(maxlen=self.delta_t)
-
-        self._ema_v = 0
+        self.history = deque(maxlen=self.delta_t + 2)
 
         self.velocities = []
         self.accelerations = []
@@ -27,62 +24,49 @@ class Layer:
         self.ema_velocities = []
 
     def update_weights(self, weights):
-        if not self._weights_inited:
-            self._init_weights(weights.shape)
-
-        if self.t == 0:
-            self._weights_t = weights.copy()
-
-        if self.t == 1:
-            self._weights_t_minus_1 = self._weights_t.copy()
-            self._weights_t = weights.copy()
-
-        if self.t >= 2:
-            self._weights_t_minus_2 = self._weights_t_minus_1.copy()
-            self._weights_t_minus_1 = self._weights_t.copy()
-            self._weights_t = weights.copy()
-
+        self.history.append(weights.copy())
         self.t += 1
 
-    def _init_weights(self, weights_shape):
-        self._weights_t_minus_1 = np.zeros(weights_shape)
-        self._weights_t_minus_2 = np.zeros(weights_shape)
-        self._weights_t = np.zeros(weights_shape)
-        self._weights_inited = True
+        if self.t >= self.delta_t + 2:
+            self._update_deltas()
+
+    def _update_deltas(self):
+        self._delta_t = self.history[-1] - self.history[-1 - self.delta_t]
+        self._delta_t_minus_1 = self.history[-2] - self.history[-1 - self.delta_t - 1]
 
     def cosine_similarity(self):
-        if self.t < 2:
+        if self.t < self.delta_t + 2:
             self.cosine_similarities.append(np.nan)
             return
 
-        cos_sim = (np.sum((self._weights_t - self._weights_t_minus_1) * (self._weights_t_minus_1 - self._weights_t_minus_2))/
-                   (np.linalg.norm((self._weights_t - self._weights_t_minus_1) + 1e-7) * (np.linalg.norm((self._weights_t_minus_1 - self._weights_t_minus_2)) + 1e-7)))
+        cos_sim = (np.sum(self._delta_t * self._delta_t_minus_1)/
+                   ((np.linalg.norm(self._delta_t)+ 1e-7) * (np.linalg.norm(self._delta_t_minus_1)) + 1e-7))
 
         self.cosine_similarities.append(cos_sim)
 
     def ema_velocity(self):
-        if self.t < 3:
+        if self.t < self.delta_t + 2:
             self.ema_velocities.append(np.nan)
             return
 
-        self._ema_v = self._alpha * np.linalg.norm((self._weights_t - self._weights_t_minus_1)) + (1 - self._alpha) * self._ema_v
+        self._ema_v = self._alpha * np.linalg.norm(self._delta_t) + (1 - self._alpha) * self._ema_v
 
         self.ema_velocities.append(self._ema_v)
 
     def velocity(self):
-        if self.t < 2:
+        if self.t < self.delta_t + 2:
             self.velocities.append(np.nan)
             return
 
-        velocity = np.linalg.norm((self._weights_t - self._weights_t_minus_1))
+        velocity = np.linalg.norm(self._delta_t)
 
         self.velocities.append(velocity)
 
     def acceleration(self):
-        if self.t < 3:
+        if self.t < self.delta_t + 2:
             self.accelerations.append(np.nan)
             return
 
-        acceleration = np.linalg.norm((self._weights_t - self._weights_t_minus_1) - (self._weights_t_minus_1 - self._weights_t_minus_2))
+        acceleration = np.linalg.norm(self._delta_t - self._delta_t_minus_1)
 
         self.accelerations.append(acceleration)

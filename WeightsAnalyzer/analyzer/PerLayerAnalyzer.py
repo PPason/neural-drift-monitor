@@ -4,8 +4,8 @@ from WeightsAnalyzer.analyzer.Layer import Layer
 
 class PerLayerAnalyzer(Analyzer, PerLayer):
 
-    def __init__(self):
-        super().__init__()
+    def __init__(self, delta_t=1):
+        super().__init__(delta_t)
         self._layers = []
         self.layers_inited = False
 

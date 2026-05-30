@@ -4,10 +4,10 @@ from WeightsAnalyzer.analyzer.Layer import Layer
 
 class PerNetAnalyzer(Analyzer, PerNet):
 
-    def __init__(self):
-        super().__init__()
+    def __init__(self, delta_t=1):
+        super().__init__(delta_t)
         # whole nn is treated as one layer (in computations) due to flatten of weights matrices
-        self.net = Layer(0)
+        self.net = Layer(0, delta_t)
 
     def analyze(self, weights):
         self._update_weights(weights)
