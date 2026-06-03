@@ -54,7 +54,7 @@ class MLP:
             self.regularization = Empty(0)
 
         for i in range(len(self.n_neurons_in_layers)):
-            layer = DenseLayer(self.activation_functions[i], self.optimizer.copy(), self.regularization)
+            layer = DenseLayer(self.activation_functions[i], self.optimizer.copy())
             self.initializers[i].set_random_state(self.random_state)
             self.initializers[i].initialize(layer, prev_neurons, self.n_neurons_in_layers[i])
             layer.optimizer.initialize(layer)
@@ -135,10 +135,9 @@ class MLP:
                 self._backward(grad)
 
                 for layer in self.layers:
+                    layer.optimizer.apply_regularization(self.regularization, layer)
                     layer.optimizer.clip(layer)
                     layer.optimize()
-
-            #weights = self._collect_weights()
 
             self.errors.append(np.mean(batch_errors))
 
@@ -182,6 +181,7 @@ class MLP:
             self._backward(grad)
 
             for layer in self.layers:
+                layer.optimizer.apply_regularization(self.regularization, layer)
                 layer.optimizer.clip(layer)
                 layer.optimize()
 

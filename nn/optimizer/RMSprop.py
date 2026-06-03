@@ -14,6 +14,9 @@ class RMSprop(Optimizer):
         self.ema_weights = np.zeros(layer.weights_grad.shape)
         self.ema_biases = np.zeros(layer.biases_grad.shape)
 
+    def apply_regularization(self, regularization, layer):
+        layer.weights_grad += regularization.backward(layer.weights)
+
     def optimize(self, layer):
         epsilon = 1e-8
 

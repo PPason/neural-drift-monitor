@@ -6,6 +6,9 @@ class GradientDescent(Optimizer):
         super().__init__(learning_rate, clip_threshold)
         self.name = 'GradientDescent'
 
+    def apply_regularization(self, regularization, layer):
+        layer.weights_grad += regularization.backward(layer.weights)
+
     def initialize(self, layer):
         return
 

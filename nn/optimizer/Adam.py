@@ -20,6 +20,9 @@ class Adam(Optimizer):
         self.v_weights_momentum = np.zeros(layer.weights.shape)
         self.v_biases_momentum = np.zeros(layer.biases.shape)
 
+    def apply_regularization(self, regularization, layer):
+        layer.weights_grad += regularization.backward(layer.weights)
+
     def optimize(self, layer):
         self.m_weights_momentum = self.momentum_coefficient_1 * self.m_weights_momentum + (1 - self.momentum_coefficient_1) * layer.weights_grad
         self.m_biases_momentum = self.momentum_coefficient_1 * self.m_biases_momentum + (1 - self.momentum_coefficient_1) * layer.biases_grad
@@ -33,7 +36,7 @@ class Adam(Optimizer):
         v_weights_hat = self.v_weights_momentum / (1 - self.momentum_coefficient_2**self.t)
         v_biases_hat = self.v_biases_momentum / (1 - self.momentum_coefficient_2**self.t)
 
-        epsilon = 1e-7
+        epsilon = 1e-8
         layer.weights -= self.learning_rate * m_weights_hat / (np.sqrt(v_weights_hat) + epsilon)
         layer.biases -= self.learning_rate * m_biases_hat / (np.sqrt(v_biases_hat) + epsilon)
 
