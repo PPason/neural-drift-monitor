@@ -3,7 +3,7 @@ from nn.layer.DenseLayer import DenseLayer
 from nn.regularization.Empty import Empty
 
 class MLP:
-    def __init__(self,n_epochs=100, threshold=0.5, random_state=None, n_classes=2):
+    def __init__(self, n_epochs=100, threshold=0.5, random_state=None, n_classes=2):
         self.n_epochs = n_epochs
         self.layers = []
         self.threshold = threshold
@@ -33,7 +33,7 @@ class MLP:
         self.loss = loss_function
         self.loss_function_added = True
 
-        if self.loss.name == 'CrossEntropyWithSoftmax':
+        if self.loss.name == 'CrossEntropyWithSoftmax' or self.loss.name == 'MSEWithSoftmax':
             self._classification_type = 'multiclass'
         else:
             self._classification_type = 'binary'

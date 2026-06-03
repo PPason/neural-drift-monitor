@@ -37,16 +37,16 @@ from nn.optimizer.RMSprop import RMSprop
 from nn.regularization.Lasso import Lasso
 from nn.regularization.Ridge import Ridge
 
-n_chunks = 1000
+n_chunks = 500
 
-stream = StreamGenerator(n_chunks=n_chunks, chunk_size=300, n_drifts=0, random_state=123)
+stream = StreamGenerator(n_chunks=n_chunks, chunk_size=300, n_drifts=1, concept_sigmoid_spacing=5)
 
-mlp = MLP(random_state=123)
+mlp = MLP()
 
 mlp.add_optimizer(Adam())
 mlp.add_loss_function(BinaryCrossEntropy())
 
-mlp.add_layer(10, ReLu(), He())
+mlp.add_layer(100, ReLu(), He())
 #mlp.add_layer(10, ReLu(), He())
 #mmlp.add_layer(8, ReLu(), He())
 mlp.add_layer(1, Sigmoid(), Xavier())
