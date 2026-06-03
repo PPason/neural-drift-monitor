@@ -16,3 +16,11 @@ class Analyzer:
     @abstractmethod
     def get_last_metrics(self):
         pass
+
+    @abstractmethod
+    def get_delta_w_t(self):
+        pass
+
+    @abstractmethod
+    def get_delta_w_t_minus1(self):
+        pass

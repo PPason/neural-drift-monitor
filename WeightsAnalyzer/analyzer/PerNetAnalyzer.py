@@ -20,6 +20,16 @@ class PerNetAnalyzer(Analyzer, PerNet):
     def _update_weights(self, weights):
         self.net.update_weights(weights)
 
+    def get_delta_w_t(self):
+        return {
+            "delta_w_t": self.net.delta_w_t
+        }
+
+    def get_delta_w_t_minus1(self):
+        return {
+            "delta_w_t_minus1": self.net.delta_w_t_minus_1
+        }
+
     def get_metrics(self):
         return {
             "velocity": self.net.velocities,
