@@ -23,7 +23,7 @@ X, y = make_circles(n_samples=500,
 X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.2, random_state=random_state)
 
-n_epochs = 300
+n_epochs = 100
 
 mlp = MLP(n_epochs)
 

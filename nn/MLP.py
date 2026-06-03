@@ -1,5 +1,3 @@
-import math
-
 import numpy as np
 from nn.layer.DenseLayer import DenseLayer
 from nn.regularization.Empty import Empty
@@ -99,9 +97,6 @@ class MLP:
 
         return out
 
-    def _get_batches(self, X, y):
-        pass
-
     def fit(self, X, y):
         if not self.optimizer or not self.loss_function_added:
             return None
@@ -118,22 +113,37 @@ class MLP:
 
         for epoch in range(self.n_epochs):
 
-            y_pred = self._forward(X)
+            shuffle = np.random.permutation(X.shape[0])
 
-            error = self.loss.value(y, y_pred)
-            self.errors.append(error)
+            X, y = X[shuffle], y[shuffle]
 
-            grad = self.loss.backward(y, y_pred)
+            batch_errors = []
 
-            self._backward(grad)
+            for start in range(0, X.shape[0], self.batch_size):
+                end = start + self.batch_size
 
-            for layer in self.layers:
-                layer.optimizer.clip(layer)
-                layer.optimize()
+                batch_X = X[start:end]
+                batch_y = y[start:end]
 
-            weights = self._collect_weights()
+                y_pred = self._forward(batch_X)
+
+                error = self.loss.value(batch_y, y_pred)
+                batch_errors.append(error)
+
+                grad = self.loss.backward(batch_y, y_pred)
+
+                self._backward(grad)
+
+                for layer in self.layers:
+                    layer.optimizer.clip(layer)
+                    layer.optimize()
+
+            #weights = self._collect_weights()
+
+            self.errors.append(np.mean(batch_errors))
 
         self.is_fitted = True
+
         return self
 
     def partial_fit(self, X, y):

@@ -11,11 +11,12 @@ from nn.loss.BinaryCrossEntropy import BinaryCrossEntropy
 
 from matplotlib.animation import FuncAnimation
 
+from nn.optimizer.Adam import Adam
 from nn.optimizer.GradientDescentMomentum import GradientDescentMomentum
 
 random_state = 7
 
-X, y = make_moons(n_samples=2000,
+X, y = make_moons(n_samples=5000,
                     noise=0.05,
                     random_state=random_state)
 
@@ -23,14 +24,13 @@ n_epochs = 500
 
 mlp = MLP(n_epochs)
 
-mlp.add_optimizer(GradientDescentMomentum(0.1, 0.9))
+mlp.add_optimizer(Adam())
 mlp.add_loss_function(BinaryCrossEntropy())
 
-mlp.add_layer(64, ReLu(), He())
-mlp.add_layer(32, ReLu(), He())
+mlp.add_layer(100, ReLu(), He())
 mlp.add_layer(1, Sigmoid(), Xavier())
 
-n_samples_in_batch = 10
+n_samples_in_batch = 50
 
 predictions = []
 
