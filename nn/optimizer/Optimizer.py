@@ -21,6 +21,10 @@ class Optimizer:
     def copy(self):
         return copy.deepcopy(self)
 
+    @abstractmethod
+    def apply_regularization(self, regularization, layer):
+        pass
+
     def clip(self, layer):
         total_norm = np.sqrt(
             np.sum(layer.weights_grad ** 2) +

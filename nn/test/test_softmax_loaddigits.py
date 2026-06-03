@@ -26,12 +26,7 @@ y = digits.target
 
 n_classes = np.unique(y).shape[0]
 
-#n_classes_counts = np.unique(y,  return_counts=True)
-
-#print(n_classes_counts
-#print(n_classes)
-
-rskf = RepeatedStratifiedKFold(n_splits=5, n_repeats=2)
+rskf = RepeatedStratifiedKFold(n_splits=5, n_repeats=2, random_state=1234)
 rskf.get_n_splits()
 
 accuracies = []
@@ -39,7 +34,7 @@ accuracies1 = []
 
 errors = []
 
-n_epochs = 50
+n_epochs = 20
 
 for i, (train_index, test_index) in enumerate(rskf.split(X, y)):
     X_train = X[train_index]
@@ -51,20 +46,18 @@ for i, (train_index, test_index) in enumerate(rskf.split(X, y)):
     X_test = scaler.fit_transform(X_test)
     X_train = scaler.transform(X_train)
 
-    mlp = MLP(n_epochs=n_epochs)
+    mlp = MLP(n_epochs=n_epochs, batch_size=16, n_classes=n_classes, random_state=1234)
 
-    mlp.add_layer(64, LeakyReLu(), He())
+    mlp.add_layer(100, ReLu(), He())
     mlp.add_layer(n_classes, Linear(), Xavier())
 
-    mlp.add_optimizer(Adam(learning_rate=0.01))
-    mlp.add_regularization(Ridge(0.0001))
+    mlp.add_optimizer(Adam(learning_rate=0.001))
+    mlp.add_regularization(Ridge(0.001))
     mlp.add_loss_function(SoftmaxCrossEntropy())
 
     predictions = mlp.fit(X_train, y_train).predict(X_test)
     accuracies.append(accuracy_score(y_test, predictions))
     errors.append(mlp.errors)
-
-    #print(confusion_matrix(y_test, predictions))
 
 mean = np.mean(accuracies)
 std = np.std(accuracies)
@@ -74,6 +67,6 @@ fig, ax = plt.subplots()
 
 ax.plot(np.arange(n_epochs), errors)
 
-print(f"Mean: {mean}, std: {std}")
+print(f"Mean: {mean:.3f}, std: {std:.3f}")
 
 plt.show()

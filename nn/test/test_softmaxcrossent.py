@@ -30,19 +30,21 @@ X = (X - np.mean(X, axis=0))/np.std(X, axis=0)
 
 y = data.target
 
+n_classes = np.unique(y).shape[0]
+
 X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.2, random_state=random_state)
 
-n_epochs = 100
+n_epochs = 25
 
-mlp = MLP()
+mlp = MLP(n_epochs= n_epochs, n_classes=n_classes, batch_size=8)
 
-mlp.add_optimizer(Adam(learning_rate=0.1))
+mlp.add_optimizer(Adam(learning_rate=0.001))
 mlp.add_loss_function(SoftmaxCrossEntropy())
-#mlp.add_regularization(Ridge(l=0.1))
+mlp.add_regularization(Ridge(l=0.001))
 
-mlp.add_layer(8, ReLu(), He())
-mlp.add_layer(3, Linear(), Xavier())
+mlp.add_layer(100, ReLu(), He())
+mlp.add_layer(n_classes, Linear(), Xavier())
 
 predictions = mlp.fit(X_train, y_train).predict(X_test)
 

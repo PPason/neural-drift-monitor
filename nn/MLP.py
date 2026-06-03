@@ -3,7 +3,7 @@ from nn.layer.DenseLayer import DenseLayer
 from nn.regularization.Empty import Empty
 
 class MLP:
-    def __init__(self,n_epochs=100, threshold=0.5, random_state=None, n_classes=2):
+    def __init__(self, n_epochs=100, threshold=0.5, random_state=None, n_classes=2, batch_size=64):
         self.n_epochs = n_epochs
         self.layers = []
         self.threshold = threshold
@@ -23,6 +23,7 @@ class MLP:
         self._classification_type = ''
         self.random_state = random_state
         self.n_classes = n_classes
+        self.batch_size = batch_size
 
     def add_layer(self, n_neurons, activation_function, initializer):
         self.n_neurons_in_layers.append(n_neurons)
@@ -33,7 +34,7 @@ class MLP:
         self.loss = loss_function
         self.loss_function_added = True
 
-        if self.loss.name == 'CrossEntropyWithSoftmax':
+        if self.loss.name == 'CrossEntropyWithSoftmax' or self.loss.name == 'MSEWithSoftmax':
             self._classification_type = 'multiclass'
         else:
             self._classification_type = 'binary'
@@ -53,7 +54,7 @@ class MLP:
             self.regularization = Empty(0)
 
         for i in range(len(self.n_neurons_in_layers)):
-            layer = DenseLayer(self.activation_functions[i], self.optimizer.copy(), self.regularization)
+            layer = DenseLayer(self.activation_functions[i], self.optimizer.copy())
             self.initializers[i].set_random_state(self.random_state)
             self.initializers[i].initialize(layer, prev_neurons, self.n_neurons_in_layers[i])
             layer.optimizer.initialize(layer)
@@ -112,22 +113,36 @@ class MLP:
 
         for epoch in range(self.n_epochs):
 
-            y_pred = self._forward(X)
+            shuffle = np.random.permutation(X.shape[0])
 
-            error = self.loss.value(y, y_pred)
-            self.errors.append(error)
+            X, y = X[shuffle], y[shuffle]
 
-            grad = self.loss.backward(y, y_pred)
+            batch_errors = []
 
-            self._backward(grad)
+            for start in range(0, X.shape[0], self.batch_size):
+                end = start + self.batch_size
 
-            for layer in self.layers:
-                layer.optimizer.clip(layer)
-                layer.optimize()
+                batch_X = X[start:end]
+                batch_y = y[start:end]
 
-            weights = self._collect_weights()
+                y_pred = self._forward(batch_X)
+
+                error = self.loss.value(batch_y, y_pred)
+                batch_errors.append(error)
+
+                grad = self.loss.backward(batch_y, y_pred)
+
+                self._backward(grad)
+
+                for layer in self.layers:
+                    layer.optimizer.apply_regularization(self.regularization, layer)
+                    layer.optimizer.clip(layer)
+                    layer.optimize()
+
+            self.errors.append(np.mean(batch_errors))
 
         self.is_fitted = True
+
         return self
 
     def partial_fit(self, X, y):
@@ -144,22 +159,38 @@ class MLP:
         else:
             y = self._one_hot_encoding(y)
 
-        y_pred = self._forward(X)
+        shuffle = np.random.permutation(X.shape[0])
 
-        error = self.loss.value(y, y_pred)
-        self.errors.append(error)
+        X, y = X[shuffle], y[shuffle]
 
-        grad = self.loss.backward(y, y_pred)
+        batch_errors = []
 
-        self._backward(grad)
+        for start in range(0, X.shape[0], self.batch_size):
+            end = start + self.batch_size
 
-        for layer in self.layers:
-            layer.optimizer.clip(layer)
-            layer.optimize()
+            batch_X = X[start:end]
+            batch_y = y[start:end]
+
+            y_pred = self._forward(batch_X)
+
+            error = self.loss.value(batch_y, y_pred)
+            batch_errors.append(error)
+
+            grad = self.loss.backward(batch_y, y_pred)
+
+            self._backward(grad)
+
+            for layer in self.layers:
+                layer.optimizer.apply_regularization(self.regularization, layer)
+                layer.optimizer.clip(layer)
+                layer.optimize()
+
+        self.errors.append(np.mean(batch_errors))
 
         self.weights = self._collect_weights()
 
         self.is_fitted = True
+
         return self
 
     def predict(self, X):

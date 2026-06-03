@@ -8,6 +8,7 @@
 - threshold = decides to which class $y_{pred}$ is assigned, default = 0.5
 - random_state = seed for initializers, default = None
 - n_classes = use only in data streams and with softmax, amount of classes
+- batch_size = size of batch (in case of mini-batches), default = 64
 in stream should be set as this parameter, default = 2
 
 ### Activation Functions
@@ -42,6 +43,7 @@ loss = SoftmaxMSE()
 
 ```python
 optimizer = Adam(learning_rate=0.001, momentum_coefficient_1=0.9, momentum_coefficient_2=0.999, clip_threshold=1)
+optimizer = AdamW(learning_rate=0.001, momentum_coefficient_1=0.9, momentum_coefficient_2=0.999, weight_decay=0.001, clip_threshold=1)
 optimizer = GradientDescent(learning_rate=0.001, clip_threshold=1)
 optimizer = GradientDescentMomentum(learning_rate=0.001, momentum_coefficient=0.9, clip_threshold=1)
 optimizer = RMSprop(learning_rate=0.001, gamma=0.9, clip_threshold=1)
@@ -54,6 +56,9 @@ optimizer = AdaGrad(learning_rate=0.01, clip_threshold=1)
 regularization = Ridge(l=0.001)
 regularization = Lasso(l=0.001)
 ```
+
+`IMPORTANT:` In case of AdamW use weight_decay parameter. You can still set Lasso or Ridge but it would
+do exactly nothing.
 
 ### Getters
 

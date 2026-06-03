@@ -8,6 +8,9 @@ class AdaGrad(Optimizer):
         self.G_weights = None
         self.G_biases = None
 
+    def apply_regularization(self, regularization, layer):
+        layer.weights_grad += regularization.backward(layer.weights)
+
     def initialize(self, layer):
         self.G_weights = np.zeros(layer.weights_grad.shape).astype(np.float64)
         self.G_biases = np.zeros(layer.biases_grad.shape).astype(np.float64)

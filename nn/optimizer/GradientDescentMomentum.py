@@ -10,6 +10,9 @@ class GradientDescentMomentum(Optimizer):
         self.biases_momentum = None
         self.name ='GradientDescentMomentum'
 
+    def apply_regularization(self, regularization, layer):
+        layer.weights_grad += regularization.backward(layer.weights)
+
     def initialize(self, layer):
         self.weights_momentum = np.zeros(layer.weights.shape)
         self.biases_momentum = np.zeros(layer.biases.shape)

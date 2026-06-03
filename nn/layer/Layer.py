@@ -1,7 +1,7 @@
 from abc import abstractmethod
 
 class Layer:
-    def __init__(self, activation_function, optimizer, regularization):
+    def __init__(self, activation_function, optimizer):
         self.activation_function = activation_function
         self.weights = None
         self.biases = None
@@ -11,7 +11,6 @@ class Layer:
         self.z = None
         self.previous_a = None
         self.optimizer = optimizer
-        self.regularization = regularization
         self.name = ''
 
     @abstractmethod
