@@ -41,7 +41,7 @@ n_chunks = 500
 
 stream = StreamGenerator(n_chunks=n_chunks, chunk_size=300, n_drifts=1, concept_sigmoid_spacing=5)
 
-mlp = MLP()
+mlp = MLP(batch_size=300)
 
 mlp.add_optimizer(Adam())
 mlp.add_loss_function(BinaryCrossEntropy())
