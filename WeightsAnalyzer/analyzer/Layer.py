@@ -7,8 +7,8 @@ class Layer:
     def __init__(self, n_of_layer, delta_t=1):
         self.n_of_layer = n_of_layer
 
-        self._delta_t = None
-        self._delta_t_minus_1 = None
+        self.delta_w_t = None
+        self.delta_w_t_minus_1 = None
 
         self._alpha = 0.1
         self._ema_v = 0
@@ -31,16 +31,20 @@ class Layer:
             self._update_deltas()
 
     def _update_deltas(self):
-        self._delta_t = self.history[-1] - self.history[-1 - self.delta_t]
-        self._delta_t_minus_1 = self.history[-2] - self.history[-1 - self.delta_t - 1]
+        self.delta_w_t = self.history[-1] - self.history[-1 - self.delta_t]
+        self.delta_w_t_minus_1 = self.history[-2] - self.history[-1 - self.delta_t - 1]
 
     def cosine_similarity(self):
         if self.t < self.delta_t + 2:
             self.cosine_similarities.append(np.nan)
             return
 
-        cos_sim = (np.sum(self._delta_t * self._delta_t_minus_1)/
-                   ((np.linalg.norm(self._delta_t)+ 1e-7) * (np.linalg.norm(self._delta_t_minus_1)) + 1e-7))
+        denom = (
+                (np.linalg.norm(self.delta_w_t) + 1e-7)
+                * (np.linalg.norm(self.delta_w_t_minus_1) + 1e-7)
+        )
+
+        cos_sim = np.sum(self.delta_w_t * self.delta_w_t_minus_1) / denom
 
         self.cosine_similarities.append(cos_sim)
 
@@ -49,7 +53,7 @@ class Layer:
             self.ema_velocities.append(np.nan)
             return
 
-        self._ema_v = self._alpha * np.linalg.norm(self._delta_t) + (1 - self._alpha) * self._ema_v
+        self._ema_v = self._alpha * np.linalg.norm(self.delta_w_t) + (1 - self._alpha) * self._ema_v
 
         self.ema_velocities.append(self._ema_v)
 
@@ -58,7 +62,7 @@ class Layer:
             self.velocities.append(np.nan)
             return
 
-        velocity = np.linalg.norm(self._delta_t)
+        velocity = np.linalg.norm(self.delta_w_t)
 
         self.velocities.append(velocity)
 
@@ -67,6 +71,6 @@ class Layer:
             self.accelerations.append(np.nan)
             return
 
-        acceleration = np.linalg.norm(self._delta_t - self._delta_t_minus_1)
+        acceleration = np.linalg.norm(self.delta_w_t - self.delta_w_t_minus_1)
 
         self.accelerations.append(acceleration)

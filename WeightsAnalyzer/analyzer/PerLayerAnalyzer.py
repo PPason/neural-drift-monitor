@@ -33,6 +33,20 @@ class PerLayerAnalyzer(Analyzer, PerLayer):
         for (weight, layer) in zip(weights, self._layers):
             layer.update_weights(weight)
 
+    def get_delta_w_t(self):
+        return {layer.n_of_layer:
+            {
+                "delta_w_t": layer.delta_w_t
+            }
+            for layer in self._layers}
+
+    def get_delta_w_t_minus1(self):
+        return {layer.n_of_layer:
+            {
+                "delta_w_t_minus1": layer.delta_w_t_minus_1
+            }
+            for layer in self._layers}
+
     def get_metrics(self):
         return {layer.n_of_layer:
             {

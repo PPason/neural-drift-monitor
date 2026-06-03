@@ -1,5 +1,8 @@
+import copy
+
 import numpy as np
 import matplotlib.pyplot as plt
+from sklearn.decomposition import PCA
 
 from sklearn.metrics import accuracy_score
 from strlearn.streams import StreamGenerator
@@ -24,6 +27,7 @@ from nn.initializer.Xavier import Xavier
 from nn.loss.BinaryCrossEntropy import BinaryCrossEntropy
 from nn.loss.MAE import MAE
 from nn.loss.MSE import MSE
+from nn.loss.SoftmaxCrossEntropy import SoftmaxCrossEntropy
 from nn.optimizer.AdaGrad import AdaGrad
 from nn.optimizer.Adam import Adam
 from nn.optimizer.GradientDescent import GradientDescent
@@ -35,15 +39,15 @@ from nn.regularization.Ridge import Ridge
 
 n_chunks = 1000
 
-stream = StreamGenerator(n_chunks=n_chunks, chunk_size=500, n_drifts=2, concept_sigmoid_spacing=5, random_state=1231)
+stream = StreamGenerator(n_chunks=n_chunks, chunk_size=300, n_drifts=0, random_state=123)
 
-mlp = MLP(random_state=1231)
+mlp = MLP(random_state=123)
 
 mlp.add_optimizer(Adam())
 mlp.add_loss_function(BinaryCrossEntropy())
 
-mlp.add_layer(32, ReLu(), He())
-mlp.add_layer(32, ReLu(), He())
+mlp.add_layer(10, ReLu(), He())
+#mlp.add_layer(10, ReLu(), He())
 #mmlp.add_layer(8, ReLu(), He())
 mlp.add_layer(1, Sigmoid(), Xavier())
 
@@ -51,9 +55,12 @@ first = True
 
 delta_t = 1
 
-charts = [PerNetMetricsChart(cut_first_n_chunks=50, chart_filter="gaussian")]
+charts = [PerNetMetricsChart(cut_first_n_chunks=0, chart_filter="none")]
 
 monitor = Monitor(charts, delta_t=delta_t)
+
+delta_w_t = []
+delta_w_t_minus_1 = []
 
 for n_chunk in range(n_chunks):
     X_chunk, y_chunk = stream.get_chunk()
@@ -67,9 +74,30 @@ for n_chunk in range(n_chunks):
     predictions = mlp.predict(X_chunk)
 
     mlp.partial_fit(X_chunk, y_chunk)
-    monitor.add_weights(mlp.weights.copy())
+    monitor.add_weights(copy.deepcopy(mlp.weights))
+
+    # if n_chunk > delta_t:
+    #     delta_w_t.append(monitor.analyzers[0].get_delta_w_t())
+    #     delta_w_t_minus_1.append(monitor.analyzers[0].get_delta_w_t_minus1())
 
 monitor.plot()
+
+# delta_w_t = np.array(delta_w_t)
+# delta_w_t_minus_1 = np.array(delta_w_t_minus_1)
+#
+# delta_w_t = delta_w_t / np.linalg.norm(delta_w_t)
+# delta_w_t_minus_1 = delta_w_t_minus_1 / np.linalg.norm(delta_w_t_minus_1)
+#
+# pca = PCA(n_components=2)
+# pca1 = PCA(n_components=2)
+#
+# after_pca = pca.fit_transform(delta_w_t)
+# after_pca1 = pca1.fit_transform(delta_w_t_minus_1)
+#
+# fig, ax = plt.subplots()
+#
+# ax.scatter(after_pca[:, 0], after_pca[:, 1], c='blue')
+# ax.scatter(after_pca1[:, 0], after_pca1[:, 1], c='red')
 
 loss_chart = LossChart(mlp.errors)
 loss_chart.plot()
