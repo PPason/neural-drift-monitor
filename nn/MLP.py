@@ -3,7 +3,7 @@ from nn.layer.DenseLayer import DenseLayer
 from nn.regularization.Empty import Empty
 
 class MLP:
-    def __init__(self,n_epochs=100, threshold=0.5, random_state=None):
+    def __init__(self,n_epochs=100, threshold=0.5, random_state=None, n_classes=2):
         self.n_epochs = n_epochs
         self.layers = []
         self.threshold = threshold
@@ -22,6 +22,7 @@ class MLP:
         self.regularization = None
         self._classification_type = ''
         self.random_state = random_state
+        self.n_classes = n_classes
 
     def add_layer(self, n_neurons, activation_function, initializer):
         self.n_neurons_in_layers.append(n_neurons)
@@ -50,8 +51,6 @@ class MLP:
 
         if not self.regularization_added:
             self.regularization = Empty(0)
-
-        self.loss.set_regularization(self.regularization)
 
         for i in range(len(self.n_neurons_in_layers)):
             layer = DenseLayer(self.activation_functions[i], self.optimizer.copy(), self.regularization)
@@ -91,18 +90,14 @@ class MLP:
         return weights
 
     def _one_hot_encoding(self, y):
-        arr = np.array(y)
-        encoded_arr = np.zeros((arr.size, arr.max() + 1), dtype=int)
-        encoded_arr[np.arange(arr.size), arr] = 1
+        y = np.array(y, dtype=int)
+        out = np.zeros((y.shape[0], self.n_classes))
+        out[np.arange(y.shape[0]), y] = 1
 
-        return encoded_arr
-
-    #def set_weights(self, weights):
-    #    for (weight, layer) in zip(weights, self.layers):
-    #        layer.weights = weight
+        return out
 
     def fit(self, X, y):
-        if not self.optimizer and not self.loss_function_added:
+        if not self.optimizer or not self.loss_function_added:
             return None
 
         if not self.layers_initialized:
@@ -117,12 +112,8 @@ class MLP:
 
         for epoch in range(self.n_epochs):
 
-            weights = self._collect_weights()
-            weights_flatten = [x.ravel() for x in weights]
-
             y_pred = self._forward(X)
 
-            self.loss.set_weights(np.concatenate(weights_flatten))
             error = self.loss.value(y, y_pred)
             self.errors.append(error)
 
@@ -134,11 +125,13 @@ class MLP:
                 layer.optimizer.clip(layer)
                 layer.optimize()
 
+            weights = self._collect_weights()
+
         self.is_fitted = True
         return self
 
     def partial_fit(self, X, y):
-        if not self.optimizer and not self.loss_function_added:
+        if not self.optimizer or not self.loss_function_added:
             return None
 
         if not self.layers_initialized:
@@ -153,11 +146,6 @@ class MLP:
 
         y_pred = self._forward(X)
 
-        self.weights = self._collect_weights()
-
-        weights_flatten = [x.ravel() for x in self.weights]
-
-        self.loss.set_weights(np.concatenate(weights_flatten))
         error = self.loss.value(y, y_pred)
         self.errors.append(error)
 
@@ -168,6 +156,8 @@ class MLP:
         for layer in self.layers:
             layer.optimizer.clip(layer)
             layer.optimize()
+
+        self.weights = self._collect_weights()
 
         self.is_fitted = True
         return self
@@ -181,7 +171,7 @@ class MLP:
 
             # multiclass
             else:
-                #predictions = self.loss._softmax(predictions)
+                predictions = self.loss._softmax(predictions)
                 return np.argmax(predictions, axis=1)
 
         return None
