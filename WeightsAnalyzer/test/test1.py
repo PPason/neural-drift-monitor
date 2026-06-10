@@ -9,8 +9,9 @@ from strlearn.streams import StreamGenerator
 
 from Monitor.Monitor import Monitor
 from Visualizer.Loss.LossChart import LossChart
-from Visualizer.kde.heatmap.PerLayerWeightsHeatmap import PerLayerWeightsHeatMap
-from Visualizer.kde.heatmap.PerNetWeightsHeatmap import PerNetWeightsHeatMap
+from Visualizer.kde.heatmap.PerLayerWeightsHeatmap import PerLayerWeightsHeatMapChart
+from Visualizer.kde.heatmap.PerNetWeightsHeatMapAnimation import PerNetWeightsHeatMapAnimation
+from Visualizer.kde.heatmap.PerNetWeightsHeatmap import PerNetWeightsHeatMapChart
 from Visualizer.metrics.PerLayerMetricsChart import PerLayerMetricsChart
 from Visualizer.metrics.PerNetMetricsChart import PerNetMetricsChart
 from Visualizer.norms.PerLayerNormsChart import PerLayerNormsChart
@@ -40,9 +41,9 @@ from nn.optimizer.AdamW import AdamW
 from nn.regularization.Lasso import Lasso
 from nn.regularization.Ridge import Ridge
 
-n_chunks = 500
+n_chunks = 1000
 
-stream = StreamGenerator(n_chunks=n_chunks, chunk_size=300, n_drifts=1)
+stream = StreamGenerator(n_chunks=n_chunks, chunk_size=100, n_drifts=1, concept_sigmoid_spacing=5)
 
 mlp = MLP(batch_size=64)
 
@@ -57,9 +58,10 @@ first = True
 
 delta_t = 1
 
-charts = [PerNetMetricsChart(), PerNetWeightsHeatMap(), PerLayerMetricsChart()]
+charts = [PerNetMetricsChart(), PerNetWeightsHeatMapChart(), PerLayerMetricsChart()]
+animations = [PerNetWeightsHeatMapAnimation(windows_size=100)]
 
-monitor = Monitor(charts, delta_t=delta_t)
+monitor = Monitor(charts, animations, delta_t=delta_t)
 
 for n_chunk in range(n_chunks):
     X_chunk, y_chunk = stream.get_chunk()

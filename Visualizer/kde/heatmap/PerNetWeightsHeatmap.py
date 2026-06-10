@@ -3,10 +3,10 @@ from sklearn.decomposition import PCA
 from sklearn.neighbors import KernelDensity
 
 from Monitor.PerNet import PerNet
-from Visualizer.kde.heatmap.WeightsHeatmap import WeightsHeatMap
+from Visualizer.kde.heatmap.WeightsHeatmapChart import WeightsHeatMapChart
 import numpy as np
 
-class PerNetWeightsHeatMap(WeightsHeatMap, PerNet):
+class PerNetWeightsHeatMapChart(WeightsHeatMapChart, PerNet):
 
     def __init__(self, n_layers=None, cut_first_n_chunks=0, bandwidth=0.5):
         super().__init__(n_layers, cut_first_n_chunks, bandwidth)

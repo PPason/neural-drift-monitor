@@ -9,8 +9,9 @@ from WeightsAnalyzer.analyzer.PerNetAnalyzer import PerNetAnalyzer
 
 class Monitor:
 
-    def __init__(self, charts, delta_t=1):
+    def __init__(self, charts, animations, delta_t=1):
         self.charts = charts
+        self.animations = animations
         self.analyzers = [PerNetAnalyzer(delta_t=delta_t), PerLayerAnalyzer(delta_t=delta_t)]
         self.metrics_charts = []
         self.metrics_charts_indexes = []
@@ -95,6 +96,15 @@ class Monitor:
                     chart.add_weights(self.analyzers[1].get_weights_history())
 
             chart.plot()
+
+        for animation in self.animations:
+            if isinstance(animation, WeightsHistoryDemanding):
+                if isinstance(animation, PerNet):
+                    animation.add_weights(self.analyzers[0].get_weights_history())
+                if isinstance(animation, PerLayer):
+                    animation.add_weights(self.analyzers[1].get_weights_history())
+
+            animation.plot()
 
         for metric_chart in self.metrics_charts:
             metric_chart.set_metrics(self._get_metrics(metric_chart))

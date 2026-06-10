@@ -4,9 +4,9 @@ from sklearn.decomposition import PCA
 from sklearn.neighbors import KernelDensity
 
 from Monitor.PerLayer import PerLayer
-from Visualizer.kde.heatmap.WeightsHeatmap import WeightsHeatMap
+from Visualizer.kde.heatmap.WeightsHeatmapChart import WeightsHeatMapChart
 
-class PerLayerWeightsHeatMap(WeightsHeatMap, PerLayer):
+class PerLayerWeightsHeatMapChart(WeightsHeatMapChart, PerLayer):
 
     def __init__(self, n_layers=None, cut_first_n_chunks=0, bandwidth=0.5):
         super().__init__(n_layers, cut_first_n_chunks, bandwidth)
