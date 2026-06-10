@@ -16,10 +16,7 @@ class PerNetWeightsHeatMap(WeightsHeatMap, PerNet):
         self.fig, self.ax = plt.subplots(nrows=1, ncols=1, figsize=(10, 10))
 
     def add_weights(self, weights):
-        if self.weights is None:
-            self.weights = np.array(weights)
-        else:
-            self.weights = np.vstack((self.weights, weights))
+        self.weights = weights["weights_history"]
 
     def _create_chart(self):
         self._pca()

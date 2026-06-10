@@ -2,6 +2,7 @@ import numpy as np
 
 from Monitor.PerLayer import PerLayer
 from Monitor.PerNet import PerNet
+from Monitor.WeightsHistoryDemanding import WeightsHistoryDemanding
 from Visualizer.metrics.MetricsChart import MetricsChart
 from WeightsAnalyzer.analyzer.PerLayerAnalyzer import PerLayerAnalyzer
 from WeightsAnalyzer.analyzer.PerNetAnalyzer import PerNetAnalyzer
@@ -35,6 +36,9 @@ class Monitor:
         flattened_weights = self._flatten(weights)
 
         for chart in self.charts:
+            if isinstance(chart, WeightsHistoryDemanding):
+                continue
+
             if isinstance(chart, PerLayer):
                 chart.add_weights(weights)
             if isinstance(chart, PerNet):
@@ -84,6 +88,12 @@ class Monitor:
             return None
 
         for chart in self.charts:
+            if isinstance(chart, WeightsHistoryDemanding):
+                if isinstance(chart, PerNet):
+                    chart.add_weights(self.analyzers[0].get_weights_history())
+                if isinstance(chart, PerLayer):
+                    chart.add_weights(self.analyzers[1].get_weights_history())
+
             chart.plot()
 
         for metric_chart in self.metrics_charts:

@@ -42,7 +42,7 @@ from nn.regularization.Ridge import Ridge
 
 n_chunks = 500
 
-stream = StreamGenerator(n_chunks=n_chunks, chunk_size=300, n_drifts=1, concept_sigmoid_spacing=5)
+stream = StreamGenerator(n_chunks=n_chunks, chunk_size=300, n_drifts=1)
 
 mlp = MLP(batch_size=64)
 
@@ -74,6 +74,9 @@ for n_chunk in range(n_chunks):
 
     mlp.partial_fit(X_chunk, y_chunk)
     monitor.add_weights(copy.deepcopy(mlp.weights))
+
+weights_layers = monitor.analyzers[1].get_weights_history()
+print(len(weights_layers))
 
 monitor.plot()
 

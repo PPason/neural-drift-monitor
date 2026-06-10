@@ -1,12 +1,13 @@
 from abc import abstractmethod
 
+from Monitor.WeightsHistoryDemanding import WeightsHistoryDemanding
 from Visualizer.Chart import Chart
 from Visualizer.utils.DiminsionalityReduction.PrincipleComponentAnalysis import PrincipleComponentAnalysis
 from Visualizer.utils.DiminsionalityReduction.UniformManifoldApproximationAndProjection import \
     UniformManifoldApproximationAndProjection
 from Visualizer.utils.DiminsionalityReduction.tSNE import tSNE
 
-class TrajectoryChart(Chart):
+class TrajectoryChart(Chart, WeightsHistoryDemanding):
 
     def __init__(self, n_layers=None, cut_first_n_chunks=0, method='pca'):
         super().__init__(cut_first_n_chunks)

@@ -31,11 +31,9 @@ class PerLayerTrajectoryChart(TrajectoryChart, PerLayer):
         if not self.weights_inited:
             self._init_weights()
 
-        for (i, weight) in enumerate(weights):
-            if self.weights[i] is None:
-                self.weights[i] = np.ravel(weight)
-            else:
-                self.weights[i] = np.vstack((self.weights[i], np.ravel(weight)))
+        for n_of_layer, m in weights.items():
+            for i, (weight, values) in enumerate(m.items()):
+                weights[i].append(values)
 
     def _create_chart(self):
         self.fig, self.ax = plt.subplots(nrows=1, ncols=self.n_layers, figsize=(10, 10))
