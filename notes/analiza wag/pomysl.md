@@ -43,7 +43,7 @@ v_{t} = || \Delta W_{t} ||_2 = || W_{t} - W_{t - \Delta t} ||_2
 $$
 
 $$
-a_{t} = || \Delta W_{t} - \Delta W_{t - 1} ||_2 = || W_{t} - W_{t - \Delta t} -  W_{\Delta t - 1} + W_{t - \Delta t - 1} ||_2
+a_{t} = || \Delta W_{t} - \Delta W_{t - 1} ||_2 = || W_{t} - W_{t - \Delta t} -  W_{t - 1} + W_{t - \Delta t - 1} ||_2
 $$
 
 $$
