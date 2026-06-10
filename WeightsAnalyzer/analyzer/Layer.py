@@ -23,8 +23,16 @@ class Layer:
         self.cosine_similarities = []
         self.ema_velocities = []
 
+        self.weights_history = None
+
     def update_weights(self, weights):
         self.history.append(weights.copy())
+
+        if self.weights_history is None:
+            self.weights_history = weights
+        else:
+            self.weights_history = np.vstack((self.weights_history, weights))
+
         self.t += 1
 
         if self.t >= self.delta_t + 2:

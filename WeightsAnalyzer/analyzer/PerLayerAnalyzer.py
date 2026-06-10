@@ -1,3 +1,4 @@
+import numpy as np
 from Monitor.PerLayer import PerLayer
 from WeightsAnalyzer.analyzer.Analyzer import Analyzer
 from WeightsAnalyzer.analyzer.Layer import Layer
@@ -31,7 +32,7 @@ class PerLayerAnalyzer(Analyzer, PerLayer):
 
     def _update_weights(self, weights):
         for (weight, layer) in zip(weights, self._layers):
-            layer.update_weights(weight)
+            layer.update_weights(np.ravel(weight))
 
     def get_delta_w_t(self):
         return {layer.n_of_layer:
@@ -64,5 +65,12 @@ class PerLayerAnalyzer(Analyzer, PerLayer):
                 "acceleration": layer.accelerations[-1],
                 "cosine_similarity": layer.cosine_similarities[-1],
                 "ema_velocity": layer.ema_velocities[-1]
+            }
+            for layer in self._layers}
+
+    def get_weights_history(self):
+        return {layer.n_of_layer:
+            {
+                "weights_history": layer.weights_history
             }
             for layer in self._layers}
