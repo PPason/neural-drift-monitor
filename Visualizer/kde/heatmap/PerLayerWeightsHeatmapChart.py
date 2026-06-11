@@ -8,10 +8,12 @@ from Visualizer.kde.heatmap.WeightsHeatmapChart import WeightsHeatMapChart
 
 class PerLayerWeightsHeatMapChart(WeightsHeatMapChart, PerLayer):
 
-    def __init__(self, n_layers=None, cut_first_n_chunks=0, bandwidth=0.5):
+    def __init__(self, n_layers=None, cut_first_n_chunks=0, bandwidth=0.5, save_chart=False, filename="heatmap_per_layer.png"):
         super().__init__(n_layers, cut_first_n_chunks, bandwidth)
         self.weights = None
         self.weights_inited = False
+        self.save_chart = save_chart
+        self.filename = filename
 
         self.fig, self.ax = None, None
 
@@ -32,7 +34,7 @@ class PerLayerWeightsHeatMapChart(WeightsHeatMapChart, PerLayer):
 
         for n_of_layer, m in weights.items():
             for i, (weight, values) in enumerate(m.items()):
-                weights[i].append(values)
+                self.weights[n_of_layer] = values
 
     def _pca(self, weights):
         pca = PCA(n_components=2)
@@ -69,5 +71,8 @@ class PerLayerWeightsHeatMapChart(WeightsHeatMapChart, PerLayer):
     def plot(self):
         self._create_chart()
 
-    def save(self, filename="PerLayerWeightsHeatmap.png", path="images/heatmaps"):
-        self.fig.savefig(fname=f"../../{path}/{filename}")
+        if self.save_chart:
+            self.save()
+
+    def save(self):
+        self.fig.savefig(fname=f"../../{self.path}/{self.filename}")

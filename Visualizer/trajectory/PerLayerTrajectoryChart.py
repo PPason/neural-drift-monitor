@@ -6,10 +6,12 @@ from Visualizer.trajectory.TrajectoryChart import TrajectoryChart
 
 class PerLayerTrajectoryChart(TrajectoryChart, PerLayer):
 
-    def __init__(self, n_layers=None, cut_first_n_chunks=0, method='pca'):
+    def __init__(self, n_layers=None, cut_first_n_chunks=0, method='pca', save_chart=False, filename="trajectory_per_layer.png"):
         super().__init__(n_layers, cut_first_n_chunks, method)
         self.weights = None
         self.weights_inited = False
+        self.filename = filename
+        self.save_chart = save_chart
 
         self.fig, self.ax = None, None
 
@@ -33,7 +35,7 @@ class PerLayerTrajectoryChart(TrajectoryChart, PerLayer):
 
         for n_of_layer, m in weights.items():
             for i, (weight, values) in enumerate(m.items()):
-                weights[i].append(values)
+                self.weights[n_of_layer] = values
 
     def _create_chart(self):
         self.fig, self.ax = plt.subplots(nrows=1, ncols=self.n_layers, figsize=(10, 10))
@@ -47,5 +49,8 @@ class PerLayerTrajectoryChart(TrajectoryChart, PerLayer):
     def plot(self):
         self._create_chart()
 
-    def save(self, filename="PerLayerTrajectoryChart.png", path="images/trajectories"):
-        self.fig.savefig(fname=f"../../{path}/{filename}")
+        if self.save_chart:
+            self.save()
+
+    def save(self):
+        self.fig.savefig(fname=f"../../{self.path}/{self.filename}")

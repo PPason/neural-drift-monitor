@@ -6,9 +6,11 @@ from Visualizer.metrics.MetricsChart import MetricsChart
 
 class PerLayerMetricsChart(MetricsChart, PerLayer):
 
-    def __init__(self, n_layers=None, cut_first_n_chunks=0, chart_filter=None, filter_attribute=None):
+    def __init__(self, n_layers=None, cut_first_n_chunks=0, chart_filter=None, filter_attribute=None, save_chart=False, filename="_per_layer.png"):
         super().__init__(n_layers, cut_first_n_chunks, chart_filter, filter_attribute)
         self.fig, self.ax = None, None
+        self.filename = filename
+        self.save_chart = save_chart
 
     def _find_amount_of_layers(self):
         self.n_layers = len(self.metrics[0])
@@ -33,5 +35,8 @@ class PerLayerMetricsChart(MetricsChart, PerLayer):
     def plot(self):
         self._create_chart()
 
-    def save(self, filename="PerNetMetricsChart.png", path="images/metrics"):
-        self.fig.savefig(fname=f"../../{path}/{filename}")
+        if self.save_chart:
+            self.save()
+
+    def save(self):
+        self.fig.savefig(fname=f"../../{self.path}/{self.filename}")

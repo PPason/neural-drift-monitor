@@ -4,9 +4,10 @@ from Visualizer.Chart import Chart
 
 class NormsChart(Chart):
 
-    def __init__(self, n_layers=None, cut_first_n_chunks=0):
+    def __init__(self, n_layers=None, cut_first_n_chunks=0, path="saved/charts/norms"):
         super().__init__(cut_first_n_chunks)
         self.n_layers = n_layers
+        self.path = path
 
     @abstractmethod
     def plot(self):
@@ -17,5 +18,5 @@ class NormsChart(Chart):
         pass
 
     @abstractmethod
-    def save(self, filename, path):
+    def save(self):
         pass

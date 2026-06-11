@@ -9,11 +9,12 @@ from Visualizer.utils.DiminsionalityReduction.tSNE import tSNE
 
 class TrajectoryChart(Chart, WeightsHistoryDemanding):
 
-    def __init__(self, n_layers=None, cut_first_n_chunks=0, method='pca'):
+    def __init__(self, n_layers=None, cut_first_n_chunks=0, method='pca', path="saved/charts/trajectories"):
         super().__init__(cut_first_n_chunks)
         self.n_layers = n_layers
         self.method = method
         self._init_dimensionality_reductor()
+        self.path = path
 
     def _init_dimensionality_reductor(self):
         match self.method:
@@ -33,5 +34,5 @@ class TrajectoryChart(Chart, WeightsHistoryDemanding):
         pass
 
     @abstractmethod
-    def save(self, filename, path):
+    def save(self):
         pass

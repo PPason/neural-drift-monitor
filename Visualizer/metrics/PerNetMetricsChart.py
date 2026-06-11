@@ -6,8 +6,10 @@ from Visualizer.metrics.MetricsChart import MetricsChart
 
 class PerNetMetricsChart(MetricsChart, PerNet):
 
-    def __init__(self, n_layers=1, cut_first_n_chunks=0, chart_filter=None, filter_attribute=None):
+    def __init__(self, n_layers=1, cut_first_n_chunks=0, chart_filter=None, filter_attribute=None, save_chart=False, filename="metrics_per_net.png"):
         super().__init__(n_layers, cut_first_n_chunks, chart_filter, filter_attribute)
+        self.filename = filename
+        self.save_chart = save_chart
 
         self.fig, self.ax = plt.subplots(nrows=1, ncols=4, figsize=(10, 10))
 
@@ -25,5 +27,8 @@ class PerNetMetricsChart(MetricsChart, PerNet):
     def plot(self):
         self._create_chart()
 
-    def save(self, filename="PerNetMetricsChart.png", path="images/metrics"):
-        self.fig.savefig(fname=f"../../{path}/{filename}")
+        if self.save_chart:
+            self.save()
+
+    def save(self):
+        self.fig.savefig(fname=f"../../{self.path}/{self.filename}")

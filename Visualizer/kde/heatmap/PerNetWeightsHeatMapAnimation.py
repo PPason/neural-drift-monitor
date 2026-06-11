@@ -65,4 +65,4 @@ class PerNetWeightsHeatMapAnimation(WeightsHeatMapAnimation, PerNet):
             self.save()
 
     def save(self):
-        self.animation.save(self.filename, writer='pillow', fps=30)
+        self.animation.save(f"../../{self.path}/{self.filename}", writer='pillow', fps=30)

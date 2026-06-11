@@ -9,9 +9,9 @@ from strlearn.streams import StreamGenerator
 
 from Monitor.Monitor import Monitor
 from Visualizer.Loss.LossChart import LossChart
-from Visualizer.kde.heatmap.PerLayerWeightsHeatmap import PerLayerWeightsHeatMapChart
+from Visualizer.kde.heatmap.PerLayerWeightsHeatmapChart import PerLayerWeightsHeatMapChart
 from Visualizer.kde.heatmap.PerNetWeightsHeatMapAnimation import PerNetWeightsHeatMapAnimation
-from Visualizer.kde.heatmap.PerNetWeightsHeatmap import PerNetWeightsHeatMapChart
+from Visualizer.kde.heatmap.PerNetWeightsHeatmapChart import PerNetWeightsHeatMapChart
 from Visualizer.metrics.PerLayerMetricsChart import PerLayerMetricsChart
 from Visualizer.metrics.PerNetMetricsChart import PerNetMetricsChart
 from Visualizer.norms.PerLayerNormsChart import PerLayerNormsChart
@@ -43,7 +43,7 @@ from nn.regularization.Ridge import Ridge
 
 n_chunks = 1000
 
-stream = StreamGenerator(n_chunks=n_chunks, chunk_size=300, n_drifts=0)
+stream = StreamGenerator(n_chunks=n_chunks, chunk_size=300, n_drifts=1)
 
 mlp = MLP(batch_size=300)
 
@@ -58,7 +58,8 @@ first = True
 
 delta_t = 1
 
-charts = [PerNetMetricsChart(), PerNetWeightsHeatMapChart()]
+charts = [PerNetMetricsChart()]
+
 animations = [PerNetWeightsHeatMapAnimation(window_size=50)]
 
 monitor = Monitor(charts, animations, delta_t=delta_t)
@@ -76,9 +77,6 @@ for n_chunk in range(n_chunks):
 
     mlp.partial_fit(X_chunk, y_chunk)
     monitor.add_weights(copy.deepcopy(mlp.weights))
-
-weights_layers = monitor.analyzers[1].get_weights_history()
-print(len(weights_layers))
 
 monitor.plot()
 

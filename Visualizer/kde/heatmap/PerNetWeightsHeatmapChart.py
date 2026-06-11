@@ -8,10 +8,12 @@ import numpy as np
 
 class PerNetWeightsHeatMapChart(WeightsHeatMapChart, PerNet):
 
-    def __init__(self, n_layers=None, cut_first_n_chunks=0, bandwidth=0.5):
+    def __init__(self, n_layers=None, cut_first_n_chunks=0, bandwidth=0.5, save_chart=False, filename="heatmap_per_net.png"):
         super().__init__(n_layers, cut_first_n_chunks, bandwidth)
         self.weights = None
         self.reduced_weights = None
+        self.save_chart = save_chart
+        self.filename = filename
 
         self.fig, self.ax = plt.subplots(nrows=1, ncols=1, figsize=(10, 10))
 
@@ -43,10 +45,14 @@ class PerNetWeightsHeatMapChart(WeightsHeatMapChart, PerNet):
         kde = KernelDensity(bandwidth=self.bandwidth, kernel='gaussian')
         kde.fit(self.reduced_weights)
         log_density= kde.score_samples(grid)
+
         return np.exp(log_density).reshape(xx.shape), x_max, x_min, y_max, y_min
 
     def plot(self):
         self._create_chart()
 
-    def save(self, filename="PerNetWeightsHeatmap.png", path="images/heatmaps"):
-        self.fig.savefig(fname=f"../../{path}/{filename}")
+        if self.save_chart:
+            self.save()
+
+    def save(self):
+        self.fig.savefig(fname=f"../../{self.path}/{self.filename}")
