@@ -10,11 +10,14 @@ from Visualizer.kde.heatmap.WeightsHeatMapAnimation import WeightsHeatMapAnimati
 
 class PerNetWeightsHeatMapAnimation(WeightsHeatMapAnimation, PerNet):
 
-    def __init__(self, n_layers=None, windows_size=100, cut_first_n_chunks=0, bandwidth=0.5):
-        super().__init__(n_layers, windows_size, cut_first_n_chunks, bandwidth)
+    def __init__(self, n_layers=None, window_size=100, cut_first_n_chunks=0, bandwidth=0.5, save_animation=False, filename="heatmap_animation.gif"):
+        super().__init__(n_layers, window_size, cut_first_n_chunks, bandwidth)
         self.animation = None
         self.weights = None
         self.reduced_weights = None
+        self.save_animation = save_animation
+        self.filename = filename
+        self.kde_history = []
 
         self.fig, self.ax = plt.subplots(nrows=1, ncols=1, figsize=(10, 10))
         self.ax.set_title("Density")
@@ -31,7 +34,7 @@ class PerNetWeightsHeatMapAnimation(WeightsHeatMapAnimation, PerNet):
         pca = PCA(n_components=2)
         self.reduced_weights = pca.fit_transform(self.weights[self.cut_first_n_chunks:])
 
-    def _kde(self, frame):
+    def _kde(self):
         xx, yy = np.meshgrid(
             np.linspace(self.x_min, self.x_max, 100),
             np.linspace(self.y_min, self.y_max, 100)
@@ -39,20 +42,27 @@ class PerNetWeightsHeatMapAnimation(WeightsHeatMapAnimation, PerNet):
 
         grid = np.c_[xx.ravel(), yy.ravel()]
 
-        kde = KernelDensity(bandwidth=self.bandwidth, kernel='gaussian')
-        kde.fit(self.reduced_weights[frame*self.windows_size:(frame+1)*self.windows_size, :])
-        log_density= kde.score_samples(grid)
+        for i in range(int(len(self.reduced_weights)/self.window_size)):
+            kde = KernelDensity(bandwidth=self.bandwidth, kernel='gaussian')
+            kde.fit(self.reduced_weights[i*self.window_size:(i+1)*self.window_size, :])
+            log_density = kde.score_samples(grid)
 
-        return np.exp(log_density).reshape(xx.shape)
+            density = np.exp(log_density).reshape(xx.shape)
+
+            self.kde_history.append(density)
 
     def _update(self, frame):
-        density = self._kde(frame)
-
-        self.ax.imshow(density.T, origin='lower', extent=[self.x_min, self.x_max, self.y_min, self.y_max], cmap='hot')
+        self.ax.imshow(self.kde_history[frame].T, origin='lower', cmap='hot')
+        self.ax.set_title(f"Density | chunks {frame*self.window_size} - {(frame+1)*self.window_size}")
 
     def plot(self):
         self._find_min_and_max()
-        self.animation = FuncAnimation(self.fig, self._update, frames=int(len(self.reduced_weights)/self.windows_size), interval=100, blit=False)
+        self._kde()
 
-    def save(self, filename="PerNetWeightsHeatmap.png", path="images/heatmaps"):
-        self.fig.savefig(fname=f"../../{path}/{filename}")
+        self.animation = FuncAnimation(self.fig, self._update, frames=int(len(self.reduced_weights)/self.window_size), interval=100, blit=False)
+
+        if self.save_animation:
+            self.save()
+
+    def save(self):
+        self.animation.save(self.filename, writer='pillow', fps=30)

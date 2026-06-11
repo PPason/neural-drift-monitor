@@ -43,9 +43,9 @@ from nn.regularization.Ridge import Ridge
 
 n_chunks = 1000
 
-stream = StreamGenerator(n_chunks=n_chunks, chunk_size=100, n_drifts=1, concept_sigmoid_spacing=5)
+stream = StreamGenerator(n_chunks=n_chunks, chunk_size=300, n_drifts=0)
 
-mlp = MLP(batch_size=64)
+mlp = MLP(batch_size=300)
 
 mlp.add_optimizer(AdamW())
 mlp.add_loss_function(BinaryCrossEntropy())
@@ -58,8 +58,8 @@ first = True
 
 delta_t = 1
 
-charts = [PerNetMetricsChart(), PerNetWeightsHeatMapChart(), PerLayerMetricsChart()]
-animations = [PerNetWeightsHeatMapAnimation(windows_size=100)]
+charts = [PerNetMetricsChart(), PerNetWeightsHeatMapChart()]
+animations = [PerNetWeightsHeatMapAnimation(window_size=50)]
 
 monitor = Monitor(charts, animations, delta_t=delta_t)
 
