@@ -4,6 +4,10 @@
 
 -> [Visualizations](docs/Visualizations_readme.md)
 
+-> [Metrics](docs/Metrics_readme.md)
+
+-> [Monitor](docs/Monitor_readme.md)
+
 ## MLP
 
 ### Parameters

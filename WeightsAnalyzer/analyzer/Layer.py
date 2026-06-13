@@ -47,12 +47,12 @@ class Layer:
             self.cosine_similarities.append(np.nan)
             return
 
-        denom = (
+        denominator = (
                 (np.linalg.norm(self.delta_w_t) + 1e-7)
                 * (np.linalg.norm(self.delta_w_t_minus_1) + 1e-7)
         )
 
-        cos_sim = np.sum(self.delta_w_t * self.delta_w_t_minus_1) / denom
+        cos_sim = np.sum(self.delta_w_t * self.delta_w_t_minus_1) / denominator
 
         self.cosine_similarities.append(cos_sim)
 

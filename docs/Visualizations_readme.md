@@ -4,6 +4,10 @@
 
 -> [MLP](docs/MLP_readme.md)
 
+-> [Metrics](docs/Metrics_readme.md)
+
+-> [Monitor](docs/Monitor_readme.md)
+
 ## Charts and animations
 
 ### Charts
