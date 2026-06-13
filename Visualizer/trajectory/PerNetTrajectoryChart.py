@@ -6,9 +6,11 @@ import numpy as np
 
 class PerNetTrajectoryChart(TrajectoryChart, PerNet):
 
-    def __init__(self, n_layers=None, cut_first_n_chunks=0, method='pca'):
+    def __init__(self, n_layers=None, cut_first_n_chunks=0, method='pca', save_chart=False, filename="trajectory_per_net.png"):
         super().__init__(n_layers, cut_first_n_chunks, method)
         self.weights = None
+        self.filename = filename
+        self.save_chart = save_chart
 
         self.fig, self.ax = plt.subplots(nrows=1, ncols=1, figsize=(10, 10))
 
@@ -16,10 +18,7 @@ class PerNetTrajectoryChart(TrajectoryChart, PerNet):
         return self.dimensionality_reductor.fit_transform(weights[self.cut_first_n_chunks:])
 
     def add_weights(self, weights):
-            if self.weights is None:
-                self.weights = np.array(weights)
-            else:
-                self.weights = np.vstack((self.weights, weights))
+           self.weights = weights["weights_history"]
 
     def _create_chart(self):
         reduced_weights = self._dimensionality_reduction(self.weights)
@@ -30,5 +29,8 @@ class PerNetTrajectoryChart(TrajectoryChart, PerNet):
     def plot(self):
         self._create_chart()
 
-    def save(self, filename="PerNetTrajectoryChart.png", path="images/trajectories"):
-        self.fig.savefig(fname=f"../../{path}/{filename}")
+        if self.save_chart:
+            self.save()
+
+    def save(self):
+        self.fig.savefig(fname=f"../../{self.path}/{self.filename}")

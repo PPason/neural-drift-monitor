@@ -8,11 +8,13 @@ from Visualizer.utils.filters.MedianFilter import MedianFilter
 
 class LossChart(Chart):
 
-    def __init__(self, errors, cut_first_n_chunks=0, chart_filter=None, filter_attribute=None):
+    def __init__(self, errors, cut_first_n_chunks=0, chart_filter=None, filter_attribute=None, filename="loss.png"):
         super().__init__(cut_first_n_chunks)
         self.errors = errors
         self.chart_filter = chart_filter
         self.filter_attribute = filter_attribute
+        self.path = "saved/charts/loss"
+        self.filename = filename
 
         self.fig, self.ax = plt.subplots(nrows=1, ncols=1, figsize=(10, 10))
 
@@ -35,5 +37,5 @@ class LossChart(Chart):
 
         self.ax.plot(np.arange(self.cut_first_n_chunks, len(self.errors)), filtered)
 
-    def save(self, filename="Loss.png", path="images/loss"):
-        self.fig.savefig(fname=f"../../{path}/{filename}")
+    def save(self):
+        self.fig.savefig(fname=f"../../{self.path}/{self.filename}")

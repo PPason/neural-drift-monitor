@@ -23,8 +23,16 @@ class Layer:
         self.cosine_similarities = []
         self.ema_velocities = []
 
+        self.weights_history = None
+
     def update_weights(self, weights):
         self.history.append(weights.copy())
+
+        if self.weights_history is None:
+            self.weights_history = weights
+        else:
+            self.weights_history = np.vstack((self.weights_history, weights))
+
         self.t += 1
 
         if self.t >= self.delta_t + 2:
@@ -39,12 +47,12 @@ class Layer:
             self.cosine_similarities.append(np.nan)
             return
 
-        denom = (
+        denominator = (
                 (np.linalg.norm(self.delta_w_t) + 1e-7)
                 * (np.linalg.norm(self.delta_w_t_minus_1) + 1e-7)
         )
 
-        cos_sim = np.sum(self.delta_w_t * self.delta_w_t_minus_1) / denom
+        cos_sim = np.sum(self.delta_w_t * self.delta_w_t_minus_1) / denominator
 
         self.cosine_similarities.append(cos_sim)
 

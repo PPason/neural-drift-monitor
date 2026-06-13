@@ -6,9 +6,11 @@ from Visualizer.norms.NormsChart import NormsChart
 
 class PerNetNormsChart(NormsChart, PerNet):
 
-    def __init__(self, n_layers=None, cut_first_n_chunks=0):
+    def __init__(self, n_layers=None, cut_first_n_chunks=0, save_chart=False, filename="norms_per_net.png"):
         super().__init__(n_layers, cut_first_n_chunks)
         self.weights_norms = []
+        self.filename = filename
+        self.save_chart = save_chart
 
         self.fig, self.ax = plt.subplots(nrows=1, ncols=1, figsize=(10, 10))
 
@@ -26,5 +28,8 @@ class PerNetNormsChart(NormsChart, PerNet):
     def plot(self):
         self._create_chart()
 
-    def save(self, filename="PerNetNormsChart.png", path="images/norms"):
-        self.fig.savefig(fname=f"../../{path}/{filename}")
+        if self.save_chart:
+            self.save()
+
+    def save(self):
+        self.fig.savefig(fname=f"../../{self.path}/{self.filename}")

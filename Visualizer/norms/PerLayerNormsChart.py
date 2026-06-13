@@ -6,10 +6,12 @@ from Visualizer.norms.NormsChart import NormsChart
 
 class PerLayerNormsChart(NormsChart, PerLayer):
 
-    def __init__(self, n_layers=None, cut_first_n_chunks=0):
+    def __init__(self, n_layers=None, cut_first_n_chunks=0, save_chart=False, filename="norms_per_layer.png"):
         super().__init__(n_layers, cut_first_n_chunks)
         self.weights_norms = None
         self.weights_norms_inited = False
+        self.filename = filename
+        self.save_chart = save_chart
 
         self.fig, self.ax = None, None
 
@@ -48,5 +50,8 @@ class PerLayerNormsChart(NormsChart, PerLayer):
     def plot(self):
         self._create_chart()
 
-    def save(self, filename="PerLayerNormsChart.png", path="images/norms"):
-        self.fig.savefig(fname=f"../../{path}/{filename}")
+        if self.save_chart:
+            self.save()
+
+    def save(self):
+        self.fig.savefig(fname=f"../../{self.path}/{self.filename}")

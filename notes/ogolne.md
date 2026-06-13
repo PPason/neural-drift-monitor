@@ -1,28 +1,6 @@
-# Ważne!
-
-Wszystkie wizualizacje per net mają problem - liczą to samo za każdym razem.
-Każda taka klasa wizualizacyjna per net spłaszcza macierze wag do 1 wielkiego wektora.
-Trzeba zrobić jakąś klasę np. Monitor, która daje do wyboru jakie wizualizacje
-mają być przeprowadzone i to właśnie ona spłaszcza te macierze i potem
-przekazuje do wybranych wizualizacji per net. Takie centrum + dystrybutor wag.
-
-Ogólnie to każda wizualizacja przyjmuje mlp.weights, niezależnie czy per net
-czy per layer.
-
-Można pod to podpiąć też Analyzer.
-
-Taki Monitor może przyjmować liste klas odnoszącą sie wykresów
-
-```python
-monitor = Monitor([PerLayerMetricsChart(), PerNetTrajectoryChart()],
-                  PerLayerAnalyzer()) 
-```
-
-i potem coś w stylu
-
-```python
-monitor.add_weights(mlp.weights)
-```
-
-i potem do każdego PerNet daje spłaszczone wagi, a do PerLayer oryginalne wagi
-(zachowane w formie listy z np.array() wag).
+- poprawić zapisywanie (by działało zawsze, a nie tylko w 1 w plikach z 1 folderu)
+- naprawić: aktulanie trzeba dać PerNetMetricsChart lub PerLayerMetricsChart by
+móc używać innych rzeczy perX, zrobić tak by dało się użyć np. PerLayerWeightsHeatmapChart
+, ale bez używania PerLayerMetricsChart.
+- zrobić tak by dało się zapisać animacje/wykres, ale bez potrzeby wyświetlania go.
+Ogólnie dodać parametr show (=True domyślnie).

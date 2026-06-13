@@ -9,6 +9,10 @@ from strlearn.streams import StreamGenerator
 
 from Monitor.Monitor import Monitor
 from Visualizer.Loss.LossChart import LossChart
+from Visualizer.kde.heatmap.PerLayerWeightsHeatmapAnimation import PerLayerWeightsHeatMapAnimation
+from Visualizer.kde.heatmap.PerLayerWeightsHeatmapChart import PerLayerWeightsHeatMapChart
+from Visualizer.kde.heatmap.PerNetWeightsHeatMapAnimation import PerNetWeightsHeatMapAnimation
+from Visualizer.kde.heatmap.PerNetWeightsHeatmapChart import PerNetWeightsHeatMapChart
 from Visualizer.metrics.PerLayerMetricsChart import PerLayerMetricsChart
 from Visualizer.metrics.PerNetMetricsChart import PerNetMetricsChart
 from Visualizer.norms.PerLayerNormsChart import PerLayerNormsChart
@@ -38,15 +42,15 @@ from nn.optimizer.AdamW import AdamW
 from nn.regularization.Lasso import Lasso
 from nn.regularization.Ridge import Ridge
 
-n_chunks = 500
+n_chunks = 1000
 
-stream = StreamGenerator(n_chunks=n_chunks, chunk_size=300, n_drifts=1, concept_sigmoid_spacing=5)
+stream = StreamGenerator(n_chunks=n_chunks, chunk_size=300, n_drifts=1)
 
 mlp = MLP(batch_size=300)
 
 mlp.add_optimizer(AdamW())
 mlp.add_loss_function(BinaryCrossEntropy())
-mlp.add_regularization(Ridge(0.001))
+#mlp.add_regularization(Ridge(0.001))
 
 mlp.add_layer(100, ReLu(), He())
 mlp.add_layer(1, Sigmoid(), Xavier())
@@ -55,12 +59,11 @@ first = True
 
 delta_t = 1
 
-charts = [PerNetMetricsChart(cut_first_n_chunks=0, chart_filter="none")]
+charts = [PerNetMetricsChart(), PerLayerMetricsChart()]
 
-monitor = Monitor(charts, delta_t=delta_t)
+animations = [PerLayerWeightsHeatMapAnimation(), PerNetWeightsHeatMapAnimation()]
 
-delta_w_t = []
-delta_w_t_minus_1 = []
+monitor = Monitor(charts, animations, delta_t=delta_t)
 
 for n_chunk in range(n_chunks):
     X_chunk, y_chunk = stream.get_chunk()
@@ -76,28 +79,7 @@ for n_chunk in range(n_chunks):
     mlp.partial_fit(X_chunk, y_chunk)
     monitor.add_weights(copy.deepcopy(mlp.weights))
 
-    # if n_chunk > delta_t:
-    #     delta_w_t.append(monitor.analyzers[0].get_delta_w_t())
-    #     delta_w_t_minus_1.append(monitor.analyzers[0].get_delta_w_t_minus1())
-
 monitor.plot()
-
-# delta_w_t = np.array(delta_w_t)
-# delta_w_t_minus_1 = np.array(delta_w_t_minus_1)
-#
-# delta_w_t = delta_w_t / np.linalg.norm(delta_w_t)
-# delta_w_t_minus_1 = delta_w_t_minus_1 / np.linalg.norm(delta_w_t_minus_1)
-#
-# pca = PCA(n_components=2)
-# pca1 = PCA(n_components=2)
-#
-# after_pca = pca.fit_transform(delta_w_t)
-# after_pca1 = pca1.fit_transform(delta_w_t_minus_1)
-#
-# fig, ax = plt.subplots()
-#
-# ax.scatter(after_pca[:, 0], after_pca[:, 1], c='blue')
-# ax.scatter(after_pca1[:, 0], after_pca1[:, 1], c='red')
 
 loss_chart = LossChart(mlp.errors)
 loss_chart.plot()

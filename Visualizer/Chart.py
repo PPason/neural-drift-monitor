@@ -10,5 +10,5 @@ class Chart:
         pass
 
     @abstractmethod
-    def save(self, filename, path):
+    def save(self):
         pass
