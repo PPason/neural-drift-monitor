@@ -1,3 +1,9 @@
+## Navigation
+
+-> [Main](readme.md)
+
+-> [Visualizations](docs/Visualizations_readme.md)
+
 ## MLP
 
 ### Parameters
