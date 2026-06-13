@@ -1,12 +1,12 @@
 ## Navigation
 
--> [Main](readme.md)
+-> [Main](../readme.md)
 
--> [Visualizations](docs/Visualizations_readme.md)
+-> [Visualizations](Visualizations_readme.md)
 
--> [Metrics](docs/Metrics_readme.md)
+-> [Metrics](Metrics_readme.md)
 
--> [Monitor](docs/Monitor_readme.md)
+-> [Monitor](Monitor_readme.md)
 
 ## MLP
 
