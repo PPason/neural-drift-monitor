@@ -6,7 +6,7 @@ import numpy as np
 
 class PerNetTrajectoryChart(TrajectoryChart, PerNet):
 
-    def __init__(self, n_layers=None, cut_first_n_chunks=0, method='pca', save_chart=False, filename="trajectory_per_net.png"):
+    def __init__(self, n_layers=None, cut_first_n_chunks=0, method='pca', save_chart=False, filename="trajectory_per_net"):
         super().__init__(n_layers, cut_first_n_chunks, method)
         self.weights = None
         self.filename = filename
@@ -33,4 +33,4 @@ class PerNetTrajectoryChart(TrajectoryChart, PerNet):
             self.save()
 
     def save(self):
-        self.fig.savefig(fname=f"../../{self.path}/{self.filename}")
+        self.fig.savefig(fname=f"../../{self.path}/{self.filename}{self.format}")

@@ -10,7 +10,7 @@ from Visualizer.kde.heatmap.WeightsHeatMapAnimation import WeightsHeatMapAnimati
 
 class PerNetWeightsHeatMapAnimation(WeightsHeatMapAnimation, PerNet):
 
-    def __init__(self, n_layers=None, window_size=100, cut_first_n_chunks=0, bandwidth=0.5, save_animation=False, filename="heatmap_animation.gif"):
+    def __init__(self, n_layers=None, window_size=100, cut_first_n_chunks=0, bandwidth=0.5, save_animation=False, filename="heatmap_animation"):
         super().__init__(n_layers, window_size, cut_first_n_chunks, bandwidth)
         self.animation = None
         self.weights = None
@@ -59,10 +59,10 @@ class PerNetWeightsHeatMapAnimation(WeightsHeatMapAnimation, PerNet):
         self._find_min_and_max()
         self._kde()
 
-        self.animation = FuncAnimation(self.fig, self._update, frames=int(len(self.reduced_weights)/self.window_size), interval=100, blit=False)
+        self.animation = FuncAnimation(self.fig, self._update, frames=int(len(self.reduced_weights)/self.window_size), interval=1000, blit=False)
 
         if self.save_animation:
             self.save()
 
     def save(self):
-        self.animation.save(f"../../{self.path}/{self.filename}", writer='pillow', fps=30)
+        self.animation.save(f"../../{self.path}/{self.filename}{self.format}", writer='pillow', fps=2)

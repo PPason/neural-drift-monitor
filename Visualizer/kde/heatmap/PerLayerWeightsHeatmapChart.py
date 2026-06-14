@@ -8,7 +8,7 @@ from Visualizer.kde.heatmap.WeightsHeatmapChart import WeightsHeatMapChart
 
 class PerLayerWeightsHeatMapChart(WeightsHeatMapChart, PerLayer):
 
-    def __init__(self, n_layers=None, cut_first_n_chunks=0, bandwidth=0.5, save_chart=False, filename="heatmap_per_layer.png"):
+    def __init__(self, n_layers=None, cut_first_n_chunks=0, bandwidth=0.5, save_chart=False, filename="heatmap_per_layer"):
         super().__init__(n_layers, cut_first_n_chunks, bandwidth)
         self.weights = None
         self.weights_inited = False
@@ -75,4 +75,4 @@ class PerLayerWeightsHeatMapChart(WeightsHeatMapChart, PerLayer):
             self.save()
 
     def save(self):
-        self.fig.savefig(fname=f"../../{self.path}/{self.filename}")
+        self.fig.savefig(fname=f"../../{self.path}/{self.filename}{self.format}")

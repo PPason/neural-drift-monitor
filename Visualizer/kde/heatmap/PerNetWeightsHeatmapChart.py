@@ -8,7 +8,7 @@ import numpy as np
 
 class PerNetWeightsHeatMapChart(WeightsHeatMapChart, PerNet):
 
-    def __init__(self, n_layers=None, cut_first_n_chunks=0, bandwidth=0.5, save_chart=False, filename="heatmap_per_net.png"):
+    def __init__(self, n_layers=None, cut_first_n_chunks=0, bandwidth=0.5, save_chart=False, filename="heatmap_per_net"):
         super().__init__(n_layers, cut_first_n_chunks, bandwidth)
         self.weights = None
         self.reduced_weights = None
@@ -55,4 +55,4 @@ class PerNetWeightsHeatMapChart(WeightsHeatMapChart, PerNet):
             self.save()
 
     def save(self):
-        self.fig.savefig(fname=f"../../{self.path}/{self.filename}")
+        self.fig.savefig(fname=f"../../{self.path}/{self.filename}{self.format}")

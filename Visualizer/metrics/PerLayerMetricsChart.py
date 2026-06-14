@@ -6,7 +6,7 @@ from Visualizer.metrics.MetricsChart import MetricsChart
 
 class PerLayerMetricsChart(MetricsChart, PerLayer):
 
-    def __init__(self, n_layers=None, cut_first_n_chunks=0, chart_filter=None, filter_attribute=None, save_chart=False, filename="_per_layer.png"):
+    def __init__(self, n_layers=None, cut_first_n_chunks=0, chart_filter=None, filter_attribute=None, save_chart=False, filename="metrics_per_layer"):
         super().__init__(n_layers, cut_first_n_chunks, chart_filter, filter_attribute)
         self.fig, self.ax = None, None
         self.filename = filename
@@ -39,4 +39,4 @@ class PerLayerMetricsChart(MetricsChart, PerLayer):
             self.save()
 
     def save(self):
-        self.fig.savefig(fname=f"../../{self.path}/{self.filename}")
+        self.fig.savefig(fname=f"../../{self.path}/{self.filename}{self.format}")
