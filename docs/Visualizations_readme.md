@@ -17,6 +17,8 @@
 `IMPORTANT: `You don't have to set n_layers attribute, it will be automatically set
 (based on weights list).
 
+`IMPORTANT: `Default format for charts is .png and for animations .gif.
+
 PerNet means that net is treated as a whole. And PerLayer means that each
 layer is treated individually. In per net scenario all weights matrices
 are flattened into 1 vector.
@@ -42,13 +44,13 @@ chosen by dimensionality reduction method (where n_components=2), you can choose
 ##### PerNetTrajectoryChart
 
 ```python
-chart = PerNetTrajectoryChart(n_layers=None, cut_first_n_chunks=0, method='pca', save_chart=False, filename="trajectory_per_net.png")
+chart = PerNetTrajectoryChart(n_layers=None, cut_first_n_chunks=0, method='pca', save_chart=False, filename="trajectory_per_net")
 ```
 
 ##### PerLayerTrajectoryChart
 
 ```python
-chart = PerLayerTrajectoryChart(n_layers=None, cut_first_n_chunks=0, method='pca', save_chart=False, filename="trajectory_per_layer.png")
+chart = PerLayerTrajectoryChart(n_layers=None, cut_first_n_chunks=0, method='pca', save_chart=False, filename="trajectory_per_layer")
 ```
 
 #### Norms
@@ -58,13 +60,13 @@ L2 norms of weights.
 ##### PerNetNormsChart
 
 ```python
-chart = PerNetNormsChart(n_layers=None, cut_first_n_chunks=0, save_chart=False, filename="norms_per_net.png")
+chart = PerNetNormsChart(n_layers=None, cut_first_n_chunks=0, save_chart=False, filename="norms_per_net")
 ```
 
 ##### PerLayerNormsChart
 
 ```python
-chart = PerLayerTrajectoryChart(n_layers=None, cut_first_n_chunks=0, save_chart=False, filename="norms_per_layer.png")
+chart = PerLayerTrajectoryChart(n_layers=None, cut_first_n_chunks=0, save_chart=False, filename="norms_per_layer")
 ```
 
 #### Metrics
@@ -72,13 +74,13 @@ chart = PerLayerTrajectoryChart(n_layers=None, cut_first_n_chunks=0, save_chart=
 ##### PerNetMetricsChart
 
 ```python
-chart = PerNetMetricsChart(n_layers=1, cut_first_n_chunks=0, chart_filter=None, filter_attribute=None, save_chart=False, filename="metrics_per_net.png")
+chart = PerNetMetricsChart(n_layers=1, cut_first_n_chunks=0, chart_filter=None, filter_attribute=None, save_chart=False, filename="metrics_per_net")
 ```
 
 ##### PerLayerMetricsChart
 
 ```python
-chart = PerLayerMetricsChart(n_layers=None, cut_first_n_chunks=0, chart_filter=None, filter_attribute=None, save_chart=False, filename="_per_layer.png")
+chart = PerLayerMetricsChart(n_layers=None, cut_first_n_chunks=0, chart_filter=None, filter_attribute=None, save_chart=False, filename="_per_layer")
 ```
 
 #### Heatmaps
@@ -88,13 +90,13 @@ Heatmaps uses KDE, bandwith can be adjusted by bandwith parameter.
 ##### PerNetWeightsHeatMapChart
 
 ```python
-chart = PerNetWeightsHeatMapChart(n_layers=None, cut_first_n_chunks=0, bandwidth=0.5, save_chart=False, filename="heatmap_per_net.png")
+chart = PerNetWeightsHeatMapChart(n_layers=None, cut_first_n_chunks=0, bandwidth=0.5, save_chart=False, filename="heatmap_per_net")
 ```
 
 ##### PerLayerWeightsHeatMapChart
 
 ```python
-chart = PerLayerWeightsHeatMapChart(n_layers=None, cut_first_n_chunks=0, bandwidth=0.5, save_chart=False, filename="heatmap_per_layer.png")
+chart = PerLayerWeightsHeatMapChart(n_layers=None, cut_first_n_chunks=0, bandwidth=0.5, save_chart=False, filename="heatmap_per_layer")
 ```
 
 #### Loss
@@ -102,7 +104,7 @@ chart = PerLayerWeightsHeatMapChart(n_layers=None, cut_first_n_chunks=0, bandwid
 `IMPORTANT`: Don't use this in Monitor.
 
 ```python
-chart = LossChart(errors, cut_first_n_chunks=0, chart_filter=None, filter_attribute=None, filename="loss.png")
+chart = LossChart(errors, cut_first_n_chunks=0, chart_filter=None, filter_attribute=None, filename="loss")
 ```
 
 ### Animations
@@ -114,11 +116,11 @@ They can be little laggy, so better save them.
 ##### PerNetWeightsHeatMapAnimation
 
 ```python
-animation = PerNetWeightsHeatMapAnimation(n_layers=None, window_size=100, cut_first_n_chunks=0, bandwidth=0.5, save_animation=False, filename="heatmap_animation.gif")
+animation = PerNetWeightsHeatMapAnimation(n_layers=None, window_size=100, cut_first_n_chunks=0, bandwidth=0.5, save_animation=False, filename="heatmap_animation")
 ```
 
 ##### PerLayerWeightsHeatMapAnimation
 
 ```python
-animation = PerLayerWeightsHeatMapAnimation(n_layers=None, window_size=100, cut_first_n_chunks=0, bandwidth=0.5, save_animation=False, filename="heatmap_animation.gif")
+animation = PerLayerWeightsHeatMapAnimation(n_layers=None, window_size=100, cut_first_n_chunks=0, bandwidth=0.5, save_animation=False, filename="heatmap_animation")
 ```
