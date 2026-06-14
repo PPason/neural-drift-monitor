@@ -67,8 +67,11 @@ class PerLayerWeightsHeatMapAnimation(WeightsHeatMapAnimation, PerLayer):
 
     def _update(self, frame):
         for i in range(self.n_layers):
-            self.ax[i].imshow(self.kde_history[i][frame].T, origin='lower', cmap='hot')
-            self.ax[i].set_title(f"Density | chunks {frame*self.window_size} - {(frame+1)*self.window_size}")
+            extent = self.min_and_max_x_y[i]
+
+            self.fig.suptitle(f"Density | chunks {frame * self.window_size} - {(frame + 1) * self.window_size}")
+            self.ax[i].imshow(self.kde_history[i][frame].T, origin='lower', cmap='hot', extent=extent)
+            self.ax[i].set_title(f"Layer {i}")
 
     def plot(self):
         self.fig, self.ax = plt.subplots(nrows=1, ncols=self.n_layers, figsize=(10, 10))
