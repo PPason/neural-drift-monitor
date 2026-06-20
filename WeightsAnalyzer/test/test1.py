@@ -44,7 +44,7 @@ from nn.regularization.Ridge import Ridge
 
 n_chunks = 1000
 
-stream = StreamGenerator(n_chunks=n_chunks, chunk_size=300, n_drifts=1, concept_sigmoid_spacing=5)
+stream = StreamGenerator(n_chunks=n_chunks, chunk_size=300, n_drifts=0)
 
 mlp = MLP(batch_size=300)
 
