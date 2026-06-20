@@ -48,7 +48,7 @@ stream = StreamGenerator(n_chunks=n_chunks, chunk_size=300, n_drifts=1, concept_
 
 mlp = MLP(batch_size=300)
 
-mlp.add_optimizer(AdamW())
+mlp.add_optimizer(Adam())
 mlp.add_loss_function(BinaryCrossEntropy())
 #mlp.add_regularization(Ridge(0.001))
 
@@ -59,7 +59,7 @@ first = True
 
 delta_t = 1
 
-charts = [PerNetMetricsChart(), PerLayerMetricsChart()]
+charts = [PerNetMetricsChart(), PerLayerMetricsChart(), PerNetTrajectoryChart(), PerLayerTrajectoryChart()]
 
 animations = []
 

@@ -1,13 +1,12 @@
 from matplotlib import pyplot as plt
-
+from sklearn.decomposition import PCA
 from Monitor.PerNet import PerNet
 from Visualizer.trajectory.TrajectoryChart import TrajectoryChart
-import numpy as np
 
 class PerNetTrajectoryChart(TrajectoryChart, PerNet):
 
-    def __init__(self, n_layers=None, cut_first_n_chunks=0, method='pca', save_chart=False, filename="trajectory_per_net"):
-        super().__init__(n_layers, cut_first_n_chunks, method)
+    def __init__(self, n_layers=None, cut_first_n_chunks=0, save_chart=False, filename="trajectory_per_net"):
+        super().__init__(n_layers, cut_first_n_chunks)
         self.weights = None
         self.filename = filename
         self.save_chart = save_chart
@@ -15,7 +14,9 @@ class PerNetTrajectoryChart(TrajectoryChart, PerNet):
         self.fig, self.ax = plt.subplots(nrows=1, ncols=1, figsize=(10, 10))
 
     def _dimensionality_reduction(self, weights):
-        return self.dimensionality_reductor.fit_transform(weights[self.cut_first_n_chunks:])
+        pca = PCA(n_components=2)
+
+        return pca.fit_transform(weights[self.cut_first_n_chunks:])
 
     def add_weights(self, weights):
            self.weights = weights["weights_history"]
