@@ -36,21 +36,18 @@ sigma (default = 1) and for median parameter it is size (default = 3).
 #### Trajectory
 
 Trajectory of weights is 2D chart where axes are chosen weights. They are
-chosen by dimensionality reduction method (where n_components=2), you can choose:
-- PCA (method="pca")
-- tSNE (method="tsne")
-- UMAP (method="umap")
+chosen by dimensionality reduction method (where n_components=2).
 
 ##### PerNetTrajectoryChart
 
 ```python
-chart = PerNetTrajectoryChart(n_layers=None, cut_first_n_chunks=0, method='pca', save_chart=False, filename="trajectory_per_net")
+chart = PerNetTrajectoryChart(n_layers=None, cut_first_n_chunks=0, save_chart=False, filename="trajectory_per_net")
 ```
 
 ##### PerLayerTrajectoryChart
 
 ```python
-chart = PerLayerTrajectoryChart(n_layers=None, cut_first_n_chunks=0, method='pca', save_chart=False, filename="trajectory_per_layer")
+chart = PerLayerTrajectoryChart(n_layers=None, cut_first_n_chunks=0, save_chart=False, filename="trajectory_per_layer")
 ```
 
 #### Norms
