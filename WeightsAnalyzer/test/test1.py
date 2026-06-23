@@ -44,22 +44,22 @@ from nn.regularization.Ridge import Ridge
 
 n_chunks = 1000
 
-stream = StreamGenerator(n_chunks=n_chunks, chunk_size=300, n_drifts=0)
+stream = StreamGenerator(n_chunks=n_chunks, chunk_size=300, n_drifts=2, concept_sigmoid_spacing=5)
 
-mlp = MLP(batch_size=300)
+mlp = MLP(batch_size=64)
 
 mlp.add_optimizer(Adam())
 mlp.add_loss_function(BinaryCrossEntropy())
 #mlp.add_regularization(Ridge(0.001))
 
-mlp.add_layer(100, ReLu(), He())
+mlp.add_layer(32, ReLu(), He())
 mlp.add_layer(1, Sigmoid(), Xavier())
 
 first = True
 
 delta_t = 1
 
-charts = [PerNetMetricsChart(), PerLayerMetricsChart(), PerNetTrajectoryChart(), PerLayerTrajectoryChart()]
+charts = [PerNetMetricsChart()]
 
 animations = []
 
