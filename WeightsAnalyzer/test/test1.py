@@ -2,6 +2,7 @@ import copy
 
 import numpy as np
 import matplotlib.pyplot as plt
+import strlearn
 from sklearn.decomposition import PCA
 
 from sklearn.metrics import accuracy_score
@@ -24,7 +25,7 @@ from WeightsAnalyzer.analyzer.PerNetAnalyzer import PerNetAnalyzer
 from nn.MLP import MLP
 from nn.activation.LeakyReLu import LeakyReLu
 from nn.activation.Linear import Linear
-from nn.activation.ReLu import ReLu
+from nn.activation.ReLU import ReLU
 from nn.activation.Sigmoid import Sigmoid
 from nn.initializer.He import He
 from nn.initializer.Xavier import Xavier
@@ -44,22 +45,22 @@ from nn.regularization.Ridge import Ridge
 
 n_chunks = 1000
 
-stream = StreamGenerator(n_chunks=n_chunks, chunk_size=300, n_drifts=2, concept_sigmoid_spacing=5)
+stream = StreamGenerator(n_chunks=n_chunks, chunk_size=200, n_drifts=1)
 
-mlp = MLP(batch_size=64)
+mlp = MLP(batch_size=200)
 
 mlp.add_optimizer(Adam())
 mlp.add_loss_function(BinaryCrossEntropy())
-#mlp.add_regularization(Ridge(0.001))
+# mlp.add_regularization(Ridge(0.0001))
 
-mlp.add_layer(32, ReLu(), He())
+mlp.add_layer(30, ReLU(), He())
 mlp.add_layer(1, Sigmoid(), Xavier())
 
 first = True
 
 delta_t = 1
 
-charts = [PerNetMetricsChart()]
+charts = [PerNetMetricsChart(), PerLayerMetricsChart(), PerNetTrajectoryChart(), PerLayerTrajectoryChart(), PerNetNormsChart(), PerLayerNormsChart(), PerNetWeightsHeatMapChart(), PerLayerWeightsHeatMapChart()]
 
 animations = []
 

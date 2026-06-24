@@ -15,12 +15,12 @@ class PerNetWeightsHeatMapChart(WeightsHeatMapChart, PerNet):
         self.save_chart = save_chart
         self.filename = filename
 
-        self.fig, self.ax = plt.subplots(nrows=1, ncols=1, figsize=(10, 10))
-
     def add_weights(self, weights):
         self.weights = weights["weights_history"]
 
     def _create_chart(self):
+        self.fig, self.ax = plt.subplots(nrows=1, ncols=1, figsize=(10, 10))
+
         self._pca()
         density, x_max, x_min, y_max, y_min = self._kde()
 

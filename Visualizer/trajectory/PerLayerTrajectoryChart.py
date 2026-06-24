@@ -14,8 +14,6 @@ class PerLayerTrajectoryChart(TrajectoryChart, PerLayer):
         self.filename = filename
         self.save_chart = save_chart
 
-        self.fig, self.ax = None, None
-
     def _dimensionality_reduction(self, weights):
         pca = PCA(n_components=2)
 

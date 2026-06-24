@@ -22,7 +22,7 @@ in stream should be set as this parameter
 ### Activation Functions
 
 ```pyhton
-activation = ReLu()
+activation = ReLU()
 activation = LeakyReLu(alpha=0.01)
 activation = Tanh()
 activation = Sigmoid()
@@ -44,7 +44,6 @@ loss = HuberLoss(delta=1)
 loss = MAE()
 loss = MSE()
 loss = SoftmaxCrossEntropy()
-loss = SoftmaxMSE()
 ```
 
 ### Optimizers

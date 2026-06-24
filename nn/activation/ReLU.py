@@ -1,7 +1,7 @@
 import numpy as np
 from nn.activation.ActivationFunction import ActivationFunction
 
-class ReLu(ActivationFunction):
+class ReLU(ActivationFunction):
 
     def __init__(self):
         super().__init__()

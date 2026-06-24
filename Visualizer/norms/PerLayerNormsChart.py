@@ -13,8 +13,6 @@ class PerLayerNormsChart(NormsChart, PerLayer):
         self.filename = filename
         self.save_chart = save_chart
 
-        self.fig, self.ax = None, None
-
     def _find_amount_of_layers(self, weights):
         self.n_layers = len(weights)
 

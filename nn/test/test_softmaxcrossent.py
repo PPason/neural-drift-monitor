@@ -9,7 +9,7 @@ from sklearn.preprocessing import StandardScaler
 from nn.activation.Linear import Linear
 from nn.debug.LayerInfo import LayerInfo
 from nn.MLP import MLP
-from nn.activation.ReLu import ReLu
+from nn.activation.ReLU import ReLu
 from nn.activation.Tanh import Tanh
 from nn.initializer.He import He
 from nn.initializer.Xavier import Xavier

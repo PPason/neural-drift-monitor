@@ -19,9 +19,6 @@ class PerNetWeightsHeatMapAnimation(WeightsHeatMapAnimation, PerNet):
         self.filename = filename
         self.kde_history = []
 
-        self.fig, self.ax = plt.subplots(nrows=1, ncols=1, figsize=(10, 10))
-        self.ax.set_title("Density")
-
     def add_weights(self, weights):
         self.weights = weights["weights_history"]
         self._pca()
@@ -58,6 +55,9 @@ class PerNetWeightsHeatMapAnimation(WeightsHeatMapAnimation, PerNet):
     def plot(self):
         self._find_min_and_max()
         self._kde()
+
+        self.fig, self.ax = plt.subplots(nrows=1, ncols=1, figsize=(10, 10))
+        self.ax.set_title("Density")
 
         self.animation = FuncAnimation(self.fig, self._update, frames=int(len(self.reduced_weights)/self.window_size), interval=1000, blit=False)
 

@@ -11,8 +11,6 @@ class PerNetTrajectoryChart(TrajectoryChart, PerNet):
         self.filename = filename
         self.save_chart = save_chart
 
-        self.fig, self.ax = plt.subplots(nrows=1, ncols=1, figsize=(10, 10))
-
     def _dimensionality_reduction(self, weights):
         pca = PCA(n_components=2)
 
@@ -22,6 +20,8 @@ class PerNetTrajectoryChart(TrajectoryChart, PerNet):
            self.weights = weights["weights_history"]
 
     def _create_chart(self):
+        self.fig, self.ax = plt.subplots(nrows=1, ncols=1, figsize=(10, 10))
+
         reduced_weights, explained_variance_ratio = self._dimensionality_reduction(self.weights)
 
         self.ax.set_title("Weights Trajectory")

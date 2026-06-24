@@ -15,8 +15,6 @@ class PerLayerWeightsHeatMapChart(WeightsHeatMapChart, PerLayer):
         self.save_chart = save_chart
         self.filename = filename
 
-        self.fig, self.ax = None, None
-
     def _init_weights(self):
         self.weights_inited = True
 

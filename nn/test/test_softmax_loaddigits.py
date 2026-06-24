@@ -7,7 +7,7 @@ from sklearn.preprocessing import StandardScaler
 from nn.MLP import MLP
 from nn.activation.LeakyReLu import LeakyReLu
 from nn.activation.Linear import Linear
-from nn.activation.ReLu import ReLu
+from nn.activation.ReLU import ReLu
 from nn.initializer.He import He
 from nn.initializer.Xavier import Xavier
 from nn.loss.SoftmaxCrossEntropy import SoftmaxCrossEntropy

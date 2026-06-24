@@ -12,8 +12,6 @@ class PerNetNormsChart(NormsChart, PerNet):
         self.filename = filename
         self.save_chart = save_chart
 
-        self.fig, self.ax = plt.subplots(nrows=1, ncols=1, figsize=(10, 10))
-
     def add_weights(self, weights):
         self._calculate_weights_norms(weights)
 
@@ -22,6 +20,8 @@ class PerNetNormsChart(NormsChart, PerNet):
         self.weights_norms.append(np.linalg.norm(weights))
 
     def _create_chart(self):
+        self.fig, self.ax = plt.subplots(nrows=1, ncols=1, figsize=(10, 10))
+
         self.ax.set_title(f"Weights L2 norm per n chunk")
         self.ax.plot(np.arange(self.cut_first_n_chunks, len(self.weights_norms)), self.weights_norms[self.cut_first_n_chunks:])
 

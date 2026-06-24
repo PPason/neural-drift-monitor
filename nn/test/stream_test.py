@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 from sklearn.metrics import accuracy_score
 from strlearn.streams import StreamGenerator
 from nn.MLP import MLP
-from nn.activation.ReLu import ReLu
+from nn.activation.ReLU import ReLu
 from nn.activation.Sigmoid import Sigmoid
 from nn.initializer.He import He
 from nn.initializer.Xavier import Xavier
