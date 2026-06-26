@@ -1,0 +1,84 @@
+{
+    "model":{
+        "random_state": "",
+        "batch_size": 200,
+        "optimizer":{
+            "name": "adam",
+            "lr": 0.001,
+            "beta1": 0.9,
+            "beta2": 0.999
+        },
+        "regularization":{
+            "name": "",
+            "lambda": ""
+        },
+           "layers": [
+            {
+                "n_neurons": 100,
+                "activation": "relu",
+                "initializer": "he"
+            },
+            {
+                "n_neurons": 100,
+                "activation": "relu",
+                "initializer": "he"
+            }
+        ]
+    },
+    "stream":{
+        "path": "",
+        "normalization": "",
+        "alpha": "",
+        "n_drifts": 3,
+        "sigmoid_concept_spacing": 999,
+        "n_chunks": 500,
+        "chunk_size": 200
+    },
+    "raport":{
+        "delta_t": 1,
+        "charts":{
+            "metrics":{
+                "show": true,
+                "cut_first_n_chunks": 0,
+                "per_net": true,
+                "per_layer": true,
+                "filter": "",
+                "filter_attribute": ""
+            },
+            "norms":{
+                 "show": true,
+                 "cut_first_n_chunks": 0,
+                 "per_net": true,
+                 "per_layer": true
+            },
+            "trajectory":{
+                 "show": true,
+                 "cut_first_n_chunks": 0,
+                 "per_net": true,
+                 "per_layer": true
+            },
+            "heatmaps":{
+                 "show": true,
+                 "cut_first_n_chunks": 0,
+                 "kernel_bandwidth": 0.5,
+                 "per_net": true,
+                 "per_layer": true
+            },
+            "loss":{
+                "show": true,
+                "cut_first_n_chunks": 0,
+                "filter": "",
+                "filter_attribute": ""
+            }
+        },
+        "animations":{
+            "heatmaps":{
+                 "show": true,
+                 "cut_first_n_chunks": 0,
+                 "kernel_bandwidth": 0.5,
+                 "per_net": true,
+                 "per_layer": true
+            }
+        }
+    }
+}
