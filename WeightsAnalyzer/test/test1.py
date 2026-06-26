@@ -70,7 +70,7 @@ for n_chunk in range(n_chunks):
     X_chunk, y_chunk = stream.get_chunk()
 
     if first:
-        mlp.partial_fit(X_chunk, y_chunk)
+        mlp.partial_fit(X_chunk, y_chunk, classes=[0,1])
         first = False
         monitor.add_weights(mlp.weights.copy())
         continue

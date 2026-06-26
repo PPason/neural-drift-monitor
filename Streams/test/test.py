@@ -73,7 +73,7 @@ for i, drift_type in enumerate(drift_types):
         for n_chunk in range(n_chunks):
             X_chunk, y_chunk = stream.get_chunk()
 
-            mlp.partial_fit(X_chunk, y_chunk)
+            mlp.partial_fit(X_chunk, y_chunk, classes=[0,1])
             monitor.add_weights(copy.deepcopy(mlp.weights))
 
         path_length = False

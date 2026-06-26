@@ -11,7 +11,7 @@ class Layer:
         self.delta_w_t_minus_1 = None
 
         self._alpha = 0.1
-        self._ema_v = 0
+        self._ema_v = None
 
         self.t = 0
         self.delta_t = delta_t
@@ -68,6 +68,9 @@ class Layer:
         if self.t < self.delta_t + 2:
             self.ema_velocities.append(np.nan)
             return
+
+        if self._ema_v is None:
+            self._ema_v = self.velocities[-1]
 
         self._ema_v = self._alpha * np.linalg.norm(self.delta_w_t) + (1 - self._alpha) * self._ema_v
 
