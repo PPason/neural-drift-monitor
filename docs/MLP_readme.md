@@ -23,7 +23,7 @@ in stream should be set as this parameter
 
 ```pyhton
 activation = ReLU()
-activation = LeakyReLu(alpha=0.01)
+activation = LeakyReLU(alpha=0.01)
 activation = Tanh()
 activation = Sigmoid()
 activation = Softplus()

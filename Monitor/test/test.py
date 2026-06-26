@@ -15,7 +15,7 @@ from Visualizer.trajectory.PerNetTrajectoryChart import PerNetTrajectoryChart
 from WeightsAnalyzer.analyzer.PerLayerAnalyzer import PerLayerAnalyzer
 from WeightsAnalyzer.analyzer.PerNetAnalyzer import PerNetAnalyzer
 from nn.MLP import MLP
-from nn.activation.LeakyReLu import LeakyReLu
+from nn.activation.LeakyReLU import LeakyReLu
 from nn.activation.Linear import Linear
 from nn.activation.ReLU import ReLu
 from nn.activation.Sigmoid import Sigmoid
