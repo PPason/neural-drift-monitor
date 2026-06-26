@@ -22,7 +22,7 @@ class MLP:
         self.regularization = None
         self._classification_type = ''
         self.random_state = random_state
-        self.classes = None
+        self.n_classes = None
         self.batch_size = batch_size
 
     def add_layer(self, n_neurons, activation_function, initializer):
@@ -149,8 +149,8 @@ class MLP:
         if not self.optimizer or not self.loss_function_added:
             return None
 
-        if self.classes is None:
-            self.classes = classes
+        if self.n_classes is None:
+            self.n_classes = len(classes)
 
         if not self.layers_initialized:
             self._initialize_layers(X)

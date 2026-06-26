@@ -1,6 +1,4 @@
 import copy
-from unittest import case
-
 import numpy as np
 from strlearn.streams import StreamGenerator
 from Monitor.Monitor import Monitor
@@ -13,12 +11,13 @@ from nn.initializer.Xavier import Xavier
 from nn.loss.BinaryCrossEntropy import BinaryCrossEntropy
 from nn.optimizer.Adam import Adam
 
-def create_mlp():
-    mlp = MLP(batch_size=200, random_state=11)
+def create_mlp(random_state):
+    mlp = MLP(batch_size=200, random_state=random_state)
 
     mlp.add_optimizer(Adam())
     mlp.add_loss_function(BinaryCrossEntropy())
 
+    mlp.add_layer(100, ReLU(), He())
     mlp.add_layer(100, ReLU(), He())
     mlp.add_layer(1, Sigmoid(), Xavier())
 
@@ -31,6 +30,8 @@ def create_monitor(cut_first_n_chunks=None, delta_t=1):
 
     return Monitor(charts, animations, delta_t=delta_t)
 
+random_state_mlp = 11
+
 n_chunks = 400
 chunk_size = 200
 
@@ -38,7 +39,7 @@ warmup = 75
 
 delta_t = 1
 
-amount_per_type = 1
+amount_per_type = 100
 drift_types = ["none", "abrupt", "gradual"]
 
 stats_types = ["mean", "max"]
@@ -61,13 +62,13 @@ for i, drift_type in enumerate(drift_types):
             case "none":
                 stream = StreamGenerator(n_chunks=n_chunks, chunk_size=chunk_size, n_drifts=0)
             case "abrupt":
-                stream = StreamGenerator(n_chunks=n_chunks, chunk_size=chunk_size, n_drifts=1)
+                stream = StreamGenerator(n_chunks=n_chunks, chunk_size=chunk_size, n_drifts=1, concept_sigmoid_spacing=999)
             case "gradual":
                 stream = StreamGenerator(n_chunks=n_chunks, chunk_size=chunk_size, n_drifts=1, concept_sigmoid_spacing=5)
 
         monitor = create_monitor(delta_t=delta_t)
 
-        mlp = create_mlp()
+        mlp = create_mlp(random_state=random_state_mlp)
 
         for n_chunk in range(n_chunks):
             X_chunk, y_chunk = stream.get_chunk()
@@ -80,7 +81,7 @@ for i, drift_type in enumerate(drift_types):
         for k, metric_name in enumerate(metrics_names):
             metric = monitor.analyzers[0].get_metrics()[metric_name][delta_t+1+warmup:]
 
-            if metric == "velocity" and not path_length:
+            if metric_name == "velocity" and not path_length:
                 results_path_lengths[i, j] = np.sum(metric)
 
                 path_length = True
@@ -93,7 +94,7 @@ for i, drift_type in enumerate(drift_types):
                     case "max":
                         results[i, k, l, j] = np.max(metric)
 
-save = False
+save = True
 
 if save:
     np.save("results.npy", results)
