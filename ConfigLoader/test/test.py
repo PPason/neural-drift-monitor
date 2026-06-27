@@ -4,4 +4,6 @@ path = "../../config.json"
 
 loader = ConfigLoader()
 
-loader.load_config(path)
+model = loader.load_config(path)
+
+print(model)

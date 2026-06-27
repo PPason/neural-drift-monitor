@@ -102,7 +102,7 @@ class OptimizerLoader:
             case "adam":
                 return Adam(learning_rate=lr, momentum_coefficient_1=beta1, momentum_coefficient_2=beta2)
             case "adamw":
-                return AdamW(learning_rate=lr, momentum_coefficient_1=beta1, momentum_coefficient_2=beta2, wd=wd)
+                return AdamW(learning_rate=lr, momentum_coefficient_1=beta1, momentum_coefficient_2=beta2, weight_decay=wd)
             case "gd":
                 return GradientDescent(learning_rate=lr)
             case "gdm":

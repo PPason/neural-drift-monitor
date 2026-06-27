@@ -29,28 +29,30 @@ class ConfigLoader:
 
         except FileNotFoundError:
             print("File not found")
-            return
+            return None
 
         try:
             model = config["model"]
             model = self.model_loader.load_model(model)
 
-        except NameError:
+        except KeyError:
             print("Default model will be used")
             model = self.model_loader.load_default_model()
         except Error as e:
             print(str(e))
-            return
+            return None
 
-        try:
-            stream = config["stream"]
+        return model
 
-        except NameError:
-            stream = self._load_default_stream()
-            print("Default stream will be used")
-
-        try:
-            raport = config["raport"]
-
-        except NameError:
-            print("Default raport will be used")
+        # try:
+        #     stream = config["stream"]
+        #
+        # except NameError:
+        #     stream = self._load_default_stream()
+        #     print("Default stream will be used")
+        #
+        # try:
+        #     raport = config["raport"]
+        #
+        # except NameError:
+        #     print("Default raport will be used")

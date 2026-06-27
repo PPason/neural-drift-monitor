@@ -5,6 +5,9 @@ from ConfigLoader.model.OptimizerLoader import OptimizerLoader
 from ConfigLoader.model.RandomStateLoader import RandomStateLoader
 from ConfigLoader.model.RegularizationLoader import RegularizationLoader
 from nn.MLP import MLP
+from nn.activation.ReLU import ReLU
+from nn.initializer.He import He
+from nn.optimizer.Adam import Adam
 
 class ModelLoader:
 
@@ -15,6 +18,16 @@ class ModelLoader:
         self.regularization_loader = RegularizationLoader()
         self.optimizer_loader = OptimizerLoader()
         self.layers_loader = LayersLoader()
+
+    def load_default_model(self):
+        mlp = MLP(batch_size=200)
+
+        mlp.add_optimizer(Adam())
+
+        mlp.add_layer(100, ReLU(), He())
+        mlp.add_layer(100, ReLU(), He())
+
+        return mlp
 
     def load_model(self, model_config):
         try:
@@ -41,7 +54,6 @@ class ModelLoader:
             regularization = model_config["regularization"]
             regularization = self.regularization_loader.load_regularization(regularization)
         except KeyError as e:
-            print(str(e))
             regularization = self.regularization_loader.load_default_regularization()
         except NameError as e:
             raise Error(str(e))
@@ -54,7 +66,6 @@ class ModelLoader:
             optimizer = model_config["optimizer"]
             optimizer = self.optimizer_loader.load_optimizer(optimizer)
         except KeyError as e:
-            print(str(e))
             optimizer = self.optimizer_loader.load_default_optimizer()
         except TypeError as e:
             raise Error(str(e))

@@ -8,17 +8,27 @@ class RegularizationLoader:
         self.available_names = ["l1", "l2"]
 
     def _load_name(self, name):
+        if name is None:
+            return None
+
         if name not in self.available_names:
             raise NameError("Invalid regularization name, use l1 or l2")
 
         if not isinstance(name, str):
             raise TypeError("Regularization name must be a string")
 
+        return name
+
     def _load_lambda(self, l):
-        if not isinstance(l, int):
-            raise TypeError("lambda must be a integer")
+        if l is None:
+            return None
+
+        if not isinstance(l, float):
+            raise TypeError("lambda must be a float")
         if l <= 0:
-            raise ValueError("lambda must be positive")
+            raise ValueError("lambda must be positive float")
+
+        return l
 
     def load_regularization(self, regularization_config):
         try:
@@ -40,6 +50,9 @@ class RegularizationLoader:
             raise TypeError(str(e))
         except ValueError as e:
             raise ValueError(str(e))
+
+        if name is None and l is None:
+            self.load_default_regularization()
 
         match name:
             case "l1":

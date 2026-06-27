@@ -1,6 +1,6 @@
 {
     "model":{
-        "random_state": "",
+        "random_state": null,
         "batch_size": 200,
         "optimizer":{
             "name": "adam",
@@ -8,14 +8,14 @@
             "beta1": 0.9,
             "beta2": 0.999,
             "clip_threshold:": 1,
-            "wd": ""
+            "wd": null
         },
-        "regularization":{
-            "name": "",
-            "lambda": ""
+         "regularization":{
+            "name": null,
+            "lambda": null
         },
-           "layers": [
-            {
+        "layers": [
+          {
                 "n_neurons": 100,
                 "activation": "relu",
                 "initializer": "he"
