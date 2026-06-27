@@ -6,7 +6,9 @@
             "name": "adam",
             "lr": 0.001,
             "beta1": 0.9,
-            "beta2": 0.999
+            "beta2": 0.999,
+            "clip_threshold:": 1,
+            "wd": ""
         },
         "regularization":{
             "name": "",
