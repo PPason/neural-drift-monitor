@@ -1,0 +1,2 @@
+class StreamLoader:
+    pass
