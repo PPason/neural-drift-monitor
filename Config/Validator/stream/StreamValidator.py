@@ -1,0 +1,153 @@
+class StreamValidator:
+
+    def __init__(self):
+        self.available_normalization = ["ema", "first_chunk"]
+        self.alpha_requiring = ["ema"]
+
+    def _validate_path(self, path):
+        if path is None:
+            return None
+
+        if not isinstance(path, str):
+            raise TypeError('path must be a string')
+
+        if not path.endswith(".csv"):
+            raise ValueError('path must end with ".csv"')
+
+        return True
+
+    def _validate_normalization(self, normalization):
+        if normalization is None:
+            return None
+
+        if not isinstance(normalization, str):
+            raise TypeError('normalization must be a string')
+
+        if normalization not in self.available_normalization:
+            raise ValueError('normalization must be one of {}'.format(self.available_normalization))
+
+        return True
+
+    def _validate_alpha(self, alpha):
+        if alpha is None:
+            raise ValueError('alpha must be positive float')
+
+        if not isinstance(alpha, float):
+            raise TypeError('alpha must be a float')
+
+        return True
+
+    def _validate_n_drifts(self, n_drifts):
+        if n_drifts is None:
+            return None
+
+        if not isinstance(n_drifts, int):
+            raise ValueError("n_drifts has to be a positive integer")
+
+        if n_drifts < 1:
+            raise ValueError("n_drifts has to be a positive integer")
+
+        return True
+
+    def _validate_n_chunks(self, n_chunks):
+        if n_chunks is None:
+            return None
+
+        if not isinstance(n_chunks, int):
+            raise ValueError("n_chunks has to be a positive integer")
+
+        if n_chunks < 1:
+            raise ValueError("n_chunks has to be a positive integer")
+
+        return True
+
+    def _validate_chunk_size(self, chunk_size):
+        if chunk_size is None:
+            return None
+
+        if not isinstance(chunk_size, int):
+            raise ValueError("chunk_size has to be a positive integer")
+
+        if chunk_size < 1:
+            raise ValueError("chunk_size has to be a positive integer")
+
+        return True
+
+    def _validate_sigmoid_concept_spacing(self, sigmoid_concept_spacing):
+        if sigmoid_concept_spacing is None:
+            return None
+
+        if not isinstance(sigmoid_concept_spacing, int):
+            raise ValueError("sigmoid_concept_spacing has to be a positive integer")
+
+        if sigmoid_concept_spacing < 1:
+            raise ValueError("sigmoid_concept_spacing has to be a positive integer")
+
+        return True
+
+    def validate_stream(self, stream_config):
+        try:
+            path = stream_config["path"]
+            self._validate_path(path)
+        except KeyError:
+            raise KeyError("field path is missing")
+        except ValueError as e:
+            raise ValueError(str(e))
+        except TypeError as e:
+            raise TypeError(str(e))
+
+        try:
+            normalization_method = stream_config["normalization_method"]
+            self._validate_normalization(normalization_method)
+        except KeyError:
+            raise KeyError("field normalization_method is missing")
+        except TypeError as e:
+            raise TypeError(str(e))
+        except ValueError as e:
+            raise ValueError(str(e))
+
+        if normalization_method in self.alpha_requiring:
+            try:
+                alpha = stream_config["alpha"]
+                self._validate_alpha(alpha)
+            except KeyError:
+                raise KeyError("field alpha is missing")
+            except TypeError as e:
+                raise TypeError(str(e))
+            except ValueError as e:
+                raise ValueError(str(e))
+
+        try:
+            chunk_size = stream_config["chunk_size"]
+            self._validate_chunk_size(chunk_size)
+        except KeyError:
+            raise KeyError("field chunk_size is missing")
+        except ValueError as e:
+            raise ValueError(str(e))
+
+        if path is None:
+            try:
+                n_drifts = stream_config["n_drifts"]
+                self._validate_n_drifts(n_drifts)
+            except KeyError:
+                raise KeyError("field n_drifts is missing")
+            except ValueError as e:
+                raise ValueError(str(e))
+
+            try:
+                sigmoid_concept_spacing = stream_config["sigmoid_concept_spacing"]
+                self._validate_sigmoid_concept_spacing(sigmoid_concept_spacing)
+            except KeyError:
+                raise KeyError("filed sigmoid_concept_spacing is missing")
+            except ValueError as e:
+                raise ValueError(str(e))
+
+            try:
+                n_chunks = stream_config["n_chunks"]
+                self._validate_n_chunks(n_chunks)
+            except KeyError:
+                raise KeyError("filed n_chunks is missing")
+            except ValueError as e:
+                raise ValueError(str(e))
+
+        return True

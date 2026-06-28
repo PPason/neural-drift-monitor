@@ -7,7 +7,7 @@
             "lr": 0.001,
             "beta1": 0.9,
             "beta2": 0.999,
-            "clip_threshold:": 1,
+            "clip_threshold": 1.0,
             "wd": null
         },
          "regularization":{
@@ -28,9 +28,9 @@
         ]
     },
     "stream":{
-        "path": "",
-        "normalization": "",
-        "alpha": "",
+        "path": null,
+        "normalization_method": null,
+        "alpha": null,
         "n_drifts": 3,
         "sigmoid_concept_spacing": 999,
         "n_chunks": 500,

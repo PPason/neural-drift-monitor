@@ -1,13 +1,9 @@
-from nn.regularization.Empty import Empty
-from nn.regularization.Lasso import Lasso
-from nn.regularization.Ridge import Ridge
-
-class RegularizationLoader:
+class RegularizationValidator:
 
     def __init__(self):
         self.available_names = ["l1", "l2"]
 
-    def _load_name(self, name):
+    def _validate_name(self, name):
         if name is None:
             return None
 
@@ -17,9 +13,9 @@ class RegularizationLoader:
         if not isinstance(name, str):
             raise TypeError("Regularization name must be a string")
 
-        return name
+        return True
 
-    def _load_lambda(self, l):
+    def _validate_lambda(self, l):
         if l is None:
             return None
 
@@ -28,14 +24,14 @@ class RegularizationLoader:
         if l <= 0:
             raise ValueError("lambda must be positive float")
 
-        return l
+        return True
 
-    def load_regularization(self, regularization_config):
+    def validate_regularization(self, regularization_config):
         try:
             name = regularization_config["name"]
-            name = self._load_name(name)
+            name_valid = self._validate_name(name)
         except KeyError:
-            raise KeyError("name field in regularization config not found")
+            raise KeyError("field name in regularization config not found")
         except NameError as e:
             raise NameError(str(e))
         except TypeError as e:
@@ -43,25 +39,21 @@ class RegularizationLoader:
 
         try:
             l = regularization_config["lambda"]
-            l = self._load_lambda(l)
+            l_valid = self._validate_lambda(l)
         except KeyError:
-            raise KeyError("name lambda in regularization config not found")
+            raise KeyError("field lambda in regularization config not found")
         except TypeError as e:
             raise TypeError(str(e))
         except ValueError as e:
             raise ValueError(str(e))
 
-        if name is None and l is None:
-            self.load_default_regularization()
+        if name_valid is None and l_valid is None:
+            return True
 
-        match name:
-            case "l1":
-                return Lasso(l=l)
-            case "l2":
-                return Ridge(l=l)
+        if name_valid is not None and l_valid is None:
+            raise NameError("regularization lambda can't be None if name is specified")
 
-        return None
+        if name_valid is None and l_valid is not None:
+            raise NameError("regularization name can't be None if lambda is specified")
 
-    def load_default_regularization(self):
-        print("Default regularization (None) will be used")
-        return Empty()
+        return True
