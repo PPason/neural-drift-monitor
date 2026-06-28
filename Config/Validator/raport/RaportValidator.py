@@ -1,0 +1,68 @@
+from Config.Validator.raport.AnimationsValidator import AnimationsValidator
+from Config.Validator.raport.ChartsValidator import ChartsValidator
+
+class RaportValidator:
+
+    def __init__(self):
+        self.animations_validator = AnimationsValidator()
+        self.charts_validator = ChartsValidator()
+
+    def _validate_delta_t_(self, delta_t):
+        if not isinstance(delta_t, int):
+            raise ValueError("delta_t has to be a positive integer")
+
+        if delta_t < 1:
+            raise ValueError("delta_t has to be a positive integer")
+
+        return True
+
+    def validate_raport(self, raport_config):
+        # =========================================================
+        # delta_t
+        # =========================================================
+
+        try:
+            delta_t = raport_config['delta_t']
+            self._validate_delta_t_(delta_t)
+        except KeyError:
+            raise KeyError("field delta_t is missing")
+        except ValueError as e:
+            raise ValueError(str(e))
+
+        # =========================================================
+        # charts
+        # =========================================================
+
+        try:
+            charts = raport_config['charts']
+        except KeyError:
+            raise KeyError("field charts is missing")
+
+        try:
+            self.charts_validator.validate_charts(charts)
+        except KeyError as e:
+            raise KeyError(str(e))
+        except ValueError as e:
+            raise ValueError(str(e))
+        except TypeError as e:
+            raise TypeError(str(e))
+
+        # =========================================================
+        # animations
+        # =========================================================
+
+        try:
+            animations = raport_config['animations']
+        except KeyError:
+            raise KeyError("field animations is missing")
+
+        try:
+            self.animations_validator.validate_animations(animations)
+        except KeyError as e:
+            raise KeyError(str(e))
+        except ValueError as e:
+            raise ValueError(str(e))
+        except TypeError as e:
+            raise TypeError(str(e))
+
+        return True

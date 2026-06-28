@@ -39,44 +39,44 @@
     "raport":{
         "delta_t": 1,
         "charts":{
-            "metrics":{
+            "metric":{
                 "show": true,
-                "cut_first_n_chunks": 0,
+                "cut_first_n_chunks": null,
                 "per_net": true,
                 "per_layer": true,
-                "filter": "",
-                "filter_attribute": ""
+                "filter": null,
+                "filter_attribute": null
             },
-            "norms":{
+            "norm":{
                  "show": true,
-                 "cut_first_n_chunks": 0,
+                 "cut_first_n_chunks": null,
                  "per_net": true,
                  "per_layer": true
             },
             "trajectory":{
                  "show": true,
-                 "cut_first_n_chunks": 0,
+                 "cut_first_n_chunks": null,
                  "per_net": true,
                  "per_layer": true
             },
-            "heatmaps":{
+            "heatmap":{
                  "show": true,
-                 "cut_first_n_chunks": 0,
+                 "cut_first_n_chunks": null,
                  "kernel_bandwidth": 0.5,
                  "per_net": true,
                  "per_layer": true
             },
             "loss":{
                 "show": true,
-                "cut_first_n_chunks": 0,
-                "filter": "",
-                "filter_attribute": ""
+                "cut_first_n_chunks": null,
+                "filter": null,
+                "filter_attribute": null
             }
         },
         "animations":{
-            "heatmaps":{
+            "heatmap":{
                  "show": true,
-                 "cut_first_n_chunks": 0,
+                 "cut_first_n_chunks": null,
                  "kernel_bandwidth": 0.5,
                  "per_net": true,
                  "per_layer": true

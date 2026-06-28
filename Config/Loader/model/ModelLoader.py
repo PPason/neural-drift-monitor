@@ -29,7 +29,7 @@ class ModelLoader:
 
         return self.model
 
-    def load_model(self, model_dict):
+    def load_model(self, model_dict, n_classes):
         batch_size = model_dict['batch_size']
         random_state = model_dict['random_state']
 
@@ -91,5 +91,7 @@ class ModelLoader:
             initializer = layer['initializer']
 
             self.model.add_layer(n_neurons, activation, initializer)
+
+        self.model = self.load_loss_function(n_classes)
 
         return self.model
