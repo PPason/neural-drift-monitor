@@ -17,6 +17,7 @@ class RaportLoader:
         self.monitor = None
         self.charts = []
         self.animations = []
+        self.loss_chart = None
 
     def _load_metric_chart(self, metric_chart_dict):
         show = metric_chart_dict['show']
@@ -86,14 +87,16 @@ class RaportLoader:
         if show is False:
             return None
 
+        self.loss_chart = True
+
         cut_first_n_chunks = loss_chart_dict['cut_first_n_chunks']
         filter = loss_chart_dict['filter']
         filter_attribute = loss_chart_dict['filter_attribute']
 
-        self.charts.append(LossChart(cut_first_n_chunks=cut_first_n_chunks,
+        self.loss_chart = LossChart(cut_first_n_chunks=cut_first_n_chunks,
                                      chart_filter=filter,
                                      filter_attribute=filter_attribute,
-                                     errors=None))
+                                     errors=None)
 
         return None
 
@@ -156,4 +159,4 @@ class RaportLoader:
         self._load_metric_chart(metric_chart)
         self._load_heatmap_animation(heatmap_animation)
 
-        return Monitor(delta_t=delta_t, charts=self.charts, animations=self.animations)
+        return Monitor(delta_t=delta_t, charts=self.charts, animations=self.animations), self.loss_chart
