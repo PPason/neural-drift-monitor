@@ -1,4 +1,5 @@
 from Config.Loader.model.ModelLoader import ModelLoader
+from Config.Loader.raport.RaportLoader import RaportLoader
 from Config.Loader.stream.StreamLoader import StreamLoader
 
 class ConfigLoader:
@@ -6,6 +7,7 @@ class ConfigLoader:
     def __init__(self):
         self.model_loader = ModelLoader()
         self.stream_loader = StreamLoader()
+        self.raport_loader = RaportLoader()
 
     def _load_model(self, model_dict, n_classes):
         return self.model_loader.load_model(model_dict, n_classes)
@@ -14,7 +16,7 @@ class ConfigLoader:
         return self.stream_loader.load_stream(stream_dict)
 
     def _load_raport(self, raport_dict):
-        pass
+        return self.raport_loader.load_raport(raport_dict)
 
     def load_config(self, config_dict):
         model_dict = config_dict["model"]
