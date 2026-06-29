@@ -28,7 +28,6 @@ class StreamLoader:
         n_drifts = stream_dict['n_drifts']
         n_chunks = stream_dict['n_chunks']
         chunk_size = stream_dict['chunk_size']
-        n_classes = stream_dict['n_classes']
         concept_sigmoid_spacing = stream_dict['concept_sigmoid_spacing']
 
         normalization_method = self._load_normalization_method(stream_dict)
@@ -36,7 +35,6 @@ class StreamLoader:
         return GeneratedStream(n_drifts=n_drifts,
                                n_chunks=n_chunks,
                                chunk_size=chunk_size,
-                               n_classes=n_classes,
                                concept_sigmoid_spacing=concept_sigmoid_spacing,
                                normalization_method=normalization_method)
 

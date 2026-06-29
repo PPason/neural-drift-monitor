@@ -13,7 +13,7 @@ class LoadedStream(Stream):
         self.n_classes = None
         self.normalization_method = normalization_method
 
-    def get_amount_of_classes(self):
+    def get_n_classes(self):
         df = pd.read_csv(self.path)
 
         y = df.iloc[:, -1].to_numpy()

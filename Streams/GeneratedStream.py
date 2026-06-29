@@ -13,7 +13,7 @@ class GeneratedStream(Stream):
         self.n_classes = n_classes
         self.normalization_method = normalization_method
 
-    def get_amount_of_classes(self):
+    def get_n_classes(self):
         return self.n_classes
 
     def get_stream(self):

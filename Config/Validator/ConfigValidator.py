@@ -87,4 +87,4 @@ class ConfigValidator:
             print(str(e))
             return None
 
-        return model, stream, raport
+        return config

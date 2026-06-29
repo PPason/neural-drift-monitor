@@ -73,15 +73,15 @@ class StreamValidator:
 
         return True
 
-    def _validate_sigmoid_concept_spacing(self, sigmoid_concept_spacing):
-        if sigmoid_concept_spacing is None:
+    def _validate_concept_sigmoid_spacing(self, concept_sigmoid_spacing):
+        if concept_sigmoid_spacing is None:
             return None
 
-        if not isinstance(sigmoid_concept_spacing, int):
-            raise ValueError("sigmoid_concept_spacing has to be a positive integer")
+        if not isinstance(concept_sigmoid_spacing, int):
+            raise ValueError("concept_sigmoid_spacing has to be a positive integer")
 
-        if sigmoid_concept_spacing < 1:
-            raise ValueError("sigmoid_concept_spacing has to be a positive integer")
+        if concept_sigmoid_spacing < 1:
+            raise ValueError("concept_sigmoid_spacing has to be a positive integer")
 
         return True
 
@@ -135,10 +135,10 @@ class StreamValidator:
                 raise ValueError(str(e))
 
             try:
-                sigmoid_concept_spacing = stream_config["sigmoid_concept_spacing"]
-                self._validate_sigmoid_concept_spacing(sigmoid_concept_spacing)
+                concept_sigmoid_spacing = stream_config["concept_sigmoid_spacing"]
+                self._validate_concept_sigmoid_spacing(concept_sigmoid_spacing)
             except KeyError:
-                raise KeyError("filed sigmoid_concept_spacing is missing")
+                raise KeyError("field concept_sigmoid_spacing is missing")
             except ValueError as e:
                 raise ValueError(str(e))
 

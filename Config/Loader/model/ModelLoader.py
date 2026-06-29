@@ -19,15 +19,44 @@ class ModelLoader:
     def __init__(self):
         self.model = None
 
-    def load_loss_function(self, n_classes):
-        if n_classes == 2:
-            self.model.add_layer(1, Sigmoid(), Xavier())
-            self.model.add_loss_function(BinaryCrossEntropy())
-        else:
-            self.model.add_layer(n_classes, Linear(), Xavier())
-            self.model.add_loss_function(SoftmaxCrossEntropy())
+    def _update_model_dict(self, model_dict, loss_function, n_classes):
+        if loss_function.name == "BinaryCrossEntropy":
+            model_dict.update({"loss_function": "bce"})
 
-        return self.model
+            layers = model_dict["layers"]
+
+            layers.append({
+                "n_neurons": 1,
+                "activation": "sigmoid",
+                "initializer": "xavier"
+            })
+
+            model_dict.update({"layers": layers})
+
+        if loss_function.name == "SoftmaxCrossEntropy":
+            model_dict.update({"loss_function": "ce"})
+
+            layers = model_dict["layers"]
+
+            layers.append({
+                "n_neurons": n_classes,
+                "activation": "softmax",
+                "initializer": "xavier"
+            })
+
+            model_dict.update({"layers": layers})
+
+    def _load_loss_function(self, n_classes):
+        if n_classes == 2:
+            loss_function = BinaryCrossEntropy()
+            self.model.add_layer(1, Sigmoid(), Xavier())
+            self.model.add_loss_function(loss_function)
+        else:
+            loss_function = SoftmaxCrossEntropy()
+            self.model.add_layer(n_classes, Linear(), Xavier())
+            self.model.add_loss_function(loss_function)
+
+        return loss_function
 
     def load_model(self, model_dict, n_classes):
         batch_size = model_dict['batch_size']
@@ -92,6 +121,8 @@ class ModelLoader:
 
             self.model.add_layer(n_neurons, activation, initializer)
 
-        self.model = self.load_loss_function(n_classes)
+        loss_function = self._load_loss_function(n_classes)
+
+        self._update_model_dict(model_dict, loss_function, n_classes)
 
         return self.model
