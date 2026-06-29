@@ -19,6 +19,6 @@ class GeneratedStream(Stream):
     def get_stream(self):
         return StreamGenerator(n_drifts=self.n_drifts,
                                chunk_size=self.chunk_size,
-                               n_chunk=self.n_chunks,
+                               n_chunks=self.n_chunks,
                                concept_sigmoid_spacing=self.concept_sigmoid_spacing,
                                n_classes=self.n_classes)

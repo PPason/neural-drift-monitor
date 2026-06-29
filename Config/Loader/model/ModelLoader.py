@@ -1,6 +1,11 @@
 from nn.MLP import MLP
+from nn.activation.LeakyReLU import LeakyReLu
 from nn.activation.Linear import Linear
+from nn.activation.ReLU import ReLU
 from nn.activation.Sigmoid import Sigmoid
+from nn.activation.Softplus import Softplus
+from nn.activation.Tanh import Tanh
+from nn.initializer.He import He
 from nn.initializer.Xavier import Xavier
 from nn.loss.BinaryCrossEntropy import BinaryCrossEntropy
 from nn.loss.SoftmaxCrossEntropy import SoftmaxCrossEntropy
@@ -66,31 +71,31 @@ class ModelLoader:
 
         optimizer = model_dict["optimizer"]
 
-        match optimizer:
+        match optimizer["name"]:
             case 'adam':
-                self.model.add_optimizer(Adam(learning_rate=optimizer["learning_rate"],
+                self.model.add_optimizer(Adam(learning_rate=optimizer["lr"],
                                               momentum_coefficient_1=optimizer['beta1'],
                                               momentum_coefficient_2=optimizer['beta2'],
                                               clip_threshold=optimizer['clip_threshold']))
             case 'adamw':
-                self.model.add_optimizer(AdamW(learning_rate=optimizer['learning_rate'],
+                self.model.add_optimizer(AdamW(learning_rate=optimizer['lr'],
                                                momentum_coefficient_1=optimizer['beta1'],
                                                momentum_coefficient_2=optimizer['beta2'],
                                                clip_threshold=optimizer['clip_threshold'],
                                                weight_decay=optimizer['wd']))
             case 'gd':
-                self.model.add_optimizer(GradientDescent(learning_rate=optimizer['learning_rate'],
+                self.model.add_optimizer(GradientDescent(learning_rate=optimizer['lr'],
                                                          clip_threshold=optimizer['clip_threshold']))
             case 'gdm':
-                self.model.add_optimizer(GradientDescentMomentum(learning_rate=optimizer['learning_rate'],
+                self.model.add_optimizer(GradientDescentMomentum(learning_rate=optimizer['lr'],
                                                                  momentum_coefficient=optimizer['beta1'],
                                                                  clip_threshold=optimizer['clip_threshold']))
             case 'rmsprop':
-                self.model.add_optimizer(RMSprop(learning_rate=optimizer['learning_rate'],
+                self.model.add_optimizer(RMSprop(learning_rate=optimizer['lr'],
                                                  clip_threshold=optimizer['clip_threshold'],
                                                  gamma=optimizer['beta1']))
             case 'adagrad':
-                self.model.add_optimizer(AdaGrad(learning_rate=optimizer['learning_rate'],
+                self.model.add_optimizer(AdaGrad(learning_rate=optimizer['lr'],
                                                  clip_threshold=optimizer['clip_threshold']))
 
         regularization = model_dict['regularization']
@@ -118,6 +123,24 @@ class ModelLoader:
             n_neurons = layer['n_neurons']
             activation = layer['activation']
             initializer = layer['initializer']
+
+            match activation:
+                case "sigmoid":
+                    activation = Sigmoid()
+                case "relu":
+                    activation = ReLU()
+                case "leaky_relu":
+                    activation = LeakyReLu()
+                case "softplus":
+                    activation = Softplus()
+                case "tanh":
+                    activation = Tanh()
+
+            match initializer:
+                case "xavier":
+                    initializer = Xavier()
+                case "he":
+                    initializer = He()
 
             self.model.add_layer(n_neurons, activation, initializer)
 

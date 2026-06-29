@@ -32,7 +32,7 @@ class MetricValidator:
 
     def _validate_cut_first_n_chunks(self, cut_first_n_chunks):
         if cut_first_n_chunks is None:
-            return True
+            raise TypeError("cut_first_n_chunks cannot be None")
 
         if not isinstance(cut_first_n_chunks, int):
             raise ValueError("cut_first_n_chunks has to be a positive integer")
@@ -84,6 +84,8 @@ class MetricValidator:
             raise KeyError("field cut_first_n_chunks is missing")
         except ValueError as e:
             raise ValueError(str(e))
+        except TypeError as e:
+            raise TypeError(str(e))
 
         try:
             per_net = metric_config["per_net"]

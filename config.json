@@ -41,7 +41,7 @@
         "charts":{
             "metric":{
                 "show": true,
-                "cut_first_n_chunks": null,
+                "cut_first_n_chunks": 0,
                 "per_net": true,
                 "per_layer": true,
                 "filter": null,
@@ -49,26 +49,26 @@
             },
             "norm":{
                  "show": true,
-                 "cut_first_n_chunks": null,
+                 "cut_first_n_chunks": 0,
                  "per_net": true,
                  "per_layer": true
             },
             "trajectory":{
                  "show": true,
-                 "cut_first_n_chunks": null,
+                 "cut_first_n_chunks": 0,
                  "per_net": true,
                  "per_layer": true
             },
             "heatmap":{
                  "show": true,
-                 "cut_first_n_chunks": null,
+                 "cut_first_n_chunks": 0,
                  "kernel_bandwidth": 0.5,
                  "per_net": true,
                  "per_layer": true
             },
             "loss":{
                 "show": true,
-                "cut_first_n_chunks": null,
+                "cut_first_n_chunks": 0,
                 "filter": null,
                 "filter_attribute": null
             }
@@ -76,7 +76,7 @@
         "animations":{
             "heatmap":{
                  "show": true,
-                 "cut_first_n_chunks": null,
+                 "cut_first_n_chunks": 0,
                  "kernel_bandwidth": 0.5,
                  "per_net": true,
                  "per_layer": true
