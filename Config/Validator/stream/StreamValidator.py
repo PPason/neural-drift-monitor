@@ -96,6 +96,13 @@ class StreamValidator:
         except TypeError as e:
             raise TypeError(str(e))
 
+        if path is not None:
+            try:
+                with open(path, "r") as stream:
+                    pass
+            except FileNotFoundError:
+                raise FileNotFoundError("wrong path")
+
         try:
             normalization_method = stream_config["normalization_method"]
             self._validate_normalization(normalization_method)

@@ -45,11 +45,11 @@ class Monitor:
             if isinstance(chart, PerNet):
                 chart.add_weights(flattened_weights)
 
-        for metric_chart in self.metrics_charts:
-            if isinstance(metric_chart, PerLayer):
-                self.analyzers[1].analyze(weights)
-            if isinstance(metric_chart, PerNet):
-                self.analyzers[0].analyze(flattened_weights)
+        # for metric_chart in self.metrics_charts:
+        #     if isinstance(metric_chart, PerLayer):
+        self.analyzers[1].analyze(weights)
+            # if isinstance(metric_chart, PerNet):
+        self.analyzers[0].analyze(flattened_weights)
 
     def _get_metrics(self, metric_chart):
         metrics = None

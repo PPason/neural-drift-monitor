@@ -13,7 +13,7 @@ class LoadedStream(Stream):
         self.n_classes = None
         self.normalization_method = normalization_method
 
-    def get_n_classes(self):
+    def get_classes(self):
         df = pd.read_csv(self.path)
 
         y = df.iloc[:, -1].to_numpy()
@@ -22,7 +22,7 @@ class LoadedStream(Stream):
 
         self.n_classes = len(unique_classes)
 
-        return len(unique_classes.tolist())
+        return unique_classes.tolist()
 
     def get_stream(self):
         return CSVParser(self.path, chunk_size=self.chunk_size)

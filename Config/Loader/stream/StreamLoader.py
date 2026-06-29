@@ -44,9 +44,13 @@ class StreamLoader:
 
         normalization_method = self._load_normalization_method(stream_dict)
 
-        return LoadedStream(path=path,
+        stream = LoadedStream(path=path,
                             chunk_size=chunk_size,
                             normalization_method=normalization_method)
+
+        stream.get_classes()
+
+        return stream
 
     def load_stream(self, stream_dict):
         path = stream_dict['path']

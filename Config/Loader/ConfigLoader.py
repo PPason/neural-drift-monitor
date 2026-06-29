@@ -24,7 +24,7 @@ class ConfigLoader:
         raport_dict = config_dict["raport"]
 
         stream = self._load_stream(stream_dict)
-        model = self._load_model(model_dict, stream.get_n_classes())
+        model = self._load_model(model_dict, stream.n_classes)
         raport = self._load_raport(raport_dict)
 
         return model, stream, raport

@@ -63,6 +63,9 @@ class ConfigValidator:
         except TypeError as e:
             print(str(e))
             return None
+        except FileNotFoundError as e:
+            print(str(e))
+            return None
 
         # =========================================================
         # Raport

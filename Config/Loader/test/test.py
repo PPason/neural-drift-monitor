@@ -23,9 +23,7 @@ monitor = raport[0]
 loss_chart = raport[1]
 
 n_chunks = stream.n_chunks
-n_classes = stream.n_classes
-
-classes = [x for x in range(n_classes)]
+classes = stream.get_classes()
 
 stream = stream.get_stream()
 
