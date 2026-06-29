@@ -6,6 +6,8 @@ from Visualizer.utils.filters.EmptyFilter import EmptyFilter
 from Visualizer.utils.filters.GaussianFilter import GaussianFilter
 from Visualizer.utils.filters.MedianFilter import MedianFilter
 
+from save_config import SAVING_DIR
+
 class LossChart(Chart):
 
     def __init__(self, errors, cut_first_n_chunks=0, chart_filter=None, filter_attribute=None, save_chart=False, filename="loss"):
@@ -13,7 +15,6 @@ class LossChart(Chart):
         self.errors = errors
         self.chart_filter = chart_filter
         self.filter_attribute = filter_attribute
-        self.path = "saved/charts/loss"
         self.filename = filename
         self.save_chart = save_chart
 
@@ -42,4 +43,4 @@ class LossChart(Chart):
             self.save()
 
     def save(self):
-        self.fig.savefig(fname=f"../../{self.path}/{self.filename}{self.format}")
+        self.fig.savefig(fname=f"{SAVING_DIR}/{self.filename}.{self.format}")

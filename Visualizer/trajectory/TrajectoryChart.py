@@ -4,10 +4,9 @@ from Visualizer.Chart import Chart
 
 class TrajectoryChart(Chart, WeightsHistoryDemanding):
 
-    def __init__(self, n_layers=None, cut_first_n_chunks=0, path="saved/charts/trajectories"):
+    def __init__(self, n_layers=None, cut_first_n_chunks=0):
         super().__init__(cut_first_n_chunks)
         self.n_layers = n_layers
-        self.path = path
 
     @abstractmethod
     def plot(self):

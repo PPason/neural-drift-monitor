@@ -8,6 +8,8 @@ import numpy as np
 
 from Visualizer.kde.heatmap.WeightsHeatMapAnimation import WeightsHeatMapAnimation
 
+from save_config import SAVING_DIR
+
 class PerLayerWeightsHeatMapAnimation(WeightsHeatMapAnimation, PerLayer):
 
     def __init__(self, n_layers=None, window_size=100, cut_first_n_chunks=0, bandwidth=0.5, save_animation=False, filename="heatmap_animation"):
@@ -80,4 +82,4 @@ class PerLayerWeightsHeatMapAnimation(WeightsHeatMapAnimation, PerLayer):
             self.save()
 
     def save(self):
-        self.animation.save(f"../../{self.path}/{self.filename}{self.format}", writer='pillow', fps=2)
+        self.animation.save(f"{SAVING_DIR}/{self.filename}.{self.format}", writer='pillow', fps=2)

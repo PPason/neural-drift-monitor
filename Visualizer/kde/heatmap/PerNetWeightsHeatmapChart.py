@@ -6,6 +6,8 @@ from Monitor.PerNet import PerNet
 from Visualizer.kde.heatmap.WeightsHeatmapChart import WeightsHeatMapChart
 import numpy as np
 
+from save_config import SAVING_DIR
+
 class PerNetWeightsHeatMapChart(WeightsHeatMapChart, PerNet):
 
     def __init__(self, n_layers=None, cut_first_n_chunks=0, bandwidth=0.5, save_chart=False, filename="heatmap_per_net"):
@@ -55,4 +57,4 @@ class PerNetWeightsHeatMapChart(WeightsHeatMapChart, PerNet):
             self.save()
 
     def save(self):
-        self.fig.savefig(fname=f"../../{self.path}/{self.filename}{self.format}")
+        self.fig.savefig(fname=f"{SAVING_DIR}/{self.filename}.{self.format}")

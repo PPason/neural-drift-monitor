@@ -2,6 +2,7 @@ from matplotlib import pyplot as plt
 from sklearn.decomposition import PCA
 from Monitor.PerNet import PerNet
 from Visualizer.trajectory.TrajectoryChart import TrajectoryChart
+from save_config import SAVING_DIR
 
 class PerNetTrajectoryChart(TrajectoryChart, PerNet):
 
@@ -40,4 +41,4 @@ class PerNetTrajectoryChart(TrajectoryChart, PerNet):
             self.save()
 
     def save(self):
-        self.fig.savefig(fname=f"../../{self.path}/{self.filename}{self.format}")
+        self.fig.savefig(fname=f"{SAVING_DIR}/{self.filename}.{self.format}")

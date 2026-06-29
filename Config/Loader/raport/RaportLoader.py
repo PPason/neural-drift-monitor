@@ -34,12 +34,14 @@ class RaportLoader:
         if per_net is True:
             self.charts.append(PerNetMetricsChart(cut_first_n_chunks=cut_first_n_chunks,
                                                   chart_filter=filter,
-                                                  filter_attribute=filter_attribute))
+                                                  filter_attribute=filter_attribute,
+                                                  save_chart=True))
 
         if per_layer is True:
             self.charts.append(PerLayerMetricsChart(cut_first_n_chunks=cut_first_n_chunks,
                                                   chart_filter=filter,
-                                                  filter_attribute=filter_attribute))
+                                                  filter_attribute=filter_attribute,
+                                                  save_chart=True))
 
         return None
 
@@ -54,10 +56,12 @@ class RaportLoader:
         per_layer = trajectory_chart_dict['per_layer']
 
         if per_net is True:
-            self.charts.append(PerNetTrajectoryChart(cut_first_n_chunks=cut_first_n_chunks))
+            self.charts.append(PerNetTrajectoryChart(cut_first_n_chunks=cut_first_n_chunks,
+                                                     save_chart=True))
 
         if per_layer is True:
-            self.charts.append(PerLayerTrajectoryChart(cut_first_n_chunks=cut_first_n_chunks))
+            self.charts.append(PerLayerTrajectoryChart(cut_first_n_chunks=cut_first_n_chunks,
+                                                       save_chart=True))
 
         return None
 
@@ -74,11 +78,13 @@ class RaportLoader:
 
         if per_net is True:
             self.charts.append(PerNetWeightsHeatMapChart(cut_first_n_chunks=cut_first_n_chunks,
-                                                         bandwidth=kernel_bandwidth))
+                                                         bandwidth=kernel_bandwidth,
+                                                         save_chart=True))
 
         if per_layer is True:
             self.charts.append(PerLayerWeightsHeatMapChart(cut_first_n_chunks=cut_first_n_chunks,
-                                                           bandwidth=kernel_bandwidth))
+                                                           bandwidth=kernel_bandwidth,
+                                                           save_chart=True))
         return None
 
     def _load_loss_chart(self, loss_chart_dict):
@@ -96,7 +102,8 @@ class RaportLoader:
         self.loss_chart = LossChart(cut_first_n_chunks=cut_first_n_chunks,
                                      chart_filter=filter,
                                      filter_attribute=filter_attribute,
-                                     errors=None)
+                                     errors=None,
+                                     save_chart=True)
 
         return None
 
@@ -111,10 +118,10 @@ class RaportLoader:
         per_layer = norm_chart_dict['per_layer']
 
         if per_net is True:
-            self.charts.append(PerNetNormsChart(cut_first_n_chunks=cut_first_n_chunks))
+            self.charts.append(PerNetNormsChart(cut_first_n_chunks=cut_first_n_chunks, save_chart=True))
 
         if per_layer is True:
-            self.charts.append(PerLayerNormsChart(cut_first_n_chunks=cut_first_n_chunks))
+            self.charts.append(PerLayerNormsChart(cut_first_n_chunks=cut_first_n_chunks, save_chart=True))
 
         return None
 
@@ -131,11 +138,13 @@ class RaportLoader:
 
         if per_net is True:
             self.charts.append(PerNetWeightsHeatMapAnimation(cut_first_n_chunks=cut_first_n_chunks,
-                                                             bandwidth=kernel_bandwidth))
+                                                             bandwidth=kernel_bandwidth,
+                                                             save_animation=True))
 
         if per_layer is True:
             self.charts.append(PerLayerWeightsHeatMapAnimation(cut_first_n_chunks=cut_first_n_chunks,
-                                                               bandwidth=kernel_bandwidth))
+                                                               bandwidth=kernel_bandwidth,
+                                                               save_animation=True))
         return None
 
     def load_raport(self, raport_dict):

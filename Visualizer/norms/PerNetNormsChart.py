@@ -4,6 +4,8 @@ from matplotlib import pyplot as plt
 from Monitor.PerNet import PerNet
 from Visualizer.norms.NormsChart import NormsChart
 
+from save_config import SAVING_DIR
+
 class PerNetNormsChart(NormsChart, PerNet):
 
     def __init__(self, n_layers=None, cut_first_n_chunks=0, save_chart=False, filename="norms_per_net"):
@@ -32,4 +34,4 @@ class PerNetNormsChart(NormsChart, PerNet):
             self.save()
 
     def save(self):
-        self.fig.savefig(fname=f"../../{self.path}/{self.filename}{self.format}")
+        self.fig.savefig(fname=f"{SAVING_DIR}/{self.filename}.{self.format}")

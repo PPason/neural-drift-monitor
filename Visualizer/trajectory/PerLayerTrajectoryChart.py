@@ -1,9 +1,10 @@
-import numpy as np
 from matplotlib import pyplot as plt
 from sklearn.decomposition import PCA
 
 from Monitor.PerLayer import PerLayer
 from Visualizer.trajectory.TrajectoryChart import TrajectoryChart
+
+from save_config import SAVING_DIR
 
 class PerLayerTrajectoryChart(TrajectoryChart, PerLayer):
 
@@ -60,4 +61,4 @@ class PerLayerTrajectoryChart(TrajectoryChart, PerLayer):
             self.save()
 
     def save(self):
-        self.fig.savefig(fname=f"../../{self.path}/{self.filename}{self.format}")
+        self.fig.savefig(fname=f"{SAVING_DIR}/{self.filename}.{self.format}")
