@@ -8,6 +8,8 @@
 
 -> [Monitor](docs/Monitor_readme.md)
 
+-> [Config](docs/Config_readme.md)
+
 # Packages
 
 ```

@@ -8,6 +8,8 @@
 
 -> [Metrics](Metrics_readme.md)
 
+-> [Config](Config_readme.md)
+
 # Monitor
 
 ```python
