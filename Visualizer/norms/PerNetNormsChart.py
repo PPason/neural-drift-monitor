@@ -4,6 +4,8 @@ from matplotlib import pyplot as plt
 from Monitor.PerNet import PerNet
 from Visualizer.norms.NormsChart import NormsChart
 
+from save_config import SAVING_DIR
+
 class PerNetNormsChart(NormsChart, PerNet):
 
     def __init__(self, n_layers=None, cut_first_n_chunks=0, save_chart=False, filename="norms_per_net"):
@@ -11,8 +13,6 @@ class PerNetNormsChart(NormsChart, PerNet):
         self.weights_norms = []
         self.filename = filename
         self.save_chart = save_chart
-
-        self.fig, self.ax = plt.subplots(nrows=1, ncols=1, figsize=(10, 10))
 
     def add_weights(self, weights):
         self._calculate_weights_norms(weights)
@@ -22,6 +22,8 @@ class PerNetNormsChart(NormsChart, PerNet):
         self.weights_norms.append(np.linalg.norm(weights))
 
     def _create_chart(self):
+        self.fig, self.ax = plt.subplots(nrows=1, ncols=1, figsize=(10, 10))
+
         self.ax.set_title(f"Weights L2 norm per n chunk")
         self.ax.plot(np.arange(self.cut_first_n_chunks, len(self.weights_norms)), self.weights_norms[self.cut_first_n_chunks:])
 
@@ -32,4 +34,4 @@ class PerNetNormsChart(NormsChart, PerNet):
             self.save()
 
     def save(self):
-        self.fig.savefig(fname=f"../../{self.path}/{self.filename}{self.format}")
+        self.fig.savefig(fname=f"{SAVING_DIR}/{self.filename}.{self.format}")

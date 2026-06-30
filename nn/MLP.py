@@ -3,7 +3,7 @@ from nn.layer.DenseLayer import DenseLayer
 from nn.regularization.Empty import Empty
 
 class MLP:
-    def __init__(self, n_epochs=100, threshold=0.5, random_state=None, n_classes=2, batch_size=64):
+    def __init__(self, n_epochs=100, threshold=0.5, random_state=None, batch_size=200):
         self.n_epochs = n_epochs
         self.layers = []
         self.threshold = threshold
@@ -22,7 +22,7 @@ class MLP:
         self.regularization = None
         self._classification_type = ''
         self.random_state = random_state
-        self.n_classes = n_classes
+        self.n_classes = None
         self.batch_size = batch_size
 
     def add_layer(self, n_neurons, activation_function, initializer):
@@ -34,7 +34,7 @@ class MLP:
         self.loss = loss_function
         self.loss_function_added = True
 
-        if self.loss.name == 'CrossEntropyWithSoftmax' or self.loss.name == 'MSEWithSoftmax':
+        if self.loss.name == 'CrossEntropyWithSoftmax':
             self._classification_type = 'multiclass'
         else:
             self._classification_type = 'binary'
@@ -145,9 +145,12 @@ class MLP:
 
         return self
 
-    def partial_fit(self, X, y):
+    def partial_fit(self, X, y, classes=None):
         if not self.optimizer or not self.loss_function_added:
             return None
+
+        if self.n_classes is None:
+            self.n_classes = len(classes)
 
         if not self.layers_initialized:
             self._initialize_layers(X)

@@ -4,6 +4,8 @@ from matplotlib import pyplot as plt
 from Monitor.PerLayer import PerLayer
 from Visualizer.norms.NormsChart import NormsChart
 
+from save_config import SAVING_DIR
+
 class PerLayerNormsChart(NormsChart, PerLayer):
 
     def __init__(self, n_layers=None, cut_first_n_chunks=0, save_chart=False, filename="norms_per_layer"):
@@ -12,8 +14,6 @@ class PerLayerNormsChart(NormsChart, PerLayer):
         self.weights_norms_inited = False
         self.filename = filename
         self.save_chart = save_chart
-
-        self.fig, self.ax = None, None
 
     def _find_amount_of_layers(self, weights):
         self.n_layers = len(weights)
@@ -54,4 +54,4 @@ class PerLayerNormsChart(NormsChart, PerLayer):
             self.save()
 
     def save(self):
-        self.fig.savefig(fname=f"../../{self.path}/{self.filename}{self.format}")
+        self.fig.savefig(fname=f"{SAVING_DIR}/{self.filename}.{self.format}")

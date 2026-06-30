@@ -1,2 +1,7 @@
+from abc import abstractmethod
+
 class Normalization:
-    pass
+
+    @abstractmethod
+    def normalize(self, weights):
+        pass

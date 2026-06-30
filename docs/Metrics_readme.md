@@ -8,6 +8,8 @@
 
 -> [Monitor](Monitor_readme.md)
 
+-> [Config](Config_readme.md)
+
 # Metrics
 
 These metrics are used and displayed in 

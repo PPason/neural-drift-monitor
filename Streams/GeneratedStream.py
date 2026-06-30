@@ -1,0 +1,24 @@
+from strlearn.streams import StreamGenerator
+
+from Streams.Stream import Stream
+
+class GeneratedStream(Stream):
+
+    def __init__(self, n_drifts=3, chunk_size=200, n_chunks=1000, concept_sigmoid_spacing=999, n_classes=2, normalization_method=None):
+        super().__init__()
+        self.n_drifts = n_drifts
+        self.chunk_size = chunk_size
+        self.n_chunks = n_chunks
+        self.concept_sigmoid_spacing = concept_sigmoid_spacing
+        self.n_classes = n_classes
+        self.normalization_method = normalization_method
+
+    def get_classes(self):
+        return [x for x in range(self.n_classes)]
+
+    def get_stream(self):
+        return StreamGenerator(n_drifts=self.n_drifts,
+                               chunk_size=self.chunk_size,
+                               n_chunks=self.n_chunks,
+                               concept_sigmoid_spacing=self.concept_sigmoid_spacing,
+                               n_classes=self.n_classes)

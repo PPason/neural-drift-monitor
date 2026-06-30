@@ -15,9 +15,9 @@ from Visualizer.trajectory.PerNetTrajectoryChart import PerNetTrajectoryChart
 from WeightsAnalyzer.analyzer.PerLayerAnalyzer import PerLayerAnalyzer
 from WeightsAnalyzer.analyzer.PerNetAnalyzer import PerNetAnalyzer
 from nn.MLP import MLP
-from nn.activation.LeakyReLu import LeakyReLu
+from nn.activation.LeakyReLU import LeakyReLu
 from nn.activation.Linear import Linear
-from nn.activation.ReLu import ReLu
+from nn.activation.ReLU import ReLU
 from nn.activation.Sigmoid import Sigmoid
 from nn.initializer.He import He
 from nn.initializer.Xavier import Xavier
@@ -35,30 +35,30 @@ from nn.regularization.Ridge import Ridge
 
 n_chunks = 1000
 
-stream = StreamGenerator(n_chunks=n_chunks, chunk_size=500, n_drifts=3, random_state=1231)
+stream = StreamGenerator(n_chunks=n_chunks, chunk_size=500, n_drifts=1, concept_sigmoid_spacing=5, random_state=1231)
 
 mlp = MLP(random_state=1231)
 
-mlp.add_optimizer(Adam())
+mlp.add_optimizer(GradientDescent(learning_rate=0.001))
 mlp.add_loss_function(BinaryCrossEntropy())
 #mlp.add_regularization(Lasso(l=0.001))
 
-mlp.add_layer(32, LeakyReLu(), He())
-mlp.add_layer(32, LeakyReLu(), He())
+mlp.add_layer(100, LeakyReLu(), He())
+mlp.add_layer(100, LeakyReLu(), He())
 #mmlp.add_layer(8, ReLu(), He())
 mlp.add_layer(1, Sigmoid(), Xavier())
 
 first = True
 
-charts = [PerNetMetricsChart(cut_first_n_chunks=100, chart_filter="gaussian")]
+charts = [PerNetMetricsChart(cut_first_n_chunks=100)]
 
-monitor = Monitor(charts)
+monitor = Monitor(charts, [])
 
 for n_chunk in range(n_chunks):
     X_chunk, y_chunk = stream.get_chunk()
 
     if first:
-        mlp.partial_fit(X_chunk, y_chunk)
+        mlp.partial_fit(X_chunk, y_chunk, classes=[0,1])
         first = False
         monitor.add_weights(mlp.weights.copy())
         continue

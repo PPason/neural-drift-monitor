@@ -11,7 +11,7 @@ class Layer:
         self.delta_w_t_minus_1 = None
 
         self._alpha = 0.1
-        self._ema_v = 0
+        self._ema_v = None
 
         self.t = 0
         self.delta_t = delta_t
@@ -39,8 +39,16 @@ class Layer:
             self._update_deltas()
 
     def _update_deltas(self):
-        self.delta_w_t = self.history[-1] - self.history[-1 - self.delta_t]
-        self.delta_w_t_minus_1 = self.history[-2] - self.history[-1 - self.delta_t - 1]
+        k = self.delta_t
+
+        w_t = self.history[-1]
+        w_t_minus_1 = self.history[-2]
+
+        w_t_k = self.history[-1 - k]
+        w_t_minus_1_k = self.history[-2 - k]
+
+        self.delta_w_t = w_t - w_t_k
+        self.delta_w_t_minus_1 = w_t_minus_1 - w_t_minus_1_k
 
     def cosine_similarity(self):
         if self.t < self.delta_t + 2:
@@ -60,6 +68,9 @@ class Layer:
         if self.t < self.delta_t + 2:
             self.ema_velocities.append(np.nan)
             return
+
+        if self._ema_v is None:
+            self._ema_v = self.velocities[-1]
 
         self._ema_v = self._alpha * np.linalg.norm(self.delta_w_t) + (1 - self._alpha) * self._ema_v
 

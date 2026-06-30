@@ -6,6 +6,8 @@ from sklearn.neighbors import KernelDensity
 from Monitor.PerLayer import PerLayer
 from Visualizer.kde.heatmap.WeightsHeatmapChart import WeightsHeatMapChart
 
+from save_config import SAVING_DIR
+
 class PerLayerWeightsHeatMapChart(WeightsHeatMapChart, PerLayer):
 
     def __init__(self, n_layers=None, cut_first_n_chunks=0, bandwidth=0.5, save_chart=False, filename="heatmap_per_layer"):
@@ -14,8 +16,6 @@ class PerLayerWeightsHeatMapChart(WeightsHeatMapChart, PerLayer):
         self.weights_inited = False
         self.save_chart = save_chart
         self.filename = filename
-
-        self.fig, self.ax = None, None
 
     def _init_weights(self):
         self.weights_inited = True
@@ -75,4 +75,4 @@ class PerLayerWeightsHeatMapChart(WeightsHeatMapChart, PerLayer):
             self.save()
 
     def save(self):
-        self.fig.savefig(fname=f"../../{self.path}/{self.filename}{self.format}")
+        self.fig.savefig(fname=f"{SAVING_DIR}/{self.filename}.{self.format}")

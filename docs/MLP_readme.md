@@ -8,6 +8,8 @@
 
 -> [Monitor](Monitor_readme.md)
 
+-> [Config](Config_readme.md)
+
 ## MLP
 
 ### Parameters
@@ -22,8 +24,8 @@ in stream should be set as this parameter
 ### Activation Functions
 
 ```pyhton
-activation = ReLu()
-activation = LeakyReLu(alpha=0.01)
+activation = ReLU()
+activation = LeakyReLU(alpha=0.01)
 activation = Tanh()
 activation = Sigmoid()
 activation = Softplus()
@@ -44,7 +46,6 @@ loss = HuberLoss(delta=1)
 loss = MAE()
 loss = MSE()
 loss = SoftmaxCrossEntropy()
-loss = SoftmaxMSE()
 ```
 
 ### Optimizers

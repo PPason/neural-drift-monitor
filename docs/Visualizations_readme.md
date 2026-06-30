@@ -8,6 +8,8 @@
 
 -> [Monitor](Monitor_readme.md)
 
+-> [Config](Config_readme.md)
+
 ## Charts and animations
 
 ### Charts

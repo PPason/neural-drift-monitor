@@ -8,6 +8,8 @@ import numpy as np
 
 from Visualizer.kde.heatmap.WeightsHeatMapAnimation import WeightsHeatMapAnimation
 
+from save_config import SAVING_DIR
+
 class PerNetWeightsHeatMapAnimation(WeightsHeatMapAnimation, PerNet):
 
     def __init__(self, n_layers=None, window_size=100, cut_first_n_chunks=0, bandwidth=0.5, save_animation=False, filename="heatmap_animation"):
@@ -18,9 +20,6 @@ class PerNetWeightsHeatMapAnimation(WeightsHeatMapAnimation, PerNet):
         self.save_animation = save_animation
         self.filename = filename
         self.kde_history = []
-
-        self.fig, self.ax = plt.subplots(nrows=1, ncols=1, figsize=(10, 10))
-        self.ax.set_title("Density")
 
     def add_weights(self, weights):
         self.weights = weights["weights_history"]
@@ -59,10 +58,13 @@ class PerNetWeightsHeatMapAnimation(WeightsHeatMapAnimation, PerNet):
         self._find_min_and_max()
         self._kde()
 
+        self.fig, self.ax = plt.subplots(nrows=1, ncols=1, figsize=(10, 10))
+        self.ax.set_title("Density")
+
         self.animation = FuncAnimation(self.fig, self._update, frames=int(len(self.reduced_weights)/self.window_size), interval=1000, blit=False)
 
         if self.save_animation:
             self.save()
 
     def save(self):
-        self.animation.save(f"../../{self.path}/{self.filename}{self.format}", writer='pillow', fps=2)
+        self.animation.save(f"{SAVING_DIR}/{self.filename}.{self.format}", writer='pillow', fps=2)

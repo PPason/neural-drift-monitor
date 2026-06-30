@@ -4,6 +4,8 @@ from matplotlib import pyplot as plt
 from Monitor.PerNet import PerNet
 from Visualizer.metrics.MetricsChart import MetricsChart
 
+from save_config import SAVING_DIR
+
 class PerNetMetricsChart(MetricsChart, PerNet):
 
     def __init__(self, n_layers=1, cut_first_n_chunks=0, chart_filter=None, filter_attribute=None, save_chart=False, filename="metrics_per_net"):
@@ -11,9 +13,9 @@ class PerNetMetricsChart(MetricsChart, PerNet):
         self.filename = filename
         self.save_chart = save_chart
 
+    def _create_chart(self):
         self.fig, self.ax = plt.subplots(nrows=1, ncols=4, figsize=(10, 10))
 
-    def _create_chart(self):
         self._init_filter()
 
         for n_metric in range(len(self.metrics)):
@@ -31,4 +33,4 @@ class PerNetMetricsChart(MetricsChart, PerNet):
             self.save()
 
     def save(self):
-        self.fig.savefig(fname=f"../../{self.path}/{self.filename}{self.format}")
+        self.fig.savefig(fname=f"{SAVING_DIR}/{self.filename}.{self.format}")

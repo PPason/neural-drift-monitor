@@ -1,0 +1,86 @@
+{
+    "model":{
+        "random_state": null,
+        "batch_size": 200,
+        "optimizer":{
+            "name": "adam",
+            "lr": 0.001,
+            "beta1": 0.9,
+            "beta2": 0.999,
+            "clip_threshold": 1.0,
+            "wd": null
+        },
+         "regularization":{
+            "name": null,
+            "lambda": null
+        },
+        "layers": [
+          {
+                "n_neurons": 100,
+                "activation": "relu",
+                "initializer": "he"
+            },
+            {
+                "n_neurons": 100,
+                "activation": "relu",
+                "initializer": "he"
+            }
+        ]
+    },
+    "stream":{
+        "path": null,
+        "normalization_method": null,
+        "alpha": null,
+        "n_drifts": 3,
+        "concept_sigmoid_spacing": 999,
+        "n_chunks": 500,
+        "chunk_size": 200
+    },
+    "raport":{
+        "delta_t": 1,
+        "charts":{
+            "metric":{
+                "show": true,
+                "cut_first_n_chunks": 0,
+                "per_net": true,
+                "per_layer": true,
+                "filter": null,
+                "filter_attribute": null
+            },
+            "norm":{
+                 "show": true,
+                 "cut_first_n_chunks": 0,
+                 "per_net": true,
+                 "per_layer": true
+            },
+            "trajectory":{
+                 "show": true,
+                 "cut_first_n_chunks": 0,
+                 "per_net": true,
+                 "per_layer": true
+            },
+            "heatmap":{
+                 "show": true,
+                 "cut_first_n_chunks": 0,
+                 "kernel_bandwidth": 0.5,
+                 "per_net": true,
+                 "per_layer": true
+            },
+            "loss":{
+                "show": true,
+                "cut_first_n_chunks": 0,
+                "filter": null,
+                "filter_attribute": null
+            }
+        },
+        "animations":{
+            "heatmap":{
+                 "show": true,
+                 "cut_first_n_chunks": 0,
+                 "kernel_bandwidth": 0.5,
+                 "per_net": true,
+                 "per_layer": true
+            }
+        }
+    }
+}

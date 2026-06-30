@@ -3,7 +3,7 @@ import matplotlib.pyplot as plt
 from sklearn.datasets import make_circles, make_moons
 
 from nn.MLP import MLP
-from nn.activation.ReLu import ReLu
+from nn.activation.ReLU import ReLu
 from nn.activation.Sigmoid import Sigmoid
 from nn.initializer.He import He
 from nn.initializer.Xavier import Xavier
