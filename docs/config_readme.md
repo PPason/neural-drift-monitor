@@ -1,0 +1,157 @@
+# Navigation
+
+-> [Main](../readme.md)
+
+-> [Visualizations](Visualizations_readme.md)
+
+-> [MLP](MLP_readme.md)
+
+-> [Monitor](Monitor_readme.md)
+
+-> [Metrics](Metrics_readme.md)
+
+# Config
+
+## Requirements
+
+### model
+
+- random_state - Positive integer. if null then randomized.
+- batch_size - positive integer.
+
+optimizer:
+- name - "adam", "adamw", "gd", "gdm", "adagrad", "rmsprop".
+- lr - positive float.
+- beta1 - positive float.
+- beta 2 - positive float. Obligatory when adam or adamw is chosen.
+- clip_threshold - positive float.
+- wd - positive float. Obligatory when adamw is chosen.
+
+regularization:
+- name - "l1", "l2".
+- lambda - positive float.
+
+If you don't want regularization, use null for both (name and lambda). When using
+adamw it set wd instead.
+
+layers:
+- n_neurons - positive integer.
+- activation - "relu", "leaky_relu", "sigmoid", "softplus", "tanh".
+- initializer - "he", "xavier".
+
+Last layer will be set accordingly to stream properties (number of classes).
+
+### stream
+
+- path - path to .csv stream. If null then synthetic stream will be generated.
+- normalization_method - "ema", "first_chunk". If you don't want normalization set it to null.
+- alpha - positive float. Obligatory when ema is used. 
+- n_drifts - positive integer.
+- n_chunks - positive integer.
+- concept_sigmoid_spacing - positive integer.
+- chunk_size - positive integer.
+
+n_drifts, n_chunks, concept_sigmoid_spacing and chunk_size are obligatory when
+path is null. When path is not null these are ignored (but chunk_size is still required).
+
+### raport
+
+- delta_t - positive integer.
+- show - boolean.
+- cut_first_n_chunks - non-negative integer.
+- per_net - boolean.
+- per_layer - boolean.
+- filter - "gaussian", "median", or null if you don't want it.
+- filter_attribute - positive float. In case of gaussian - sigma, and median - size.
+- kernel_bandwidth - non-negative float (0 - 1).
+
+## Default config
+
+```JSON
+{
+    "model":{
+        "random_state": null,
+        "batch_size": 200,
+        "optimizer":{
+            "name": "adam",
+            "lr": 0.001,
+            "beta1": 0.9,
+            "beta2": 0.999,
+            "clip_threshold": 1.0,
+            "wd": null
+        },
+         "regularization":{
+            "name": null,
+            "lambda": null
+        },
+        "layers": [
+          {
+                "n_neurons": 100,
+                "activation": "relu",
+                "initializer": "he"
+            },
+            {
+                "n_neurons": 100,
+                "activation": "relu",
+                "initializer": "he"
+            }
+        ]
+    },
+    "stream":{
+        "path": null,
+        "normalization_method": null,
+        "alpha": null,
+        "n_drifts": 3,
+        "concept_sigmoid_spacing": 999,
+        "n_chunks": 500,
+        "chunk_size": 200
+    },
+    "raport":{
+        "delta_t": 1,
+        "charts":{
+            "metric":{
+                "show": true,
+                "cut_first_n_chunks": 0,
+                "per_net": true,
+                "per_layer": true,
+                "filter": null,
+                "filter_attribute": null
+            },
+            "norm":{
+                 "show": true,
+                 "cut_first_n_chunks": 0,
+                 "per_net": true,
+                 "per_layer": true
+            },
+            "trajectory":{
+                 "show": true,
+                 "cut_first_n_chunks": 0,
+                 "per_net": true,
+                 "per_layer": true
+            },
+            "heatmap":{
+                 "show": true,
+                 "cut_first_n_chunks": 0,
+                 "kernel_bandwidth": 0.5,
+                 "per_net": true,
+                 "per_layer": true
+            },
+            "loss":{
+                "show": true,
+                "cut_first_n_chunks": 0,
+                "filter": null,
+                "filter_attribute": null
+            }
+        },
+        "animations":{
+            "heatmap":{
+                 "show": true,
+                 "cut_first_n_chunks": 0,
+                 "kernel_bandwidth": 0.5,
+                 "per_net": true,
+                 "per_layer": true
+            }
+        }
+    }
+}
+```
