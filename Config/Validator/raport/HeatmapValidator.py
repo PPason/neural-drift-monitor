@@ -46,8 +46,8 @@ class HeatmapValidator:
         if not isinstance(kernel_bandwidth, float):
             raise TypeError("kernel_bandwidth must be a float")
 
-        if kernel_bandwidth <= 0 or kernel_bandwidth >= 1:
-            raise ValueError("kernel_bandwidth must be positive float between 0 and 1")
+        if kernel_bandwidth <= 0:
+            raise ValueError("kernel_bandwidth must be positive float")
 
         return True
 

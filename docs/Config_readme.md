@@ -63,7 +63,7 @@ path is null. When path is not null these are ignored (but chunk_size is still r
 - per_layer - boolean.
 - filter - "gaussian", "median", or null if you don't want it.
 - filter_attribute - positive float. In case of gaussian - sigma, and median - size.
-- kernel_bandwidth - non-negative float (0 - 1).
+- kernel_bandwidth - positive float.
 
 ## Default config
 
