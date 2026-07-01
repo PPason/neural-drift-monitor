@@ -54,7 +54,7 @@ Last layer will be set accordingly to stream properties (number of classes).
 n_drifts, n_chunks, concept_sigmoid_spacing and chunk_size are obligatory when
 path is null. When path is not null these are ignored (but chunk_size is still required).
 
-### raport
+### report
 
 - delta_t - positive integer.
 - show - boolean.
@@ -64,6 +64,7 @@ path is null. When path is not null these are ignored (but chunk_size is still r
 - filter - "gaussian", "median", or null if you don't want it.
 - filter_attribute - positive float. In case of gaussian - sigma, and median - size.
 - kernel_bandwidth - positive float.
+- window_size - amount of chunks to perform kde on.
 
 ## Default config
 
@@ -106,7 +107,7 @@ path is null. When path is not null these are ignored (but chunk_size is still r
         "n_chunks": 500,
         "chunk_size": 200
     },
-    "raport":{
+    "report":{
         "delta_t": 1,
         "charts":{
             "metric":{
@@ -148,6 +149,7 @@ path is null. When path is not null these are ignored (but chunk_size is still r
                  "show": true,
                  "cut_first_n_chunks": 0,
                  "kernel_bandwidth": 0.5,
+                 "window_size": 100,
                  "per_net": true,
                  "per_layer": true
             }

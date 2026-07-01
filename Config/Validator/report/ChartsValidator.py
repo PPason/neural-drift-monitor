@@ -1,14 +1,14 @@
-from Config.Validator.raport.HeatmapValidator import HeatmapValidator
-from Config.Validator.raport.LossValidator import LossValidator
-from Config.Validator.raport.MetricValidator import MetricValidator
-from Config.Validator.raport.NormValidator import NormValidator
-from Config.Validator.raport.TrajectoryValidator import TrajectoryValidator
+from Config.Validator.report.HeatmapValidator import HeatmapValidator
+from Config.Validator.report.LossValidator import LossValidator
+from Config.Validator.report.MetricValidator import MetricValidator
+from Config.Validator.report.NormValidator import NormValidator
+from Config.Validator.report.TrajectoryValidator import TrajectoryValidator
 
 class ChartsValidator:
 
     def __init__(self):
         self.norm_validator = NormValidator()
-        self.heatmap_validator = HeatmapValidator()
+        self.heatmap_validator = HeatmapValidator(type="chart")
         self.metric_validator = MetricValidator()
         self.loss_validator = LossValidator()
         self.trajectory_validator = TrajectoryValidator()

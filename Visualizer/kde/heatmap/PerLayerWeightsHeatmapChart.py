@@ -10,8 +10,8 @@ from save_config import SAVING_DIR
 
 class PerLayerWeightsHeatMapChart(WeightsHeatMapChart, PerLayer):
 
-    def __init__(self, n_layers=None, cut_first_n_chunks=0, bandwidth=0.5, save_chart=False, filename="heatmap_per_layer"):
-        super().__init__(n_layers, cut_first_n_chunks, bandwidth)
+    def __init__(self, n_layers=None, cut_first_n_chunks=0, kernel_bandwidth=0.5, save_chart=False, filename="heatmap_per_layer"):
+        super().__init__(n_layers, cut_first_n_chunks, kernel_bandwidth)
         self.weights = None
         self.weights_inited = False
         self.save_chart = save_chart
@@ -51,7 +51,7 @@ class PerLayerWeightsHeatMapChart(WeightsHeatMapChart, PerLayer):
 
         grid = np.c_[xx.ravel(), yy.ravel()]
 
-        kde = KernelDensity(bandwidth=self.bandwidth, kernel='gaussian')
+        kde = KernelDensity(bandwidth=self.kernel_bandwidth, kernel='gaussian')
         kde.fit(reduced_weights)
         log_density = kde.score_samples(grid)
 

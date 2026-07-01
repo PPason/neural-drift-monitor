@@ -11,7 +11,7 @@ from Visualizer.norms.PerNetNormsChart import PerNetNormsChart
 from Visualizer.trajectory.PerLayerTrajectoryChart import PerLayerTrajectoryChart
 from Visualizer.trajectory.PerNetTrajectoryChart import PerNetTrajectoryChart
 
-class RaportLoader:
+class ReportLoader:
 
     def __init__(self):
         self.monitor = None
@@ -78,12 +78,12 @@ class RaportLoader:
 
         if per_net is True:
             self.charts.append(PerNetWeightsHeatMapChart(cut_first_n_chunks=cut_first_n_chunks,
-                                                         bandwidth=kernel_bandwidth,
+                                                         kernel_bandwidth=kernel_bandwidth,
                                                          save_chart=True))
 
         if per_layer is True:
             self.charts.append(PerLayerWeightsHeatMapChart(cut_first_n_chunks=cut_first_n_chunks,
-                                                           bandwidth=kernel_bandwidth,
+                                                           kernel_bandwidth=kernel_bandwidth,
                                                            save_chart=True))
         return None
 
@@ -135,19 +135,22 @@ class RaportLoader:
         per_net = heatmap_animation_dict['per_net']
         per_layer = heatmap_animation_dict['per_layer']
         kernel_bandwidth = heatmap_animation_dict['kernel_bandwidth']
+        window_size = heatmap_animation_dict['window_size']
 
         if per_net is True:
             self.charts.append(PerNetWeightsHeatMapAnimation(cut_first_n_chunks=cut_first_n_chunks,
-                                                             bandwidth=kernel_bandwidth,
+                                                             kernel_bandwidth=kernel_bandwidth,
+                                                             window_size=window_size,
                                                              save_animation=True))
 
         if per_layer is True:
             self.charts.append(PerLayerWeightsHeatMapAnimation(cut_first_n_chunks=cut_first_n_chunks,
-                                                               bandwidth=kernel_bandwidth,
+                                                               kernel_bandwidth=kernel_bandwidth,
+                                                               window_size=window_size,
                                                                save_animation=True))
         return None
 
-    def load_raport(self, raport_dict):
+    def load_report(self, raport_dict):
         delta_t = raport_dict["delta_t"]
 
         charts_config = raport_dict["charts"]

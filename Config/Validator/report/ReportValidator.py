@@ -1,7 +1,7 @@
-from Config.Validator.raport.AnimationsValidator import AnimationsValidator
-from Config.Validator.raport.ChartsValidator import ChartsValidator
+from Config.Validator.report.AnimationsValidator import AnimationsValidator
+from Config.Validator.report.ChartsValidator import ChartsValidator
 
-class RaportValidator:
+class ReportValidator:
 
     def __init__(self):
         self.animations_validator = AnimationsValidator()
@@ -16,7 +16,7 @@ class RaportValidator:
 
         return True
 
-    def validate_raport(self, raport_config):
+    def validate_report(self, raport_config):
         # =========================================================
         # delta_t
         # =========================================================

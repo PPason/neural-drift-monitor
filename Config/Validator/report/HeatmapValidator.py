@@ -1,5 +1,8 @@
 class HeatmapValidator:
 
+    def __init__(self, type):
+        self.type = type
+
     def _validate_show(self, show):
         if show is None:
             raise TypeError("Batch size cannot be None")
@@ -48,6 +51,18 @@ class HeatmapValidator:
 
         if kernel_bandwidth <= 0:
             raise ValueError("kernel_bandwidth must be positive float")
+
+        return True
+
+    def _validate_window_size(self, window_size):
+        if window_size is None:
+            raise TypeError("window_size cannot be None")
+
+        if not isinstance(window_size, int):
+            raise TypeError("window_size must be a positive int")
+
+        if window_size <= 0:
+            raise ValueError("window_size must be positive int")
 
         return True
 
@@ -104,5 +119,16 @@ class HeatmapValidator:
             raise TypeError(str(e))
         except ValueError as e:
             raise ValueError(str(e))
+
+        if self.type == "animation":
+            try:
+                window_size = heatmap_config["window_size"]
+                self._validate_window_size(window_size)
+            except KeyError:
+                raise KeyError("field window_size is missing")
+            except TypeError as e:
+                raise TypeError(str(e))
+            except ValueError as e:
+                raise ValueError(str(e))
 
         return True

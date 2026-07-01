@@ -1,9 +1,9 @@
-from Config.Validator.raport.HeatmapValidator import HeatmapValidator
+from Config.Validator.report.HeatmapValidator import HeatmapValidator
 
 class AnimationsValidator:
 
     def __init__(self):
-        self.heatmap_validator = HeatmapValidator()
+        self.heatmap_validator = HeatmapValidator(type="animation")
 
     def validate_animations(self, animations_config):
         try:

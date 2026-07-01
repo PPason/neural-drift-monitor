@@ -36,7 +36,7 @@
         "n_chunks": 500,
         "chunk_size": 200
     },
-    "raport":{
+    "report":{
         "delta_t": 1,
         "charts":{
             "metric":{
@@ -78,6 +78,7 @@
                  "show": true,
                  "cut_first_n_chunks": 0,
                  "kernel_bandwidth": 0.5,
+                 "window_size": 100,
                  "per_net": true,
                  "per_layer": true
             }

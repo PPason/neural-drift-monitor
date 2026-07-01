@@ -12,8 +12,8 @@ from save_config import SAVING_DIR
 
 class PerNetWeightsHeatMapAnimation(WeightsHeatMapAnimation, PerNet):
 
-    def __init__(self, n_layers=None, window_size=100, cut_first_n_chunks=0, bandwidth=0.5, save_animation=False, filename="heatmap_animation"):
-        super().__init__(n_layers, window_size, cut_first_n_chunks, bandwidth)
+    def __init__(self, n_layers=None, window_size=100, cut_first_n_chunks=0, kernel_bandwidth=0.5, save_animation=False, filename="heatmap_animation"):
+        super().__init__(n_layers, window_size, cut_first_n_chunks, kernel_bandwidth)
         self.animation = None
         self.weights = None
         self.reduced_weights = None
@@ -42,7 +42,7 @@ class PerNetWeightsHeatMapAnimation(WeightsHeatMapAnimation, PerNet):
         grid = np.c_[xx.ravel(), yy.ravel()]
 
         for i in range(int(len(self.reduced_weights)/self.window_size)):
-            kde = KernelDensity(bandwidth=self.bandwidth, kernel='gaussian')
+            kde = KernelDensity(bandwidth=self.kernel_bandwidth, kernel='gaussian')
             kde.fit(self.reduced_weights[i*self.window_size:(i+1)*self.window_size, :])
             log_density = kde.score_samples(grid)
 

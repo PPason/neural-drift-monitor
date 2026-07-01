@@ -43,26 +43,26 @@ from nn.optimizer.AdamW import AdamW
 from nn.regularization.Lasso import Lasso
 from nn.regularization.Ridge import Ridge
 
-n_chunks = 1000
+n_chunks = 500
 
 stream = StreamGenerator(n_chunks=n_chunks, chunk_size=200, n_drifts=1)
 
 mlp = MLP(batch_size=200)
 
-mlp.add_optimizer(Adam())
+mlp.add_optimizer(AdamW())
 mlp.add_loss_function(BinaryCrossEntropy())
 # mlp.add_regularization(Ridge(0.0001))
 
-mlp.add_layer(30, ReLU(), He())
+mlp.add_layer(100, ReLU(), He())
 mlp.add_layer(1, Sigmoid(), Xavier())
 
 first = True
 
 delta_t = 1
 
-charts = [PerNetMetricsChart(), PerLayerMetricsChart(), PerNetTrajectoryChart(), PerLayerTrajectoryChart(), PerNetNormsChart(), PerLayerNormsChart(), PerNetWeightsHeatMapChart(), PerLayerWeightsHeatMapChart()]
+charts = [PerNetMetricsChart(), PerLayerMetricsChart(), PerNetWeightsHeatMapChart()]
 
-animations = []
+animations = [PerNetWeightsHeatMapAnimation(window_size=50, save_animation=True, filename="test")]
 
 monitor = Monitor(charts, animations, delta_t=delta_t)
 
