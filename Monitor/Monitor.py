@@ -5,7 +5,6 @@ from Monitor.PerNet import PerNet
 from Monitor.WeightsHistory import WeightsHistory
 from Monitor.WeightsHistoryDemanding import WeightsHistoryDemanding
 from Visualizer.metrics.MetricsChart import MetricsChart
-from Visualizer.utils.normalizations.FilterNormalization import FilterNormalization
 from Visualizer.utils.normalizations.LayerNormalization import LayerNormalization
 from WeightsAnalyzer.analyzer.PerLayerAnalyzer import PerLayerAnalyzer
 from WeightsAnalyzer.analyzer.PerNetAnalyzer import PerNetAnalyzer

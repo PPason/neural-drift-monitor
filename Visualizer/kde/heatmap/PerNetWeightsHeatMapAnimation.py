@@ -10,6 +10,8 @@ from Visualizer.kde.heatmap.WeightsHeatMapAnimation import WeightsHeatMapAnimati
 
 from save_config import SAVING_DIR
 
+# Dodac tez tutaj GridSearchCV dla kernel_bandwidth
+
 class PerNetWeightsHeatMapAnimation(WeightsHeatMapAnimation, PerNet):
 
     def __init__(self, n_layers=None, window_size=100, cut_first_n_chunks=0, kernel_bandwidth=0.5, save_animation=False, filename="heatmap_animation"):
