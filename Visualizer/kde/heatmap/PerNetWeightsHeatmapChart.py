@@ -1,5 +1,6 @@
 from matplotlib import pyplot as plt
 from sklearn.decomposition import PCA
+from sklearn.model_selection import GridSearchCV
 from sklearn.neighbors import KernelDensity
 
 from Monitor.PerNet import PerNet
@@ -10,15 +11,16 @@ from save_config import SAVING_DIR
 
 class PerNetWeightsHeatMapChart(WeightsHeatMapChart, PerNet):
 
-    def __init__(self, n_layers=None, cut_first_n_chunks=0, kernel_bandwidth=0.5, save_chart=False, filename="heatmap_per_net"):
+    def __init__(self, n_layers=None, cut_first_n_chunks=0, kernel_bandwidth='auto', save_chart=False, filename="heatmap_per_net"):
         super().__init__(n_layers, cut_first_n_chunks, kernel_bandwidth)
         self.weights = None
         self.reduced_weights = None
         self.save_chart = save_chart
         self.filename = filename
+        self.used_kernel_bandwidth = None
 
     def add_weights(self, weights):
-        self.weights = weights["weights_history"]
+        self.weights = weights
 
     def _create_chart(self):
         self.fig, self.ax = plt.subplots(nrows=1, ncols=1, figsize=(10, 10))
@@ -44,9 +46,27 @@ class PerNetWeightsHeatMapChart(WeightsHeatMapChart, PerNet):
 
         grid = np.c_[xx.ravel(), yy.ravel()]
 
-        kde = KernelDensity(bandwidth=self.kernel_bandwidth, kernel='gaussian')
-        kde.fit(self.reduced_weights)
-        log_density= kde.score_samples(grid)
+        if self.kernel_bandwidth == 'auto':
+            bandwidths = np.logspace(-2, 1, 30)
+
+            grid_cv = GridSearchCV(
+                KernelDensity(kernel="gaussian"),
+                {"bandwidth": bandwidths},
+                cv=5
+            )
+
+            grid_cv.fit(X=self.reduced_weights)
+
+            best_kde = grid_cv.best_estimator_
+
+            self.used_kernel_bandwidth = grid_cv.best_params_
+
+        else:
+            best_kde = KernelDensity(bandwidth=self.kernel_bandwidth, kernel='gaussian')
+            self.used_kernel_bandwidth = self.kernel_bandwidth
+
+        best_kde.fit(self.reduced_weights)
+        log_density= best_kde.score_samples(grid)
 
         return np.exp(log_density).reshape(xx.shape), x_max, x_min, y_max, y_min
 

@@ -22,7 +22,7 @@ class PerNetWeightsHeatMapAnimation(WeightsHeatMapAnimation, PerNet):
         self.kde_history = []
 
     def add_weights(self, weights):
-        self.weights = weights["weights_history"]
+        self.weights = weights
         self._pca()
 
     def _find_min_and_max(self):

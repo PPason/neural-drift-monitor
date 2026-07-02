@@ -43,13 +43,13 @@ from nn.optimizer.AdamW import AdamW
 from nn.regularization.Lasso import Lasso
 from nn.regularization.Ridge import Ridge
 
-n_chunks = 500
+n_chunks = 1000
 
-stream = StreamGenerator(n_chunks=n_chunks, chunk_size=200, n_drifts=1)
+stream = StreamGenerator(n_chunks=n_chunks, chunk_size=200, n_drifts=3, concept_sigmoid_spacing=999)
 
 mlp = MLP(batch_size=200)
 
-mlp.add_optimizer(AdamW())
+mlp.add_optimizer(Adam())
 mlp.add_loss_function(BinaryCrossEntropy())
 # mlp.add_regularization(Ridge(0.0001))
 
@@ -60,9 +60,9 @@ first = True
 
 delta_t = 1
 
-charts = [PerNetMetricsChart(), PerLayerMetricsChart(), PerNetWeightsHeatMapChart()]
+charts = [PerNetMetricsChart(),  PerNetWeightsHeatMapChart(), PerLayerWeightsHeatMapChart(), PerNetTrajectoryChart(), PerLayerTrajectoryChart()]
 
-animations = [PerNetWeightsHeatMapAnimation(window_size=50, save_animation=True, filename="test")]
+animations = [PerNetWeightsHeatMapAnimation(), PerLayerWeightsHeatMapAnimation()]
 
 monitor = Monitor(charts, animations, delta_t=delta_t)
 
@@ -81,6 +81,15 @@ for n_chunk in range(n_chunks):
     monitor.add_weights(copy.deepcopy(mlp.weights))
 
 monitor.plot()
+
+weights_history = monitor.weights_history
+
+print(len(weights_history.history_layers))
+
+for layer in range(len(weights_history.history_layers)):
+    print(weights_history.history_layers[layer].shape)
+
+print(weights_history.history_normalized_net.shape)
 
 loss_chart = LossChart(mlp.errors)
 loss_chart.plot()

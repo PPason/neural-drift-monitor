@@ -3,12 +3,12 @@
         "random_state": null,
         "batch_size": 200,
         "optimizer":{
-            "name": "adam",
+            "name": "adamw",
             "lr": 0.001,
             "beta1": 0.9,
             "beta2": 0.999,
             "clip_threshold": 1.0,
-            "wd": null
+            "wd": 0.001
         },
          "regularization":{
             "name": null,
@@ -31,16 +31,16 @@
         "path": null,
         "normalization_method": null,
         "alpha": null,
-        "n_drifts": 3,
+        "n_drifts": 2,
         "concept_sigmoid_spacing": 999,
-        "n_chunks": 500,
+        "n_chunks": 1000,
         "chunk_size": 200
     },
     "report":{
         "delta_t": 1,
         "charts":{
             "metric":{
-                "show": true,
+                "show": false,
                 "cut_first_n_chunks": 0,
                 "per_net": true,
                 "per_layer": true,
@@ -48,13 +48,13 @@
                 "filter_attribute": null
             },
             "norm":{
-                 "show": true,
+                 "show": false,
                  "cut_first_n_chunks": 0,
                  "per_net": true,
                  "per_layer": true
             },
             "trajectory":{
-                 "show": true,
+                 "show": false,
                  "cut_first_n_chunks": 0,
                  "per_net": true,
                  "per_layer": true
@@ -62,12 +62,12 @@
             "heatmap":{
                  "show": true,
                  "cut_first_n_chunks": 0,
-                 "kernel_bandwidth": 0.5,
+                 "kernel_bandwidth": "auto",
                  "per_net": true,
                  "per_layer": true
             },
             "loss":{
-                "show": true,
+                "show": false,
                 "cut_first_n_chunks": 0,
                 "filter": null,
                 "filter_attribute": null
@@ -75,9 +75,9 @@
         },
         "animations":{
             "heatmap":{
-                 "show": true,
+                 "show": false,
                  "cut_first_n_chunks": 0,
-                 "kernel_bandwidth": 0.5,
+                 "kernel_bandwidth": "auto",
                  "window_size": 100,
                  "per_net": true,
                  "per_layer": true

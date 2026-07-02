@@ -46,11 +46,16 @@ class HeatmapValidator:
         if kernel_bandwidth is None:
             raise TypeError("kernel_bandwidth cannot be None")
 
-        if not isinstance(kernel_bandwidth, float):
-            raise TypeError("kernel_bandwidth must be a float")
+        if not (isinstance(kernel_bandwidth, float) or isinstance(kernel_bandwidth, str)):
+            raise TypeError("kernel_bandwidth must be a float or 'auto' string")
 
-        if kernel_bandwidth <= 0:
-            raise ValueError("kernel_bandwidth must be positive float")
+        if isinstance(kernel_bandwidth, float):
+            if kernel_bandwidth <= 0:
+                raise ValueError("kernel_bandwidth must be positive float")
+
+        if isinstance(kernel_bandwidth, str):
+            if kernel_bandwidth != "auto":
+                raise ValueError("kernel_bandwidth must be 'auto' string or positive float")
 
         return True
 

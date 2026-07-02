@@ -26,16 +26,15 @@ class PerLayerWeightsHeatMapAnimation(WeightsHeatMapAnimation, PerLayer):
 
         self.min_and_max_x_y = [ [] for _ in range(self.n_layers) ]
         self.kde_history =  [ [] for _ in range(self.n_layers) ]
-        self.rows = weights[0]["weights_history"].shape[0]
+        self.rows = weights[0].shape[0]
 
     def add_weights(self, weights):
         self._find_amount_of_layers(weights)
 
-        for n_of_layer, m in weights.items():
-            for i, (weight, values) in enumerate(m.items()):
-                reduced_weights = self._pca(values)
-                self.min_and_max_x_y[n_of_layer] = self._find_min_and_max(reduced_weights)
-                self._kde(n_of_layer, reduced_weights)
+        for n_of_layer in range(self.n_layers):
+            reduced_weights = self._pca(weights[n_of_layer])
+            self.min_and_max_x_y[n_of_layer] = self._find_min_and_max(reduced_weights)
+            self._kde(n_of_layer, reduced_weights)
 
     def _find_min_and_max(self, reduced_weights):
         x_min, x_max = reduced_weights[:, 0].min() - 1, reduced_weights[:, 0].max() + 1

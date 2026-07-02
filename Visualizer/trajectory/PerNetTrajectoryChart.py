@@ -18,7 +18,7 @@ class PerNetTrajectoryChart(TrajectoryChart, PerNet):
         return pca.fit_transform(weights[self.cut_first_n_chunks:]), pca.explained_variance_ratio_
 
     def add_weights(self, weights):
-           self.weights = weights["weights_history"]
+        self.weights = weights
 
     def _create_chart(self):
         self.fig, self.ax = plt.subplots(nrows=1, ncols=1, figsize=(10, 10))
@@ -26,8 +26,8 @@ class PerNetTrajectoryChart(TrajectoryChart, PerNet):
         reduced_weights, explained_variance_ratio = self._dimensionality_reduction(self.weights)
 
         self.ax.set_title("Weights Trajectory")
-        self.ax.set_xlabel(f"1st PCA component: {explained_variance_ratio[0]*100:.3f}")
-        self.ax.set_ylabel(f"2nd PCA component: {explained_variance_ratio[1]*100:.3f}")
+        self.ax.set_xlabel(f"1st PCA component: {explained_variance_ratio[0]*100:.3f}%")
+        self.ax.set_ylabel(f"2nd PCA component: {explained_variance_ratio[1]*100:.3f}%")
 
         # red is first
         self.ax.scatter(reduced_weights[0, 0], reduced_weights[0, 1], c='red', zorder=10)

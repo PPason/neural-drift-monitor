@@ -63,7 +63,7 @@ path is null. When path is not null these are ignored (but chunk_size is still r
 - per_layer - boolean.
 - filter - "gaussian", "median", or null if you don't want it.
 - filter_attribute - positive float. In case of gaussian - sigma, and median - size.
-- kernel_bandwidth - positive float.
+- kernel_bandwidth - positive float or "auto".
 - window_size - amount of chunks to perform kde on.
 
 ## Default config
@@ -133,7 +133,7 @@ path is null. When path is not null these are ignored (but chunk_size is still r
             "heatmap":{
                  "show": true,
                  "cut_first_n_chunks": 0,
-                 "kernel_bandwidth": 0.5,
+                 "kernel_bandwidth": "auto",
                  "per_net": true,
                  "per_layer": true
             },
@@ -148,7 +148,7 @@ path is null. When path is not null these are ignored (but chunk_size is still r
             "heatmap":{
                  "show": true,
                  "cut_first_n_chunks": 0,
-                 "kernel_bandwidth": 0.5,
+                 "kernel_bandwidth": "auto",
                  "window_size": 100,
                  "per_net": true,
                  "per_layer": true

@@ -35,9 +35,8 @@ class PerLayerTrajectoryChart(TrajectoryChart, PerLayer):
         if not self.weights_inited:
             self._init_weights()
 
-        for n_of_layer, m in weights.items():
-            for i, (weight, values) in enumerate(m.items()):
-                self.weights[n_of_layer] = values
+        for n_of_layer in range(self.n_layers):
+            self.weights[n_of_layer] = weights[n_of_layer]
 
     def _create_chart(self):
         self.fig, self.ax = plt.subplots(nrows=1, ncols=self.n_layers, figsize=(10, 10))
@@ -46,8 +45,8 @@ class PerLayerTrajectoryChart(TrajectoryChart, PerLayer):
             reduced_weights, explained_variance_ratio = self._dimensionality_reduction(self.weights[n_layer])
 
             self.ax[n_layer].set_title(f"Layer {n_layer}, Weights Trajectory")
-            self.ax[n_layer].set_xlabel(f"1st PCA component: {explained_variance_ratio[0] * 100:.3f}")
-            self.ax[n_layer].set_ylabel(f"2nd PCA component: {explained_variance_ratio[1] * 100:.3f}")
+            self.ax[n_layer].set_xlabel(f"1st PCA component: {explained_variance_ratio[0] * 100:.3f}%")
+            self.ax[n_layer].set_ylabel(f"2nd PCA component: {explained_variance_ratio[1] * 100:.3f}%")
 
             # red is first
             self.ax[n_layer].scatter(reduced_weights[0, 0], reduced_weights[0, 1], c='red', zorder=10)

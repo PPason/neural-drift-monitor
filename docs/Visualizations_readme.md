@@ -84,18 +84,18 @@ chart = PerLayerMetricsChart(n_layers=None, cut_first_n_chunks=0, chart_filter=N
 
 #### Heatmaps
 
-Heatmaps uses KDE, bandwith can be adjusted by bandwith parameter.
+Heatmaps uses KDE, kernel_bandwidth can be adjusted by bandwith parameter. If kernel_bandwidth is set to 'auto' then GridSearchCV will be performed.
 
 ##### PerNetWeightsHeatMapChart
 
 ```python
-chart = PerNetWeightsHeatMapChart(n_layers=None, cut_first_n_chunks=0, bandwidth=0.5, save_chart=False, filename="heatmap_per_net")
+chart = PerNetWeightsHeatMapChart(n_layers=None, cut_first_n_chunks=0, bandwidth="auto", save_chart=False, filename="heatmap_per_net")
 ```
 
 ##### PerLayerWeightsHeatMapChart
 
 ```python
-chart = PerLayerWeightsHeatMapChart(n_layers=None, cut_first_n_chunks=0, bandwidth=0.5, save_chart=False, filename="heatmap_per_layer")
+chart = PerLayerWeightsHeatMapChart(n_layers=None, cut_first_n_chunks=0, bandwidth= "auto", save_chart=False, filename="heatmap_per_layer")
 ```
 
 #### Loss

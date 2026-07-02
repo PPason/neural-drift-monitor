@@ -2,8 +2,11 @@ import numpy as np
 
 from Monitor.PerLayer import PerLayer
 from Monitor.PerNet import PerNet
+from Monitor.WeightsHistory import WeightsHistory
 from Monitor.WeightsHistoryDemanding import WeightsHistoryDemanding
 from Visualizer.metrics.MetricsChart import MetricsChart
+from Visualizer.utils.normalizations.FilterNormalization import FilterNormalization
+from Visualizer.utils.normalizations.LayerNormalization import LayerNormalization
 from WeightsAnalyzer.analyzer.PerLayerAnalyzer import PerLayerAnalyzer
 from WeightsAnalyzer.analyzer.PerNetAnalyzer import PerNetAnalyzer
 
@@ -16,6 +19,8 @@ class Monitor:
         self.metrics_charts = []
         self.metrics_charts_indexes = []
         self._inited = False
+        self.layer_normalization = LayerNormalization()
+        self.weights_history = WeightsHistory()
 
     def _init(self):
         for i, chart in enumerate(self.charts):
@@ -35,6 +40,11 @@ class Monitor:
             self._init()
 
         flattened_weights = self._flatten(weights)
+        normalized_weights = self.layer_normalization.normalize(weights)
+        normalized_flattened_weights = self._flatten(normalized_weights)
+
+        self.weights_history.put_flattened_layer(weights)
+        self.weights_history.put_flattened_net_normalized(normalized_flattened_weights)
 
         for chart in self.charts:
             if isinstance(chart, WeightsHistoryDemanding):
@@ -91,18 +101,19 @@ class Monitor:
         for chart in self.charts:
             if isinstance(chart, WeightsHistoryDemanding):
                 if isinstance(chart, PerNet):
-                    chart.add_weights(self.analyzers[0].get_weights_history())
+                    chart.add_weights(self.weights_history.history_normalized_net)
+                    # chart.add_weights(self.analyzers[0].get_weights_history())
                 if isinstance(chart, PerLayer):
-                    chart.add_weights(self.analyzers[1].get_weights_history())
+                    chart.add_weights(self.weights_history.history_layers)
 
             chart.plot()
 
         for animation in self.animations:
             if isinstance(animation, WeightsHistoryDemanding):
                 if isinstance(animation, PerNet):
-                    animation.add_weights(self.analyzers[0].get_weights_history())
+                    animation.add_weights(self.weights_history.history_normalized_net)
                 if isinstance(animation, PerLayer):
-                    animation.add_weights(self.analyzers[1].get_weights_history())
+                    animation.add_weights(self.weights_history.history_layers)
 
             animation.plot()
 
