@@ -54,10 +54,7 @@ class Monitor:
             if isinstance(chart, PerNet):
                 chart.add_weights(flattened_weights)
 
-        # for metric_chart in self.metrics_charts:
-        #     if isinstance(metric_chart, PerLayer):
         self.analyzers[1].analyze(weights)
-            # if isinstance(metric_chart, PerNet):
         self.analyzers[0].analyze(flattened_weights)
 
     def _get_metrics(self, metric_chart):
@@ -101,7 +98,6 @@ class Monitor:
             if isinstance(chart, WeightsHistoryDemanding):
                 if isinstance(chart, PerNet):
                     chart.add_weights(self.weights_history.history_normalized_net)
-                    # chart.add_weights(self.analyzers[0].get_weights_history())
                 if isinstance(chart, PerLayer):
                     chart.add_weights(self.weights_history.history_layers)
 

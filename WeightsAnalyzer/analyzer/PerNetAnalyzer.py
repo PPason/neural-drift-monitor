@@ -45,8 +45,3 @@ class PerNetAnalyzer(Analyzer, PerNet):
             "cosine_similarity": self.net.cosine_similarities[-1],
             "ema_velocity": self.net.ema_velocities[-1]
         }
-
-    def get_weights_history(self):
-        return {
-            "weights_history": self.net.weights_history
-        }

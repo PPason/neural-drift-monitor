@@ -67,10 +67,3 @@ class PerLayerAnalyzer(Analyzer, PerLayer):
                 "ema_velocity": layer.ema_velocities[-1]
             }
             for layer in self._layers}
-
-    def get_weights_history(self):
-        return {layer.n_of_layer:
-            {
-                "weights_history": layer.weights_history
-            }
-            for layer in self._layers}

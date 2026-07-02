@@ -40,7 +40,7 @@
         "delta_t": 1,
         "charts":{
             "metric":{
-                "show": false,
+                "show": true,
                 "cut_first_n_chunks": 0,
                 "per_net": true,
                 "per_layer": true,
@@ -48,13 +48,13 @@
                 "filter_attribute": null
             },
             "norm":{
-                 "show": false,
+                 "show": true,
                  "cut_first_n_chunks": 0,
                  "per_net": true,
                  "per_layer": true
             },
             "trajectory":{
-                 "show": false,
+                 "show": true,
                  "cut_first_n_chunks": 0,
                  "per_net": true,
                  "per_layer": true
@@ -67,7 +67,7 @@
                  "per_layer": true
             },
             "loss":{
-                "show": false,
+                "show": true,
                 "cut_first_n_chunks": 0,
                 "filter": null,
                 "filter_attribute": null
