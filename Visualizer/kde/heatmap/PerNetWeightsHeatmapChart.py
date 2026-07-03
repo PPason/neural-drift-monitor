@@ -18,6 +18,9 @@ class PerNetWeightsHeatMapChart(WeightsHeatMapChart, PerNet):
         self.filename = filename
         self.used_kernel_bandwidth = None
 
+        if self.kernel_bandwidth != 'auto':
+            self.used_kernel_bandwidth = self.kernel_bandwidth
+
     def add_weights(self, weights):
         self.weights = weights
 
@@ -45,10 +48,9 @@ class PerNetWeightsHeatMapChart(WeightsHeatMapChart, PerNet):
 
         grid = np.c_[xx.ravel(), yy.ravel()]
 
-        if self.kernel_bandwidth == 'auto':
+        if self.used_kernel_bandwidth is None:
             self.kernel_bandwidth = np.std(self.reduced_weights) * self.reduced_weights.shape[0] ** (-1 / 6)
-
-        self.used_kernel_bandwidth = self.kernel_bandwidth
+            self.used_kernel_bandwidth = self.kernel_bandwidth
 
         kde = KernelDensity(kernel='gaussian', bandwidth=self.kernel_bandwidth)
 

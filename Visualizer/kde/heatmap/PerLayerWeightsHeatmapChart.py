@@ -22,6 +22,7 @@ class PerLayerWeightsHeatMapChart(WeightsHeatMapChart, PerLayer):
         self.weights_inited = True
 
         self.weights = [None] * self.n_layers
+        self.used_kernel_bandwidth = [None] * self.n_layers
 
     def _find_amount_of_layers(self, weights):
         self.n_layers = len(weights)
@@ -40,7 +41,7 @@ class PerLayerWeightsHeatMapChart(WeightsHeatMapChart, PerLayer):
         pca = PCA(n_components=2)
         return pca.fit_transform(weights[self.cut_first_n_chunks:])
 
-    def _kde(self, reduced_weights):
+    def _kde(self, reduced_weights, n_layer):
         x_min, x_max = reduced_weights[:, 0].min() - 1, reduced_weights[:, 0].max() + 1
         y_min, y_max = reduced_weights[:, 1].min() - 1, reduced_weights[:, 1].max() + 1
 
@@ -51,12 +52,10 @@ class PerLayerWeightsHeatMapChart(WeightsHeatMapChart, PerLayer):
 
         grid = np.c_[xx.ravel(), yy.ravel()]
 
-        if self.kernel_bandwidth == 'auto':
-            self.kernel_bandwidth = np.std(reduced_weights) * reduced_weights.shape[0]**(-1/6)
+        if self.used_kernel_bandwidth[n_layer] is None:
+            self.used_kernel_bandwidth[n_layer] = np.std(reduced_weights) * reduced_weights.shape[0]**(-1/6)
 
-        self.used_kernel_bandwidth = self.kernel_bandwidth
-
-        kde = KernelDensity(kernel='gaussian', bandwidth=self.kernel_bandwidth)
+        kde = KernelDensity(kernel='gaussian', bandwidth=self.used_kernel_bandwidth[n_layer])
 
         kde.fit(reduced_weights)
         log_density = kde.score_samples(grid)
@@ -69,7 +68,7 @@ class PerLayerWeightsHeatMapChart(WeightsHeatMapChart, PerLayer):
         for n_layer in range(self.n_layers):
             reduced_weights = self._pca(self.weights[n_layer])
 
-            density, x_min, x_max, y_min, y_max = self._kde(reduced_weights)
+            density, x_min, x_max, y_min, y_max = self._kde(reduced_weights, n_layer)
 
             self.ax[n_layer].set_title(f"Layer {n_layer}, Density")
             self.ax[n_layer].imshow(density.T, origin='lower', extent=[x_min, x_max, y_min, y_max], cmap='hot')

@@ -65,7 +65,7 @@ delta_t = 1
 
 charts = [PerNetDistanceChart(), PerLayerDistanceChart(), PerNetWeightsHeatMapChart(), PerLayerWeightsHeatMapChart()]
 
-animations = []
+animations = [PerNetWeightsHeatMapAnimation(), PerLayerWeightsHeatMapAnimation()]
 
 monitor = Monitor(charts, animations, delta_t=delta_t)
 

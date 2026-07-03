@@ -16,6 +16,7 @@ class PerLayerDistanceChart(DistanceChart, PerLayer):
         self.save_chart = save_chart
         self.filename = filename
         self.weights_inited = False
+        self.used_kernel_bandwidth = None
 
     def _init_weights(self):
         self.weights_inited = True
@@ -24,6 +25,7 @@ class PerLayerDistanceChart(DistanceChart, PerLayer):
 
     def _find_amount_of_layers(self, weights):
         self.n_layers = len(weights)
+        self.used_kernel_bandwidth = [None] * self.n_layers
 
     def add_weights(self, weights):
         if self.n_layers is None:
@@ -39,7 +41,7 @@ class PerLayerDistanceChart(DistanceChart, PerLayer):
         pca = PCA(n_components=2)
         return pca.fit_transform(weights)
 
-    def _kde_helinger(self, data1, data2):
+    def _kde_helinger(self, data1, data2, n_layer):
         all_data = np.vstack([data1, data2])
 
         min_x, min_y = all_data.min(axis=0) - 1
@@ -52,11 +54,11 @@ class PerLayerDistanceChart(DistanceChart, PerLayer):
 
         grid = np.c_[xx.ravel(), yy.ravel()]
 
-        if self.kernel_bandwidth == 'auto':
-            self.kernel_bandwidth = np.std(data1) * data1.shape[0] ** (-1 / 6)
+        if self.used_kernel_bandwidth[n_layer] is None:
+            self.used_kernel_bandwidth[n_layer] = np.std(data1) * data1.shape[0] ** (-1 / 6)
 
-        kde1 = KernelDensity(bandwidth=self.kernel_bandwidth).fit(data1)
-        kde2 = KernelDensity(bandwidth=self.kernel_bandwidth).fit(data2)
+        kde1 = KernelDensity(bandwidth=self.used_kernel_bandwidth[n_layer]).fit(data1)
+        kde2 = KernelDensity(bandwidth=self.used_kernel_bandwidth[n_layer]).fit(data2)
 
         pdf1 = np.exp(kde1.score_samples(grid)).reshape(xx.shape)
         pdf2 = np.exp(kde2.score_samples(grid)).reshape(xx.shape)
@@ -78,7 +80,7 @@ class PerLayerDistanceChart(DistanceChart, PerLayer):
             distances = []
 
             for t in range(self.window_size, len(reduced_weights) - self.window_size):
-                distances.append(self._kde_helinger(reduced_weights[t - self.window_size:t, :], reduced_weights[t:t + self.window_size, :]))
+                distances.append(self._kde_helinger(reduced_weights[t - self.window_size:t, :], reduced_weights[t:t + self.window_size, :], n_layer))
 
             self.ax[n_layer].plot(distances)
             self.ax[n_layer].set_xlabel('Chunk')

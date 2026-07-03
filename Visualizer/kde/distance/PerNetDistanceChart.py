@@ -15,6 +15,10 @@ class PerNetDistanceChart(DistanceChart, PerNet):
         self.reduced_weights = None
         self.save_chart = save_chart
         self.filename = filename
+        self.used_kernel_bandwidth = None
+
+        if self.kernel_bandwidth != 'auto':
+            self.used_kernel_bandwidth = self.kernel_bandwidth
 
     def add_weights(self, weights):
         self.weights = weights
@@ -38,6 +42,7 @@ class PerNetDistanceChart(DistanceChart, PerNet):
 
         if self.kernel_bandwidth == 'auto':
             self.kernel_bandwidth = np.std(data1) * data1.shape[0] ** (-1 / 6)
+            self.used_kernel_bandwidth = self.kernel_bandwidth
 
         kde1 = KernelDensity(bandwidth=self.kernel_bandwidth).fit(data1)
         kde2 = KernelDensity(bandwidth=self.kernel_bandwidth).fit(data2)

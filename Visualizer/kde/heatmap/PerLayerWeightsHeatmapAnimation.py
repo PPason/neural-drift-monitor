@@ -12,7 +12,7 @@ from save_config import SAVING_DIR
 
 class PerLayerWeightsHeatMapAnimation(WeightsHeatMapAnimation, PerLayer):
 
-    def __init__(self, n_layers=None, window_size=100, cut_first_n_chunks=0, kernel_bandwidth=0.5, save_animation=False, filename="heatmap_animation"):
+    def __init__(self, n_layers=None, window_size=100, cut_first_n_chunks=0, kernel_bandwidth='auto', save_animation=False, filename="heatmap_animation"):
         super().__init__(n_layers, window_size, cut_first_n_chunks, kernel_bandwidth)
         self.animation = None
         self.save_animation = save_animation
@@ -20,6 +20,7 @@ class PerLayerWeightsHeatMapAnimation(WeightsHeatMapAnimation, PerLayer):
         self.kde_history = None
         self.min_and_max_x_y = None
         self.rows = None
+        self.used_kernel_bandwidth = None
 
     def _find_amount_of_layers(self, weights):
         self.n_layers = len(weights)
@@ -27,6 +28,8 @@ class PerLayerWeightsHeatMapAnimation(WeightsHeatMapAnimation, PerLayer):
         self.min_and_max_x_y = [ [] for _ in range(self.n_layers) ]
         self.kde_history =  [ [] for _ in range(self.n_layers) ]
         self.rows = weights[0].shape[0]
+
+        self.used_kernel_bandwidth = [None] * self.n_layers
 
     def add_weights(self, weights):
         self._find_amount_of_layers(weights)
@@ -47,22 +50,25 @@ class PerLayerWeightsHeatMapAnimation(WeightsHeatMapAnimation, PerLayer):
 
         return pca.fit_transform(weights[self.cut_first_n_chunks:])
 
-    def _kde(self, n_of_layer, reduced_weights):
+    def _kde(self, n_layer, reduced_weights):
         xx, yy = np.meshgrid(
-            np.linspace(self.min_and_max_x_y[n_of_layer][0], self.min_and_max_x_y[n_of_layer][1], 100),
-            np.linspace(self.min_and_max_x_y[n_of_layer][2], self.min_and_max_x_y[n_of_layer][3], 100)
+            np.linspace(self.min_and_max_x_y[n_layer][0], self.min_and_max_x_y[n_layer][1], 100),
+            np.linspace(self.min_and_max_x_y[n_layer][2], self.min_and_max_x_y[n_layer][3], 100)
         )
 
         grid = np.c_[xx.ravel(), yy.ravel()]
 
+        if self.used_kernel_bandwidth[n_layer] is None:
+            self.used_kernel_bandwidth[n_layer] = np.std(reduced_weights) * reduced_weights.shape[0] ** (-1 / 6)
+
         for i in range(int(len(reduced_weights)/self.window_size)):
-            kde = KernelDensity(bandwidth=self.kernel_bandwidth, kernel='gaussian')
+            kde = KernelDensity(bandwidth=self.used_kernel_bandwidth[n_layer], kernel='gaussian')
             kde.fit(reduced_weights[i*self.window_size:(i+1)*self.window_size, :])
             log_density = kde.score_samples(grid)
 
             density = np.exp(log_density).reshape(xx.shape)
 
-            self.kde_history[n_of_layer].append(density)
+            self.kde_history[n_layer].append(density)
 
     def _update(self, frame):
         for i in range(self.n_layers):
