@@ -77,7 +77,6 @@ for row in range(rows):
 
         round += 1
 
-
 plt.show()
 
 save = False
