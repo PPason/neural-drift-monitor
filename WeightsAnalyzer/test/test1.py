@@ -10,6 +10,8 @@ from strlearn.streams import StreamGenerator
 
 from Monitor.Monitor import Monitor
 from Visualizer.Loss.LossChart import LossChart
+from Visualizer.kde.distance.PerLayerDistanceChart import PerLayerDistanceChart
+from Visualizer.kde.distance.PerNetDistanceChart import PerNetDistanceChart
 from Visualizer.kde.heatmap.PerLayerWeightsHeatmapAnimation import PerLayerWeightsHeatMapAnimation
 from Visualizer.kde.heatmap.PerLayerWeightsHeatmapChart import PerLayerWeightsHeatMapChart
 from Visualizer.kde.heatmap.PerNetWeightsHeatMapAnimation import PerNetWeightsHeatMapAnimation
@@ -43,9 +45,9 @@ from nn.optimizer.AdamW import AdamW
 from nn.regularization.Lasso import Lasso
 from nn.regularization.Ridge import Ridge
 
-n_chunks = 1000
+n_chunks = 300
 
-stream = StreamGenerator(n_chunks=n_chunks, chunk_size=200, n_drifts=3, concept_sigmoid_spacing=999)
+stream = StreamGenerator(n_chunks=n_chunks, chunk_size=200, n_drifts=0)
 
 mlp = MLP(batch_size=200)
 
@@ -53,16 +55,17 @@ mlp.add_optimizer(Adam())
 mlp.add_loss_function(BinaryCrossEntropy())
 # mlp.add_regularization(Ridge(0.0001))
 
-mlp.add_layer(100, ReLU(), He())
+mlp.add_layer(10, ReLU(), He())
+mlp.add_layer(10, ReLU(), He())
 mlp.add_layer(1, Sigmoid(), Xavier())
 
 first = True
 
 delta_t = 1
 
-charts = [PerNetMetricsChart(),  PerNetWeightsHeatMapChart(), PerLayerWeightsHeatMapChart(), PerNetTrajectoryChart(), PerLayerTrajectoryChart()]
+charts = [PerNetDistanceChart(), PerLayerDistanceChart()]
 
-animations = [PerNetWeightsHeatMapAnimation(), PerLayerWeightsHeatMapAnimation()]
+animations = []
 
 monitor = Monitor(charts, animations, delta_t=delta_t)
 
@@ -81,15 +84,6 @@ for n_chunk in range(n_chunks):
     monitor.add_weights(copy.deepcopy(mlp.weights))
 
 monitor.plot()
-
-weights_history = monitor.weights_history
-
-print(len(weights_history.history_layers))
-
-for layer in range(len(weights_history.history_layers)):
-    print(weights_history.history_layers[layer].shape)
-
-print(weights_history.history_normalized_net.shape)
 
 loss_chart = LossChart(mlp.errors)
 loss_chart.plot()
