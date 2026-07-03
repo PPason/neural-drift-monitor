@@ -9,7 +9,7 @@ from matplotlib import pyplot as plt
 
 class PerLayerDistanceChart(DistanceChart, PerLayer):
 
-    def __init__(self, n_layers=None, cut_first_n_chunks=0, window_size=100, kernel_bandwidth=0.5, save_chart=False, filename="heatmap_per_layer"):
+    def __init__(self, n_layers=None, cut_first_n_chunks=0, window_size=100, kernel_bandwidth='auto', save_chart=False, filename="heatmap_per_layer"):
         super().__init__(n_layers=n_layers, cut_first_n_chunks=cut_first_n_chunks, kernel_bandwidth=kernel_bandwidth, window_size=window_size)
         self.weights = None
         self.reduced_weights = None
@@ -51,6 +51,9 @@ class PerLayerDistanceChart(DistanceChart, PerLayer):
         )
 
         grid = np.c_[xx.ravel(), yy.ravel()]
+
+        if self.kernel_bandwidth == 'auto':
+            self.kernel_bandwidth = np.std(data1) * data1.shape[0] ** (-1 / 6)
 
         kde1 = KernelDensity(bandwidth=self.kernel_bandwidth).fit(data1)
         kde2 = KernelDensity(bandwidth=self.kernel_bandwidth).fit(data2)

@@ -1,7 +1,6 @@
 import numpy as np
 from matplotlib import pyplot as plt
 from sklearn.decomposition import PCA
-from sklearn.model_selection import GridSearchCV
 from sklearn.neighbors import KernelDensity
 
 from Monitor.PerLayer import PerLayer
@@ -53,34 +52,14 @@ class PerLayerWeightsHeatMapChart(WeightsHeatMapChart, PerLayer):
         grid = np.c_[xx.ravel(), yy.ravel()]
 
         if self.kernel_bandwidth == 'auto':
-            bandwidths = np.logspace(-2, 1, 30)
+            self.kernel_bandwidth = np.std(reduced_weights) * reduced_weights.shape[0]**(-1/6)
 
-            grid_cv = GridSearchCV(
-                KernelDensity(kernel="gaussian"),
-                {"bandwidth": bandwidths},
-                cv=5
-            )
+        self.used_kernel_bandwidth = self.kernel_bandwidth
 
-            grid_cv.fit(X=reduced_weights)
+        kde = KernelDensity(kernel='gaussian', bandwidth=self.kernel_bandwidth)
 
-            best_kde = grid_cv.best_estimator_
-
-            if self.used_kernel_bandwidth is None:
-                self.used_kernel_bandwidth = []
-
-            self.used_kernel_bandwidth.append(grid_cv.best_params_)
-
-        else:
-            best_kde = KernelDensity(bandwidth=self.kernel_bandwidth, kernel='gaussian')
-            self.used_kernel_bandwidth = self.kernel_bandwidth
-
-            if self.used_kernel_bandwidth is None:
-                self.used_kernel_bandwidth = self.kernel_bandwidth
-
-            self.used_kernel_bandwidth = self.kernel_bandwidth
-
-        best_kde.fit(reduced_weights)
-        log_density = best_kde.score_samples(grid)
+        kde.fit(reduced_weights)
+        log_density = kde.score_samples(grid)
 
         return np.exp(log_density).reshape(xx.shape), x_min, x_max, y_min, y_max
 
