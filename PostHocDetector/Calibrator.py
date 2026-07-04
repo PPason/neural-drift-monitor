@@ -7,7 +7,7 @@ from Monitor.Monitor import Monitor
 
 class Calibrator:
 
-    def __init__(self, model, iterations=10, n_chunks=500, percentile=95, warmup=100):
+    def __init__(self, model, iterations=10, n_chunks=500, percentile=99, warmup=50):
         self.model = deepcopy(model)
         self.iterations = iterations
         self.n_chunks = n_chunks
@@ -37,8 +37,9 @@ class Calibrator:
             signal.extend(np.array(velocities) - np.array(ema_velocities))
 
         threshold = np.percentile(signal, self.percentile)
+        region_length = self._calibrate_region_length(detections=signal > threshold, percentile=self.percentile)
 
-        return threshold
+        return threshold, region_length
 
     def calibrate_velocity(self):
         signal = []
@@ -62,5 +63,32 @@ class Calibrator:
             signal.extend(velocities)
 
         threshold = np.percentile(signal, self.percentile)
+        region_length = self._calibrate_region_length(detections=signal > threshold, percentile=self.percentile)
 
-        return threshold
+        return threshold, region_length
+
+    def _calibrate_region_length(self, detections, percentile):
+        regions = []
+        region = []
+
+        for i in range(len(detections)):
+            if detections[i] == 1:
+                region.append(i)
+
+            else:
+                if len(region) >= 1:
+                    regions.append(region)
+                region = []
+
+        if len(region) > 0:
+            regions.append(region)
+
+        regions_lengths = []
+
+        for i in range(len(regions)):
+            start = regions[i][0]
+            end = regions[i][-1]
+
+            regions_lengths.append(end - start)
+
+        return np.percentile(regions_lengths, percentile)

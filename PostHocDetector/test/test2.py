@@ -1,61 +1,26 @@
 import copy
-
 import numpy as np
 import matplotlib.pyplot as plt
-import strlearn
-from sklearn.decomposition import PCA
-
-from sklearn.metrics import accuracy_score
 from strlearn.streams import StreamGenerator
-
 from Monitor.Monitor import Monitor
 from PostHocDetector.Calibrator import Calibrator
-from PostHocDetector.EMADetector import EMADetector
 from PostHocDetector.VelocityDetector import VelocityDetector
-from Visualizer.Loss.LossChart import LossChart
-from Visualizer.kde.distance.PerLayerDistanceChart import PerLayerDistanceChart
-from Visualizer.kde.distance.PerNetDistanceChart import PerNetDistanceChart
-from Visualizer.kde.heatmap.PerLayerWeightsHeatmapAnimation import PerLayerWeightsHeatMapAnimation
-from Visualizer.kde.heatmap.PerLayerWeightsHeatmapChart import PerLayerWeightsHeatMapChart
-from Visualizer.kde.heatmap.PerNetWeightsHeatMapAnimation import PerNetWeightsHeatMapAnimation
-from Visualizer.kde.heatmap.PerNetWeightsHeatmapChart import PerNetWeightsHeatMapChart
-from Visualizer.metrics.PerLayerMetricsChart import PerLayerMetricsChart
-from Visualizer.metrics.PerNetMetricsChart import PerNetMetricsChart
-from Visualizer.norms.PerLayerNormsChart import PerLayerNormsChart
-from Visualizer.norms.PerNetNormsChart import PerNetNormsChart
-from Visualizer.trajectory.PerLayerTrajectoryChart import PerLayerTrajectoryChart
-from Visualizer.trajectory.PerNetTrajectoryChart import PerNetTrajectoryChart
-from WeightsAnalyzer.analyzer.PerLayerAnalyzer import PerLayerAnalyzer
-from WeightsAnalyzer.analyzer.PerNetAnalyzer import PerNetAnalyzer
 from nn.MLP import MLP
-from nn.activation.LeakyReLU import LeakyReLu
-from nn.activation.Linear import Linear
 from nn.activation.ReLU import ReLU
 from nn.activation.Sigmoid import Sigmoid
 from nn.initializer.He import He
 from nn.initializer.Xavier import Xavier
 from nn.loss.BinaryCrossEntropy import BinaryCrossEntropy
-from nn.loss.MAE import MAE
-from nn.loss.MSE import MSE
-from nn.loss.SoftmaxCrossEntropy import SoftmaxCrossEntropy
-from nn.optimizer.AdaGrad import AdaGrad
 from nn.optimizer.Adam import Adam
-from nn.optimizer.GradientDescent import GradientDescent
-from nn.optimizer.GradientDescentMomentum import GradientDescentMomentum
-from nn.optimizer.RMSprop import RMSprop
-from nn.optimizer.AdamW import AdamW
 
-from nn.regularization.Lasso import Lasso
-from nn.regularization.Ridge import Ridge
-
-n_drifts = 4
+n_drifts = 5
 
 if n_drifts != 0:
-    n_chunks = n_drifts * 200
+    n_chunks = n_drifts * 150
 else:
     n_chunks = 200
 
-stream = StreamGenerator(n_chunks=n_chunks, chunk_size=200, n_drifts=n_drifts, concept_sigmoid_spacing=999)
+stream = StreamGenerator(n_chunks=n_chunks, chunk_size=200, n_drifts=n_drifts, concept_sigmoid_spacing=5, incremental=True)
 
 mlp = MLP(batch_size=200)
 
@@ -88,12 +53,13 @@ monitor.plot()
 warmup = 50
 
 # calibrator = Calibrator(model=mlp, percentile=99, warmup=warmup)
-# threshold = calibrator.calibrate_velocity()
+# t, m  = calibrator.calibrate_velocity()
 
-# print(threshold) # 0.03001696694393264
+# print(t) # 0.03646897308103052
+# print(m) # 19.849999999999998
 
-threshold = 0.03001696694393264
-min_length = 13
+threshold = 0.03646897308103052
+min_length = 20
 
 velocities = monitor.analyzers[0].get_metrics()["velocity"][delta_t+1:]
 

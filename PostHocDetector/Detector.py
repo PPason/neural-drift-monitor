@@ -5,7 +5,7 @@ class Detector:
     def __init__(self, threshold, min_length, grace_period):
         self.threshold = threshold
         self.min_length = min_length
-        self.detections = 0
+        self.n_detections = 0
         self.grace_period = grace_period
 
     def _detection_regions(self, detections):
@@ -37,7 +37,7 @@ class Detector:
             if end - start >= self.min_length:
                 start_end_regions.append((start, end))
 
-        self.detections = len(start_end_regions)
+        self.n_detections = len(start_end_regions)
 
         return start_end_regions
 
