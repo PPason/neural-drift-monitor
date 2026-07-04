@@ -9,6 +9,7 @@ from sklearn.metrics import accuracy_score
 from strlearn.streams import StreamGenerator
 
 from Monitor.Monitor import Monitor
+from PostHocDetector.Calibrator import Calibrator
 from PostHocDetector.EMADetector import EMADetector
 from Visualizer.Loss.LossChart import LossChart
 from Visualizer.kde.distance.PerLayerDistanceChart import PerLayerDistanceChart
@@ -48,7 +49,7 @@ from nn.regularization.Ridge import Ridge
 
 n_chunks = 500
 
-stream = StreamGenerator(n_chunks=n_chunks, chunk_size=200, n_drifts=4, concept_sigmoid_spacing=999)
+stream = StreamGenerator(n_chunks=n_chunks, chunk_size=200, n_drifts=0)
 
 mlp = MLP(batch_size=200)
 
@@ -81,7 +82,15 @@ monitor.plot()
 velocities = monitor.analyzers[0].get_metrics()["velocity"][delta_t+1:]
 ema_velocities = monitor.analyzers[0].get_metrics()["ema_velocity"][delta_t+1:]
 
-detector = EMADetector(threshold=0.008)
+# calibrator = Calibrator(mlp)
+# threshold = calibrator.calibrate()
+
+# print(threshold) # 0.0037382758842762496
+
+threshold = 0.0037382758842762496
+min_length = 5
+
+detector = EMADetector(threshold=threshold, min_length=min_length)
 detections, signal = detector.detect(velocities, ema_velocities)
 
 # print(detections)

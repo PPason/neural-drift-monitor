@@ -47,7 +47,7 @@ from nn.regularization.Ridge import Ridge
 
 n_chunks = 1000
 
-stream = StreamGenerator(n_chunks=n_chunks, chunk_size=200, n_drifts=2)
+stream = StreamGenerator(n_chunks=n_chunks, chunk_size=200, n_drifts=2, concept_sigmoid_spacing=5, incremental=True)
 
 mlp = MLP(batch_size=200)
 
@@ -63,7 +63,7 @@ first = True
 
 delta_t = 1
 
-charts = [PerNetDistanceChart(), PerLayerDistanceChart(), PerNetWeightsHeatMapChart(), PerLayerWeightsHeatMapChart()]
+charts = [PerNetMetricsChart(), PerNetWeightsHeatMapChart(), PerLayerWeightsHeatMapChart(), PerNetTrajectoryChart(), PerLayerTrajectoryChart()]
 
 animations = [PerNetWeightsHeatMapAnimation(), PerLayerWeightsHeatMapAnimation()]
 

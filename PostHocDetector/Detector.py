@@ -2,8 +2,9 @@ from abc import abstractmethod
 
 class Detector:
 
-    def __init__(self, threshold):
+    def __init__(self, threshold, min_length):
         self.threshold = threshold
+        self.min_length = min_length
         self.detections = 0
 
     def _detection_regions(self, detections):
@@ -25,9 +26,19 @@ class Detector:
         start_end_regions = []
 
         for i in range(len(regions)):
-            start_end_regions.append((regions[i][0], regions[i][-1]))
+            start = regions[i][0]
+            end = regions[i][-1]
+
+            if end - start >= self.min_length:
+                start_end_regions.append((start, end))
+
+        self.detections = len(start_end_regions)
 
         return start_end_regions
+
+    @abstractmethod
+    def _calibration(self):
+        pass
 
     @abstractmethod
     def detect(self, *args):
