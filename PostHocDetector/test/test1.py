@@ -82,16 +82,18 @@ monitor.plot()
 velocities = monitor.analyzers[0].get_metrics()["velocity"][delta_t+1:]
 ema_velocities = monitor.analyzers[0].get_metrics()["ema_velocity"][delta_t+1:]
 
-# calibrator = Calibrator(mlp)
-# threshold = calibrator.calibrate()
+calibrator = Calibrator(mlp)
+threshold = calibrator.calibrate_ema()
 
-# print(threshold) # 0.0037382758842762496
+print(threshold) # 0.0037382758842762496
 
-threshold = 0.0037382758842762496
+# threshold = 0.0037382758842762496
 min_length = 5
 
 detector = EMADetector(threshold=threshold, min_length=min_length)
-detections, signal = detector.detect(velocities, ema_velocities)
+detections = detector.detect(velocities, ema_velocities)
+
+signal = np.array(velocities) -  np.array(ema_velocities)
 
 # print(detections)
 

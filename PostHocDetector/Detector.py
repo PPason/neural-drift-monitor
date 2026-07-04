@@ -2,10 +2,11 @@ from abc import abstractmethod
 
 class Detector:
 
-    def __init__(self, threshold, min_length):
+    def __init__(self, threshold, min_length, grace_period):
         self.threshold = threshold
         self.min_length = min_length
         self.detections = 0
+        self.grace_period = grace_period
 
     def _detection_regions(self, detections):
         if len(detections) == 0:
@@ -16,12 +17,16 @@ class Detector:
 
         for i in range(len(detections)):
             if detections[i] == 1:
-                region.append(i)
+                if i > self.grace_period:
+                    region.append(i)
 
             else:
                 if len(region) >= 1:
                     regions.append(region)
                 region = []
+
+        if len(region) > 0:
+            regions.append(region)
 
         start_end_regions = []
 
