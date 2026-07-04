@@ -7,6 +7,7 @@ class Detector:
         self.min_length = min_length
         self.n_detections = 0
         self.grace_period = grace_period
+        self.detected_chunks = []
 
     def _detection_regions(self, detections):
         if len(detections) == 0:
@@ -36,14 +37,11 @@ class Detector:
 
             if end - start >= self.min_length:
                 start_end_regions.append((start, end))
+                self.detected_chunks.append(start)
 
         self.n_detections = len(start_end_regions)
 
         return start_end_regions
-
-    @abstractmethod
-    def _calibration(self):
-        pass
 
     @abstractmethod
     def detect(self, *args):

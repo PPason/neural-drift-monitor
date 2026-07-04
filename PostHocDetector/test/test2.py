@@ -13,14 +13,14 @@ from nn.initializer.Xavier import Xavier
 from nn.loss.BinaryCrossEntropy import BinaryCrossEntropy
 from nn.optimizer.Adam import Adam
 
-n_drifts = 5
+n_drifts = 10
 
 if n_drifts != 0:
     n_chunks = n_drifts * 150
 else:
     n_chunks = 200
 
-stream = StreamGenerator(n_chunks=n_chunks, chunk_size=200, n_drifts=n_drifts, concept_sigmoid_spacing=5, incremental=True)
+stream = StreamGenerator(n_chunks=n_chunks, chunk_size=200, n_drifts=n_drifts, concept_sigmoid_spacing=999)
 
 mlp = MLP(batch_size=200)
 
@@ -69,6 +69,8 @@ detections = detector.detect(velocities)
 signal = np.array(velocities)
 
 # print(detections)
+
+print(detector.detected_chunks)
 
 fig, ax = plt.subplots()
 
