@@ -5,6 +5,7 @@ from strlearn.streams import StreamGenerator
 from Monitor.Monitor import Monitor
 from PostHocDetector.Calibrator import Calibrator
 from PostHocDetector.VelocityDetector import VelocityDetector
+from Visualizer.detection.DetectionChart import DetectionChart
 from nn.MLP import MLP
 from nn.activation.ReLU import ReLU
 from nn.activation.Sigmoid import Sigmoid
@@ -13,7 +14,7 @@ from nn.initializer.Xavier import Xavier
 from nn.loss.BinaryCrossEntropy import BinaryCrossEntropy
 from nn.optimizer.Adam import Adam
 
-n_drifts = 10
+n_drifts = 4
 
 if n_drifts != 0:
     n_chunks = n_drifts * 150
@@ -68,16 +69,7 @@ detections = detector.detect(velocities)
 
 signal = np.array(velocities)
 
-# print(detections)
-
-print(detector.detected_chunks)
-
-fig, ax = plt.subplots()
-
-ax.plot(signal)
-ax.hlines(detector.threshold, xmin=0, xmax=len(velocities), color='r')
-
-for i in range(len(detections)):
-    ax.axvspan(xmin=detections[i][0], xmax=detections[i][1], color='r', alpha=0.5)
+detections_chart = DetectionChart(signal, detections, threshold)
+detections_chart.plot()
 
 plt.show()

@@ -6,6 +6,7 @@ from strlearn.streams import StreamGenerator
 from Monitor.Monitor import Monitor
 from PostHocDetector.Calibrator import Calibrator
 from PostHocDetector.EMADetector import EMADetector
+from Visualizer.detection.DetectionChart import DetectionChart
 from nn.MLP import MLP
 from nn.activation.ReLU import ReLU
 from nn.activation.Sigmoid import Sigmoid
@@ -16,7 +17,7 @@ from nn.optimizer.Adam import Adam
 
 n_chunks = 500
 
-stream = StreamGenerator(n_chunks=n_chunks, chunk_size=200, n_drifts=0)
+stream = StreamGenerator(n_chunks=n_chunks, chunk_size=200, n_drifts=5)
 
 mlp = MLP(batch_size=200)
 
@@ -49,27 +50,21 @@ monitor.plot()
 velocities = monitor.analyzers[0].get_metrics()["velocity"][delta_t+1:]
 ema_velocities = monitor.analyzers[0].get_metrics()["ema_velocity"][delta_t+1:]
 
-calibrator = Calibrator(mlp)
-threshold = calibrator.calibrate_ema()
+# calibrator = Calibrator(mlp)
+# threshold, min_length = calibrator.calibrate_ema()
 
-print(threshold) # 0.0037382758842762496
+# print(threshold) # 0.015605334959753473
+# print(min_length) # 7.0
 
-# threshold = 0.0037382758842762496
-min_length = 5
+threshold = 0.0037382758842762496
+min_length = 7
 
 detector = EMADetector(threshold=threshold, min_length=min_length)
 detections = detector.detect(velocities, ema_velocities)
 
 signal = np.array(velocities) -  np.array(ema_velocities)
 
-# print(detections)
-
-fig, ax = plt.subplots()
-
-ax.plot(signal)
-ax.hlines(detector.threshold, xmin=0, xmax=n_chunks, color='r')
-
-for i in range(len(detections)):
-    ax.axvspan(xmin=detections[i][0], xmax=detections[i][1], color='r', alpha=0.5)
+detections_chart = DetectionChart(signal, detections, threshold)
+detections_chart.plot()
 
 plt.show()
