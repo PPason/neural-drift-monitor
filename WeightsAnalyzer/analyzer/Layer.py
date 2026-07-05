@@ -1,5 +1,4 @@
 from collections import deque
-
 import numpy as np
 
 class Layer:
@@ -20,7 +19,6 @@ class Layer:
 
         self.velocities = []
         self.accelerations = []
-        self.cosine_similarities = []
         self.ema_velocities = []
 
     def update_weights(self, weights):
@@ -42,20 +40,6 @@ class Layer:
 
         self.delta_w_t = w_t - w_t_k
         self.delta_w_t_minus_1 = w_t_minus_1 - w_t_minus_1_k
-
-    def cosine_similarity(self):
-        if self.t < self.delta_t + 2:
-            self.cosine_similarities.append(np.nan)
-            return
-
-        denominator = (
-                (np.linalg.norm(self.delta_w_t) + 1e-7)
-                * (np.linalg.norm(self.delta_w_t_minus_1) + 1e-7)
-        )
-
-        cos_sim = np.sum(self.delta_w_t * self.delta_w_t_minus_1) / denominator
-
-        self.cosine_similarities.append(cos_sim)
 
     def ema_velocity(self):
         if self.t < self.delta_t + 2:

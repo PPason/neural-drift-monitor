@@ -67,7 +67,7 @@ class Monitor:
 
         if isinstance(metric_chart, PerLayer):
             metrics_per_layer = self.analyzers[1].get_metrics()
-            metrics = [[], [], [], []]
+            metrics = [[], [], []]
 
             for n_of_layer, m in metrics_per_layer.items():
                 for i, (metric, values) in enumerate(m.items()):

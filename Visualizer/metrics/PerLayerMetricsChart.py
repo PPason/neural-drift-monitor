@@ -22,7 +22,7 @@ class PerLayerMetricsChart(MetricsChart, PerLayer):
 
         self._init_filter()
 
-        self.fig, self.ax = plt.subplots(nrows=self.n_layers, ncols=4, figsize=(10, 10))
+        self.fig, self.ax = plt.subplots(nrows=self.n_layers, ncols=3, figsize=(10, 10))
 
         for n_layer in range(self.n_layers):
             for n_metric in range(4):

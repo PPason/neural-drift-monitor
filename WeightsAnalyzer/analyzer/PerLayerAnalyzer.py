@@ -20,7 +20,6 @@ class PerLayerAnalyzer(Analyzer, PerLayer):
             layer.velocity()
             layer.acceleration()
             layer.ema_velocity()
-            layer.cosine_similarity()
 
     def _init_layers(self, weights):
         amount_of_layers = len(weights)
@@ -53,7 +52,6 @@ class PerLayerAnalyzer(Analyzer, PerLayer):
             {
             "velocity": layer.velocities,
             "acceleration": layer.accelerations,
-            "cosine_similarity": layer.cosine_similarities,
             "ema_velocity": layer.ema_velocities
             }
             for layer in self._layers}
@@ -63,7 +61,6 @@ class PerLayerAnalyzer(Analyzer, PerLayer):
             {
                 "velocity": layer.velocities[-1],
                 "acceleration": layer.accelerations[-1],
-                "cosine_similarity": layer.cosine_similarities[-1],
                 "ema_velocity": layer.ema_velocities[-1]
             }
             for layer in self._layers}

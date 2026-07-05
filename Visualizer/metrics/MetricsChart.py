@@ -10,7 +10,7 @@ class MetricsChart(Chart):
     def __init__(self, n_layers=None, cut_first_n_chunks=0, chart_filter=None, filter_attribute=None):
         super().__init__(cut_first_n_chunks)
         self.n_layers = n_layers
-        self.metrics_names = ["Velocity", "Acceleration", "Cosine similarity", "EMA velocity"]
+        self.metrics_names = ["Velocity", "Acceleration", "EMA velocity"]
         self.metrics = None
         self.chart_filter = chart_filter
         self.filter_attribute = filter_attribute

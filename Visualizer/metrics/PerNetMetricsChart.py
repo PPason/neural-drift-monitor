@@ -14,7 +14,7 @@ class PerNetMetricsChart(MetricsChart, PerNet):
         self.save_chart = save_chart
 
     def _create_chart(self):
-        self.fig, self.ax = plt.subplots(nrows=1, ncols=4, figsize=(10, 10))
+        self.fig, self.ax = plt.subplots(nrows=1, ncols=3, figsize=(10, 10))
 
         self._init_filter()
 

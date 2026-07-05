@@ -45,9 +45,9 @@ from nn.optimizer.AdamW import AdamW
 from nn.regularization.Lasso import Lasso
 from nn.regularization.Ridge import Ridge
 
-n_chunks = 1000
+n_chunks = 500
 
-stream = StreamGenerator(n_chunks=n_chunks, chunk_size=200, n_drifts=2, concept_sigmoid_spacing=5, incremental=True)
+stream = StreamGenerator(n_chunks=n_chunks, chunk_size=200, n_drifts=0)
 
 mlp = MLP(batch_size=200)
 
