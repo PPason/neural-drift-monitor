@@ -10,8 +10,6 @@ from strlearn.streams import StreamGenerator
 
 from Monitor.Monitor import Monitor
 from Visualizer.Loss.LossChart import LossChart
-from Visualizer.kde.distance.PerLayerDistanceChart import PerLayerDistanceChart
-from Visualizer.kde.distance.PerNetDistanceChart import PerNetDistanceChart
 from Visualizer.kde.heatmap.PerLayerWeightsHeatmapAnimation import PerLayerWeightsHeatMapAnimation
 from Visualizer.kde.heatmap.PerLayerWeightsHeatmapChart import PerLayerWeightsHeatMapChart
 from Visualizer.kde.heatmap.PerNetWeightsHeatMapAnimation import PerNetWeightsHeatMapAnimation
@@ -63,7 +61,7 @@ first = True
 
 delta_t = 1
 
-charts = [PerNetMetricsChart(save_chart=True), PerLayerMetricsChart(save_chart=True), PerNetWeightsHeatMapChart(), PerLayerWeightsHeatMapChart(), PerNetTrajectoryChart(), PerLayerTrajectoryChart()]
+charts = [PerNetMetricsChart(), PerLayerMetricsChart(), PerNetWeightsHeatMapChart(), PerLayerWeightsHeatMapChart(), PerNetTrajectoryChart(), PerLayerTrajectoryChart()]
 
 animations = [PerNetWeightsHeatMapAnimation(), PerLayerWeightsHeatMapAnimation()]
 
