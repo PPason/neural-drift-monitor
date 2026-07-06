@@ -69,7 +69,7 @@ Format:
   "Per Net": {
     "velocity": x,
     "acceleration": y,
-    "cosine_similarity": z,
+    "ema_acceleration": z,
     "ema_velocity": t
   }
 }
@@ -91,19 +91,19 @@ Example for 3 layer MLP.
     0: {
       "velocity": x0,
       "acceleration": y0,
-      "cosine_similarity": z0,
+      "ema_acceleration": z0,
       "ema_velocity": t0
     },
     1: {
       "velocity": x1,
       "acceleration": y1,
-      "cosine_similarity": z1,
+      "ema_acceleration": z1,
       "ema_velocity": t1
     },
     2: {
       "velocity": x2,
       "acceleration": y2,
-      "cosine_similarity": z2,
+      "ema_acceleration": z2,
       "ema_velocity": t2
     }
   }

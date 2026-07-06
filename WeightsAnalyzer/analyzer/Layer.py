@@ -9,8 +9,8 @@ class Layer:
         self.delta_w_t = None
         self.delta_w_t_minus_1 = None
 
-        self._alpha_v = 0.1
-        self._alpha_a = 0.1
+        self._alpha_v = 0.05
+        self._alpha_a = 0.05
         self._ema_v = None
         self._ema_a = None
 
