@@ -14,24 +14,31 @@ class PerLayerWeightsHeatMapAnimation(WeightsHeatMapAnimation, PerLayer):
         self.density = None
         self.used_kernel_bandwidth = None
         self.min_maxes = None
+        self.animations = []
+        self.figs = []
+        self.axes = []
 
     def add_weights(self, weights):
         self.density, self.used_kernel_bandwidth, self.min_maxes = weights[0], weights[1], weights[2]
         self.n_layers = len(self.density)
 
-    def _update(self, frame):
-        for n_layer in range(self.n_layers):
-            self.fig.suptitle(f"Density | chunks {frame * self.window_size} - {(frame + 1) * self.window_size}")
-            self.ax[n_layer].imshow(self.density[n_layer][frame].T, origin='lower', cmap='hot', extent=self.min_maxes[n_layer])
-            self.ax[n_layer].set_title(f"Layer {n_layer} | bandwidth {self.used_kernel_bandwidth[n_layer]:.3f}")
+    def _update(self, frame, n_layer):
+        self.figs[n_layer].suptitle(f"Density | chunks {frame * self.window_size} - {(frame + 1) * self.window_size}")
+        self.axes[n_layer].imshow(self.density[n_layer][frame].T, origin='lower', cmap='hot', extent=self.min_maxes[n_layer])
+        self.axes[n_layer].set_title(f"Layer {n_layer} | bandwidth {self.used_kernel_bandwidth[n_layer]:.3f}")
 
     def plot(self):
-        self.fig, self.ax = plt.subplots(nrows=1, ncols=self.n_layers, figsize=(10, 10))
+        for n_layer in range(self.n_layers):
+            fig, ax = plt.subplots(nrows=1, ncols=1, figsize=(10, 10))
+            animation = FuncAnimation(fig, self._update, frames=int(len(self.density[0])), fargs=(n_layer,), interval=1000, blit=False)
 
-        self.animation = FuncAnimation(self.fig, self._update, frames=int(len(self.density[0])), interval=1000, blit=False)
+            self.figs.append(fig)
+            self.axes.append(ax)
+            self.animations.append(animation)
 
         if self.save_animation:
             self.save()
 
     def save(self):
-        self.animation.save(f"{SAVING_DIR}/{self.filename}.{self.format}", writer='pillow', fps=2)
+        for n_layer in range(self.n_layers):
+            self.animations[n_layer].save(f"{SAVING_DIR}/{self.filename}{n_layer}{self.format}", writer='pillow', fps=2)

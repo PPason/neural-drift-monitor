@@ -1,5 +1,4 @@
 from abc import abstractmethod
-
 from Monitor.WeightsHistoryDemanding import WeightsHistoryDemanding
 from Visualizer.Chart import Chart
 

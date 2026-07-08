@@ -1,8 +1,6 @@
 from matplotlib import pyplot as plt
-
 from Monitor.PerLayer import PerLayer
 from Visualizer.metrics.MetricsChart import MetricsChart
-
 from save_config import SAVING_DIR
 
 class PerLayerMetricsChart(MetricsChart, PerLayer):
@@ -59,4 +57,4 @@ class PerLayerMetricsChart(MetricsChart, PerLayer):
 
     def save(self):
         for n_layer in range(self.n_layers):
-            self.figs[n_layer].savefig(fname=f"{SAVING_DIR}/{self.filename}{n_layer}.{self.format}")
+            self.figs[n_layer].savefig(fname=f"{SAVING_DIR}/{self.filename}{n_layer}{self.format}")

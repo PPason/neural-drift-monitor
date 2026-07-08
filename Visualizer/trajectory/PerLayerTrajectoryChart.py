@@ -9,9 +9,9 @@ class PerLayerTrajectoryChart(TrajectoryChart, PerLayer):
         super().__init__(n_layers, cut_first_n_chunks)
         self.reduced_weights = None
         self.explained_variance = None
-        self.weights_inited = False
         self.filename = filename
         self.save_chart = save_chart
+        self.figs = []
 
     def add_weights(self, weights):
         self.reduced_weights, self.explained_variance = weights[0], weights[1]
@@ -21,17 +21,19 @@ class PerLayerTrajectoryChart(TrajectoryChart, PerLayer):
             self.reduced_weights[n_layer] = self.reduced_weights[n_layer][self.cut_first_n_chunks:, :]
 
     def _create_chart(self):
-        self.fig, self.ax = plt.subplots(nrows=1, ncols=self.n_layers, figsize=(10, 10))
-
         for n_layer in range(self.n_layers):
-            self.ax[n_layer].set_title(f"Layer {n_layer}, Weights Trajectory")
-            self.ax[n_layer].set_xlabel(f"1st PCA component: {self.explained_variance[n_layer][0] * 100:.3f}%")
-            self.ax[n_layer].set_ylabel(f"2nd PCA component: {self.explained_variance[n_layer][1] * 100:.3f}%")
+            fig, ax = plt.subplots(nrows=1, ncols=1, figsize=(10, 10))
+
+            self.figs.append(fig)
+
+            ax.set_title(f"Layer {n_layer}, Weights Trajectory")
+            ax.set_xlabel(f"1st PCA component: {self.explained_variance[n_layer][0] * 100:.3f}%")
+            ax.set_ylabel(f"2nd PCA component: {self.explained_variance[n_layer][1] * 100:.3f}%")
 
             # red is first
-            self.ax[n_layer].scatter(self.reduced_weights[n_layer][0, 0], self.reduced_weights[n_layer][0, 1], c='red', zorder=10)
+            ax.scatter(self.reduced_weights[n_layer][0, 0], self.reduced_weights[n_layer][0, 1], c='red', zorder=10)
 
-            self.ax[n_layer].scatter(self.reduced_weights[n_layer][1:, 0], self.reduced_weights[n_layer][1:, 1])
+            ax.scatter(self.reduced_weights[n_layer][1:, 0], self.reduced_weights[n_layer][1:, 1])
 
     def plot(self):
         self._create_chart()
@@ -40,4 +42,5 @@ class PerLayerTrajectoryChart(TrajectoryChart, PerLayer):
             self.save()
 
     def save(self):
-        self.fig.savefig(fname=f"{SAVING_DIR}/{self.filename}.{self.format}")
+        for n_layer in range(self.n_layers):
+            self.figs[n_layer].savefig(fname=f"{SAVING_DIR}/{self.filename}{n_layer}{self.format}")

@@ -1,13 +1,6 @@
 import copy
-
-import numpy as np
 import matplotlib.pyplot as plt
-import strlearn
-from sklearn.decomposition import PCA
-
-from sklearn.metrics import accuracy_score
 from strlearn.streams import StreamGenerator
-
 from Monitor.Monitor import Monitor
 from Visualizer.Loss.LossChart import LossChart
 from Visualizer.kde.heatmap.PerLayerWeightsHeatmapAnimation import PerLayerWeightsHeatMapAnimation
@@ -61,7 +54,7 @@ first = True
 
 delta_t = 1
 
-charts = [PerNetTrajectoryChart(), PerLayerTrajectoryChart(), PerNetWeightsHeatMapChart(), PerLayerWeightsHeatMapChart()]
+charts = [PerNetMetricsChart(), PerLayerMetricsChart(), PerNetTrajectoryChart(), PerLayerTrajectoryChart(), PerNetWeightsHeatMapChart(), PerLayerWeightsHeatMapChart()]
 
 animations = [PerNetWeightsHeatMapAnimation(), PerLayerWeightsHeatMapAnimation()]
 

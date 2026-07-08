@@ -1,5 +1,4 @@
 from abc import abstractmethod
-
 from Visualizer.Chart import Chart
 from Visualizer.utils.filters.EmptyFilter import EmptyFilter
 from Visualizer.utils.filters.GaussianFilter import GaussianFilter

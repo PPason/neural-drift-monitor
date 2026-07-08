@@ -34,4 +34,4 @@ class PerNetNormsChart(NormsChart, PerNet):
             self.save()
 
     def save(self):
-        self.fig.savefig(fname=f"{SAVING_DIR}/{self.filename}.{self.format}")
+        self.fig.savefig(fname=f"{SAVING_DIR}/{self.filename}{self.format}")
