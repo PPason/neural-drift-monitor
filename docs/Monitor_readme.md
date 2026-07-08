@@ -22,8 +22,6 @@ samples are collected and analyzed (metrics are calculated).
 charts is a list of Charts, can be chosen from:
 - PerNetTrajectoryChart
 - PerLayerTrajectoryChart
-- PerNetNormsChart
-- PerLayerNormsChart
 - PerNetMetricsChart
 - PerLayerMetricsChart
 

@@ -9,8 +9,6 @@ from Visualizer.kde.heatmap.PerNetWeightsHeatMapAnimation import PerNetWeightsHe
 from Visualizer.kde.heatmap.PerNetWeightsHeatmapChart import PerNetWeightsHeatMapChart
 from Visualizer.metrics.PerLayerMetricsChart import PerLayerMetricsChart
 from Visualizer.metrics.PerNetMetricsChart import PerNetMetricsChart
-from Visualizer.norms.PerLayerNormsChart import PerLayerNormsChart
-from Visualizer.norms.PerNetNormsChart import PerNetNormsChart
 from Visualizer.trajectory.PerLayerTrajectoryChart import PerLayerTrajectoryChart
 from Visualizer.trajectory.PerNetTrajectoryChart import PerNetTrajectoryChart
 from WeightsAnalyzer.analyzer.PerLayerAnalyzer import PerLayerAnalyzer

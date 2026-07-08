@@ -52,22 +52,6 @@ chart = PerNetTrajectoryChart(n_layers=None, cut_first_n_chunks=0, save_chart=Fa
 chart = PerLayerTrajectoryChart(n_layers=None, cut_first_n_chunks=0, save_chart=False, filename="trajectory_per_layer")
 ```
 
-#### Norms
-
-L2 norms of weights.
-
-##### PerNetNormsChart
-
-```python
-chart = PerNetNormsChart(n_layers=None, cut_first_n_chunks=0, save_chart=False, filename="norms_per_net")
-```
-
-##### PerLayerNormsChart
-
-```python
-chart = PerLayerTrajectoryChart(n_layers=None, cut_first_n_chunks=0, save_chart=False, filename="norms_per_layer")
-```
-
 #### Metrics
 
 ##### PerNetMetricsChart
@@ -115,11 +99,11 @@ They can be little laggy, so better save them.
 ##### PerNetWeightsHeatMapAnimation
 
 ```python
-animation = PerNetWeightsHeatMapAnimation(n_layers=None, window_size=100, cut_first_n_chunks=0, bandwidth=0.5, save_animation=False, filename="heatmap_animation")
+animation = PerNetWeightsHeatMapAnimation(n_layers=None, window_size=100, cut_first_n_chunks=0, bandwidth='auto', save_animation=False, filename="heatmap_animation")
 ```
 
 ##### PerLayerWeightsHeatMapAnimation
 
 ```python
-animation = PerLayerWeightsHeatMapAnimation(n_layers=None, window_size=100, cut_first_n_chunks=0, bandwidth=0.5, save_animation=False, filename="heatmap_animation")
+animation = PerLayerWeightsHeatMapAnimation(n_layers=None, window_size=100, cut_first_n_chunks=0, bandwidth='auto', save_animation=False, filename="heatmap_animation")
 ```
