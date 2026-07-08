@@ -61,7 +61,7 @@ first = True
 
 delta_t = 1
 
-charts = [PerNetMetricsChart(), PerLayerMetricsChart(), PerNetWeightsHeatMapChart(), PerLayerWeightsHeatMapChart(), PerNetTrajectoryChart(), PerLayerTrajectoryChart()]
+charts = [PerNetTrajectoryChart(), PerLayerTrajectoryChart(), PerNetWeightsHeatMapChart(), PerLayerWeightsHeatMapChart()]
 
 animations = [PerNetWeightsHeatMapAnimation(), PerLayerWeightsHeatMapAnimation()]
 

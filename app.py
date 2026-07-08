@@ -1,11 +1,8 @@
 import copy
-
 import numpy as np
 from matplotlib import pyplot as plt
-
 from Config.Loader.ConfigLoader import ConfigLoader
 from Config.Validator.ConfigValidator import ConfigValidator
-
 from pathlib import Path
 
 BASE_DIR = Path(__file__).parent
@@ -21,10 +18,11 @@ if validated_config is None:
 
 loader = ConfigLoader()
 
-mlp, stream, raport = loader.load_config(validated_config)
+mlp, stream, report = loader.load_config(validated_config)
 
-monitor = raport[0]
-loss_chart = raport[1]
+monitor = report[0]
+loss_chart = report[1]
+# detector report[2]
 
 classes = stream.get_classes()
 
