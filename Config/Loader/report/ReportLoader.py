@@ -1,4 +1,6 @@
 from Monitor.Monitor import Monitor
+from PostHocDetector.EMADetector import EMADetector
+from PostHocDetector.VelocityDetector import VelocityDetector
 from Visualizer.Loss.LossChart import LossChart
 from Visualizer.kde.heatmap.PerLayerWeightsHeatmapAnimation import PerLayerWeightsHeatMapAnimation
 from Visualizer.kde.heatmap.PerLayerWeightsHeatmapChart import PerLayerWeightsHeatMapChart
@@ -6,8 +8,6 @@ from Visualizer.kde.heatmap.PerNetWeightsHeatMapAnimation import PerNetWeightsHe
 from Visualizer.kde.heatmap.PerNetWeightsHeatmapChart import PerNetWeightsHeatMapChart
 from Visualizer.metrics.PerLayerMetricsChart import PerLayerMetricsChart
 from Visualizer.metrics.PerNetMetricsChart import PerNetMetricsChart
-from Visualizer.norms.PerLayerNormsChart import PerLayerNormsChart
-from Visualizer.norms.PerNetNormsChart import PerNetNormsChart
 from Visualizer.trajectory.PerLayerTrajectoryChart import PerLayerTrajectoryChart
 from Visualizer.trajectory.PerNetTrajectoryChart import PerNetTrajectoryChart
 
@@ -18,6 +18,7 @@ class ReportLoader:
         self.charts = []
         self.animations = []
         self.loss_chart = None
+        self.detector = None
 
     def _load_metric_chart(self, metric_chart_dict):
         show = metric_chart_dict['show']
@@ -107,24 +108,6 @@ class ReportLoader:
 
         return None
 
-    def _load_norm_chart(self, norm_chart_dict):
-        show = norm_chart_dict['show']
-
-        if show is False:
-            return None
-
-        cut_first_n_chunks = norm_chart_dict['cut_first_n_chunks']
-        per_net = norm_chart_dict['per_net']
-        per_layer = norm_chart_dict['per_layer']
-
-        if per_net is True:
-            self.charts.append(PerNetNormsChart(cut_first_n_chunks=cut_first_n_chunks, save_chart=True))
-
-        if per_layer is True:
-            self.charts.append(PerLayerNormsChart(cut_first_n_chunks=cut_first_n_chunks, save_chart=True))
-
-        return None
-
     def _load_heatmap_animation(self, heatmap_animation_dict):
         show = heatmap_animation_dict['show']
 
@@ -138,16 +121,30 @@ class ReportLoader:
         window_size = heatmap_animation_dict['window_size']
 
         if per_net is True:
-            self.charts.append(PerNetWeightsHeatMapAnimation(cut_first_n_chunks=cut_first_n_chunks,
+            self.animations.append(PerNetWeightsHeatMapAnimation(cut_first_n_chunks=cut_first_n_chunks,
                                                              kernel_bandwidth=kernel_bandwidth,
                                                              window_size=window_size,
                                                              save_animation=True))
 
         if per_layer is True:
-            self.charts.append(PerLayerWeightsHeatMapAnimation(cut_first_n_chunks=cut_first_n_chunks,
+            self.animations.append(PerLayerWeightsHeatMapAnimation(cut_first_n_chunks=cut_first_n_chunks,
                                                                kernel_bandwidth=kernel_bandwidth,
                                                                window_size=window_size,
                                                                save_animation=True))
+        return None
+
+    def _load_detector(self, detector_dict):
+        type = detector_dict['type']
+        grace_period = detector_dict['grace_period']
+        min_length = detector_dict['min_length']
+        threshold = detector_dict['threshold']
+
+        match type:
+            case "velocity":
+                self.detector = VelocityDetector(threshold=threshold, min_length=min_length, grace_period=grace_period)
+            case "ema":
+                self.detector = EMADetector(threshold=threshold, grace_period=grace_period, min_length=min_length)
+
         return None
 
     def load_report(self, raport_dict):
@@ -157,18 +154,19 @@ class ReportLoader:
         animations_config = raport_dict["animations"]
 
         loss_chart = charts_config["loss"]
-        norm_chart = charts_config["norm"]
         trajectory_chart = charts_config["trajectory"]
         heatmap_chart = charts_config["heatmap"]
         metric_chart = charts_config["metric"]
 
         heatmap_animation = animations_config["heatmap"]
 
-        self._load_norm_chart(norm_chart)
+        detector = raport_dict["detector"]
+
         self._load_heatmap_chart(heatmap_chart)
         self._load_loss_chart(loss_chart)
         self._load_trajectory_chart(trajectory_chart)
         self._load_metric_chart(metric_chart)
         self._load_heatmap_animation(heatmap_animation)
+        self._load_detector(detector)
 
-        return Monitor(delta_t=delta_t, charts=self.charts, animations=self.animations), self.loss_chart
+        return Monitor(delta_t=delta_t, charts=self.charts, animations=self.animations), self.loss_chart, self.detector

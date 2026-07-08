@@ -1,5 +1,4 @@
 import numpy as np
-
 from PostHocDetector.Detector import Detector
 
 class EMADetector(Detector):

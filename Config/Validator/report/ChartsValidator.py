@@ -1,33 +1,17 @@
 from Config.Validator.report.HeatmapValidator import HeatmapValidator
 from Config.Validator.report.LossValidator import LossValidator
 from Config.Validator.report.MetricValidator import MetricValidator
-from Config.Validator.report.NormValidator import NormValidator
 from Config.Validator.report.TrajectoryValidator import TrajectoryValidator
 
 class ChartsValidator:
 
     def __init__(self):
-        self.norm_validator = NormValidator()
         self.heatmap_validator = HeatmapValidator(type="chart")
         self.metric_validator = MetricValidator()
         self.loss_validator = LossValidator()
         self.trajectory_validator = TrajectoryValidator()
 
     def validate_charts(self, charts_config):
-       try:
-           norm = charts_config["norm"]
-       except KeyError:
-           raise KeyError("norm field not found")
-
-       try:
-           self.norm_validator.validate_norm(norm)
-       except KeyError as e:
-            raise KeyError(str(e))
-       except TypeError as e:
-           raise TypeError(str(e))
-       except ValueError as e:
-           raise ValueError(str(e))
-
        try:
            trajectory = charts_config["trajectory"]
        except KeyError:

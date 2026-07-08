@@ -47,12 +47,6 @@
                 "filter": null,
                 "filter_attribute": null
             },
-            "norm":{
-                 "show": true,
-                 "cut_first_n_chunks": 0,
-                 "per_net": true,
-                 "per_layer": true
-            },
             "trajectory":{
                  "show": true,
                  "cut_first_n_chunks": 0,
@@ -75,13 +69,19 @@
         },
         "animations":{
             "heatmap":{
-                 "show": false,
+                 "show": true,
                  "cut_first_n_chunks": 0,
                  "kernel_bandwidth": "auto",
                  "window_size": 100,
                  "per_net": true,
                  "per_layer": true
             }
+        },
+        "detector":{
+            "type": "velocity",
+            "threshold": 0.0362863682505776,
+            "min_length": 10,
+            "grace_period": 0
         }
     }
 }

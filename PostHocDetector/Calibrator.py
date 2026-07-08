@@ -1,8 +1,6 @@
 from copy import deepcopy
-
 import numpy as np
 from strlearn.streams import StreamGenerator
-
 from Monitor.Monitor import Monitor
 
 class Calibrator:

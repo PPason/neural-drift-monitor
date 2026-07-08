@@ -1,11 +1,13 @@
 from Config.Validator.report.AnimationsValidator import AnimationsValidator
 from Config.Validator.report.ChartsValidator import ChartsValidator
+from Config.Validator.report.DetectorValidator import DetectorValidator
 
 class ReportValidator:
 
     def __init__(self):
         self.animations_validator = AnimationsValidator()
         self.charts_validator = ChartsValidator()
+        self.detector_validator = DetectorValidator()
 
     def _validate_delta_t_(self, delta_t):
         if not isinstance(delta_t, int):
@@ -58,6 +60,25 @@ class ReportValidator:
 
         try:
             self.animations_validator.validate_animations(animations)
+        except KeyError as e:
+            raise KeyError(str(e))
+        except ValueError as e:
+            raise ValueError(str(e))
+        except TypeError as e:
+            raise TypeError(str(e))
+
+
+        # =========================================================
+        # detector
+        # =========================================================
+
+        try:
+            detector = raport_config['detector']
+        except KeyError:
+            raise KeyError("field detector is missing")
+
+        try:
+            self.detector_validator.validate_detector(detector)
         except KeyError as e:
             raise KeyError(str(e))
         except ValueError as e:

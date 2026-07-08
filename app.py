@@ -4,6 +4,10 @@ from matplotlib import pyplot as plt
 from Config.Loader.ConfigLoader import ConfigLoader
 from Config.Validator.ConfigValidator import ConfigValidator
 from pathlib import Path
+from PostHocDetector.Calibrator import Calibrator
+from PostHocDetector.EMADetector import EMADetector
+from PostHocDetector.VelocityDetector import VelocityDetector
+from Visualizer.detection.DetectionChart import DetectionChart
 
 BASE_DIR = Path(__file__).parent
 config_file = BASE_DIR / "config.json"
@@ -22,7 +26,7 @@ mlp, stream, report = loader.load_config(validated_config)
 
 monitor = report[0]
 loss_chart = report[1]
-# detector report[2]
+detector = report[2]
 
 classes = stream.get_classes()
 
@@ -53,5 +57,40 @@ monitor.plot()
 if loss_chart is not None:
     loss_chart.errors = mlp.errors
     loss_chart.plot()
+
+if detector.threshold == 'auto' and detector.min_length == 'auto':
+    calibrator = Calibrator(mlp)
+
+    threshold, min_length = None, None
+
+    if isinstance(detector, VelocityDetector):
+        threshold, min_length = calibrator.calibrate_velocity()
+
+    if isinstance(detector, EMADetector):
+        threshold, min_length = calibrator.calibrate_ema()
+
+    detector.threshold = threshold
+    detector.min_length = min_length
+
+    print("threshold:", threshold)
+    print("min_length:", min_length)
+
+detected_regions = None
+detection_chart = None
+
+if isinstance(detector, VelocityDetector):
+    velocity = monitor.analyzers[0].get_metrics()["velocity"]
+
+    detected_regions = detector.detect(velocity)
+    detection_chart = DetectionChart(velocity, detected_regions, detector.threshold, save_chart=True)
+
+if isinstance(detector, EMADetector):
+    velocity = monitor.analyzers[0].get_metrics()["velocity"]
+    ema_velocity = monitor.analyzers[0].get_metrics()["ema_velocity"]
+
+    detected_regions = detector.detect(velocity, ema_velocity)
+    detection_chart = DetectionChart(np.array(velocity) - np.array(ema_velocity), detected_regions, detector.threshold, save_chart=True)
+
+detection_chart.plot()
 
 plt.show()
