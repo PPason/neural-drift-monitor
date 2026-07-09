@@ -31,7 +31,7 @@
         "path": null,
         "normalization_method": null,
         "alpha": null,
-        "n_drifts": 2,
+        "n_drifts": 3,
         "concept_sigmoid_spacing": 999,
         "n_chunks": 1000,
         "chunk_size": 200
@@ -81,7 +81,7 @@
             "type": "velocity",
             "threshold": 0.0362863682505776,
             "min_length": 10,
-            "grace_period": 0
+            "grace_period": 50
         }
     }
 }

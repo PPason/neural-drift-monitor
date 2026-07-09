@@ -8,6 +8,7 @@ from PostHocDetector.Calibrator import Calibrator
 from PostHocDetector.EMADetector import EMADetector
 from PostHocDetector.VelocityDetector import VelocityDetector
 from Visualizer.detection.DetectionChart import DetectionChart
+from save_config import SAVING_DIR
 
 BASE_DIR = Path(__file__).parent
 config_file = BASE_DIR / "config.json"
@@ -58,10 +59,10 @@ if loss_chart is not None:
     loss_chart.errors = mlp.errors
     loss_chart.plot()
 
+threshold, min_length = detector.threshold, detector.min_length
+
 if detector.threshold == 'auto' and detector.min_length == 'auto':
     calibrator = Calibrator(mlp)
-
-    threshold, min_length = None, None
 
     if isinstance(detector, VelocityDetector):
         threshold, min_length = calibrator.calibrate_velocity()
@@ -71,9 +72,6 @@ if detector.threshold == 'auto' and detector.min_length == 'auto':
 
     detector.threshold = threshold
     detector.min_length = min_length
-
-    print("threshold:", threshold)
-    print("min_length:", min_length)
 
 detected_regions = None
 detection_chart = None
@@ -91,6 +89,51 @@ if isinstance(detector, EMADetector):
     detected_regions = detector.detect(velocity, ema_velocity)
     detection_chart = DetectionChart(np.array(velocity) - np.array(ema_velocity), detected_regions, detector.threshold, save_chart=True)
 
+magnitudes_per_net = monitor.quantifier.distance_net(detector.detected_chunks, 50)
+magnitudes_per_layer = monitor.quantifier.distance_layers(detector.detected_chunks, 50)
+
 detection_chart.plot()
+
+print(f"Charts and animations are saved in {SAVING_DIR}")
+
+print("=======================================")
+
+print("Model")
+print("TBD")
+
+print("=======================================")
+
+print("Stream")
+print("TBD")
+
+print("=======================================")
+
+print("Detector")
+print(f"threshold: {threshold}")
+print(f"min_length: {min_length}")
+print(f"Detected at chunks: {[x for x in detector.detected_chunks if x is not None]}")
+
+print("Magnitudes:")
+
+n_layers = len(magnitudes_per_layer)
+n_detections = len(magnitudes_per_net)
+
+first_line = "  Chunks  |"
+net_line = "  Net     |"
+
+for i in range(n_detections):
+    first_line += f"    {detector.detected_chunks[i]}    |"
+    net_line += f"   {magnitudes_per_net[i]:.3f}   |"
+
+print(first_line)
+print(net_line)
+
+for i in range(n_layers):
+    layer_line = f"  Layer {i} |"
+
+    for j in range(n_detections):
+        layer_line += f"   {magnitudes_per_layer[i][j]:.3f}   |"
+
+    print(layer_line)
 
 plt.show()
