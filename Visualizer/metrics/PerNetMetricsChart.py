@@ -33,7 +33,7 @@ class PerNetMetricsChart(MetricsChart, PerNet):
         self.ax[0].legend()
 
         self.ax[1].plot(filtered_accelerations, label="acceleration")
-        self.ax[1].plot(ema_accelerations, label="ema acceleration (alpha=0.1)")
+        self.ax[1].plot(ema_accelerations, label="ema acceleration (alpha=0.05)")
 
         self.ax[1].set_xlabel("N chunk")
         self.ax[1].set_ylabel("Acceleration/EMA acceleration")

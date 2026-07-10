@@ -43,7 +43,7 @@ class PerLayerMetricsChart(MetricsChart, PerLayer):
            ax[0].legend()
 
            ax[1].plot(filtered_accelerations, label="acceleration")
-           ax[1].plot(ema_accelerations, label="ema acceleration (alpha=0.1)")
+           ax[1].plot(ema_accelerations, label="ema acceleration (alpha=0.05)")
 
            ax[1].set_xlabel("N chunk")
            ax[1].set_ylabel("Acceleration/EMA acceleration")
