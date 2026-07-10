@@ -34,7 +34,7 @@ class MLP:
         self.loss = loss_function
         self.loss_function_added = True
 
-        if self.loss.name == 'CrossEntropyWithSoftmax':
+        if self.loss.name == 'CrossEntropy':
             self._classification_type = 'multiclass'
         else:
             self._classification_type = 'binary'
