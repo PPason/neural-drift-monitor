@@ -5,7 +5,7 @@ class ReLU(ActivationFunction):
 
     def __init__(self):
         super().__init__()
-        self.name = 'ReLu'
+        self.name = 'ReLU'
 
     def value(self, z):
         return np.maximum(0, z)
