@@ -10,6 +10,8 @@
 
 -> [Metrics](Metrics_readme.md)
 
+-> [Detector](Detector_readme.md)
+
 # Config
 
 ## Requirements
@@ -66,6 +68,15 @@ path is null. When path is not null these are ignored (but chunk_size is still r
 - kernel_bandwidth - positive float or "auto".
 - window_size - amount of chunks to perform kde on.
 
+#### detector
+- name - "velocity" or "ema"
+- threshold - positive float (or "auto)
+- min_length - non-negative integer (or "auto)
+- grace_period - non-negative integer
+
+You can set threshold="auto" and min_length="auto" to get those numbers
+automatically (they are architecture specific).
+
 ## Default config
 
 ```JSON
@@ -74,12 +85,12 @@ path is null. When path is not null these are ignored (but chunk_size is still r
         "random_state": null,
         "batch_size": 200,
         "optimizer":{
-            "name": "adam",
+            "name": "adamw",
             "lr": 0.001,
             "beta1": 0.9,
             "beta2": 0.999,
             "clip_threshold": 1.0,
-            "wd": null
+            "wd": 0.001
         },
          "regularization":{
             "name": null,
@@ -104,7 +115,7 @@ path is null. When path is not null these are ignored (but chunk_size is still r
         "alpha": null,
         "n_drifts": 3,
         "concept_sigmoid_spacing": 999,
-        "n_chunks": 500,
+        "n_chunks": 1000,
         "chunk_size": 200
     },
     "report":{
@@ -117,12 +128,6 @@ path is null. When path is not null these are ignored (but chunk_size is still r
                 "per_layer": true,
                 "filter": null,
                 "filter_attribute": null
-            },
-            "norm":{
-                 "show": true,
-                 "cut_first_n_chunks": 0,
-                 "per_net": true,
-                 "per_layer": true
             },
             "trajectory":{
                  "show": true,
@@ -153,6 +158,12 @@ path is null. When path is not null these are ignored (but chunk_size is still r
                  "per_net": true,
                  "per_layer": true
             }
+        },
+        "detector":{
+            "type": "velocity",
+            "threshold": 0.0362863682505776,
+            "min_length": 10,
+            "grace_period": 50
         }
     }
 }

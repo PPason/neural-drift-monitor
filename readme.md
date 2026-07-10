@@ -10,13 +10,21 @@
 
 -> [Config](docs/Config_readme.md)
 
+> [Detector](docs/Detector_readme.md)
+
 # Packages
 
 ```
 pip install -r requirements.txt
 ```
 
-# Use case
+# Use case 
+
+- See config.json
+- Read [Config](docs/Config_readme.md)
+- Run app.py
+
+# Use case (in code)
 
 ```pyhton
 # imports

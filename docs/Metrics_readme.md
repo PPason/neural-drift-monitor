@@ -10,6 +10,8 @@
 
 -> [Config](Config_readme.md)
 
+> [Detector](Detector_readme.md)
+
 # Metrics
 
 These metrics are used and displayed in 

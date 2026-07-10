@@ -10,6 +10,8 @@
 
 -> [Config](Config_readme.md)
 
+> [Detector](Detector_readme.md)
+
 # Monitor
 
 ```python
@@ -198,40 +200,4 @@ To get last $\Delta W_{t-1}$ from second layer use:
 
 ```python
 monitor.analyzers[1][1]["delta_w_t_minus_1"]
-```
-
-## get_weights_history()
-
-- PerNet
-
-```JSON
-{
-  "weights_history": x
-}
-```
-
-```python
-monitor.analyzers[0]["weights_history"]
-```
-
-- PerLayer
-
-```JSON
-{
-  0: {
-   "weights_history": x
-  },
-  1: {
-   "weights_history": y
-  },
-  2: {
-   "weights_history": z
-  }
-}
-```
-
-To get weights history from second layer use:
-
-```python
-monitor.analyzers[1][1]["weights_history"]
 ```

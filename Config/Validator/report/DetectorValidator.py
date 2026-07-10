@@ -79,7 +79,7 @@ class DetectorValidator:
             raise ValueError(str(e))
 
         if isinstance(threshold, str) and not isinstance(min_length, str):
-            raise ValueError("threshold ant min_length both have to be 'auto' or numbers")
+            raise ValueError("threshold and min_length both have to be 'auto' or numbers")
 
         if not isinstance(threshold, str) and isinstance(min_length, str):
             raise ValueError("threshold ant min_length both have to be 'auto' or numbers")
