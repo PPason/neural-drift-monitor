@@ -2,6 +2,17 @@ class DetectorValidator:
 
     def __init__(self):
         self.available_types = ["velocity", "ema"]
+        self.available_detection_moments = ["start", "middle"]
+
+    def _validate_detection_moment(self, detection_moment):
+        if detection_moment is None:
+            raise TypeError("detection_moment cannot be None")
+
+        if not isinstance(detection_moment, str):
+            raise TypeError("detection_moment must be a string")
+
+        if detection_moment not in self.available_detection_moments:
+            raise ValueError("detection_moment must be one of {}".format(self.available_detection_moments))
 
     def _validate_grace_period(self, grace_period):
         if grace_period is None:
@@ -99,6 +110,16 @@ class DetectorValidator:
             self._validate_grace_period(grace_period)
         except KeyError:
             raise KeyError("field grace_period is missing")
+        except TypeError as e:
+            raise TypeError(str(e))
+        except ValueError as e:
+            raise ValueError(str(e))
+
+        try:
+            detection_moment = detector_config["detection_moment"]
+            self._validate_detection_moment(detection_moment)
+        except KeyError:
+            raise KeyError("field detection_moment is missing")
         except TypeError as e:
             raise TypeError(str(e))
         except ValueError as e:

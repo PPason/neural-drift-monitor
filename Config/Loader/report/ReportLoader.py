@@ -72,19 +72,16 @@ class ReportLoader:
         if show is False:
             return None
 
-        cut_first_n_chunks = heatmap_chart_dict['cut_first_n_chunks']
         per_net = heatmap_chart_dict['per_net']
         per_layer = heatmap_chart_dict['per_layer']
         kernel_bandwidth = heatmap_chart_dict['kernel_bandwidth']
 
         if per_net is True:
-            self.charts.append(PerNetWeightsHeatMapChart(cut_first_n_chunks=cut_first_n_chunks,
-                                                         kernel_bandwidth=kernel_bandwidth,
+            self.charts.append(PerNetWeightsHeatMapChart(kernel_bandwidth=kernel_bandwidth,
                                                          save_chart=True))
 
         if per_layer is True:
-            self.charts.append(PerLayerWeightsHeatMapChart(cut_first_n_chunks=cut_first_n_chunks,
-                                                           kernel_bandwidth=kernel_bandwidth,
+            self.charts.append(PerLayerWeightsHeatMapChart(kernel_bandwidth=kernel_bandwidth,
                                                            save_chart=True))
         return None
 
@@ -114,23 +111,20 @@ class ReportLoader:
         if show is False:
             return None
 
-        cut_first_n_chunks = heatmap_animation_dict['cut_first_n_chunks']
         per_net = heatmap_animation_dict['per_net']
         per_layer = heatmap_animation_dict['per_layer']
         kernel_bandwidth = heatmap_animation_dict['kernel_bandwidth']
         window_size = heatmap_animation_dict['window_size']
 
         if per_net is True:
-            self.animations.append(PerNetWeightsHeatMapAnimation(cut_first_n_chunks=cut_first_n_chunks,
-                                                             kernel_bandwidth=kernel_bandwidth,
-                                                             window_size=window_size,
-                                                             save_animation=True))
+            self.animations.append(PerNetWeightsHeatMapAnimation(kernel_bandwidth=kernel_bandwidth,
+                                                                 window_size=window_size,
+                                                                 save_animation=True))
 
         if per_layer is True:
-            self.animations.append(PerLayerWeightsHeatMapAnimation(cut_first_n_chunks=cut_first_n_chunks,
-                                                               kernel_bandwidth=kernel_bandwidth,
-                                                               window_size=window_size,
-                                                               save_animation=True))
+            self.animations.append(PerLayerWeightsHeatMapAnimation(kernel_bandwidth=kernel_bandwidth,
+                                                                   window_size=window_size,
+                                                                   save_animation=True))
         return None
 
     def _load_detector(self, detector_dict):
@@ -138,12 +132,13 @@ class ReportLoader:
         grace_period = detector_dict['grace_period']
         min_length = detector_dict['min_length']
         threshold = detector_dict['threshold']
+        detection_moment = detector_dict['detection_moment']
 
         match type:
             case "velocity":
-                self.detector = VelocityDetector(threshold=threshold, min_length=min_length, grace_period=grace_period)
+                self.detector = VelocityDetector(threshold=threshold, min_length=min_length, grace_period=grace_period, detection_moment=detection_moment)
             case "ema":
-                self.detector = EMADetector(threshold=threshold, grace_period=grace_period, min_length=min_length)
+                self.detector = EMADetector(threshold=threshold, grace_period=grace_period, min_length=min_length, detection_moment=detection_moment)
 
         return None
 

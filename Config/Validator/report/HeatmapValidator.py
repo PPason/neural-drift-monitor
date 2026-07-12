@@ -30,18 +30,6 @@ class HeatmapValidator:
 
         return True
 
-    def _validate_cut_first_n_chunks(self, cut_first_n_chunks):
-        if cut_first_n_chunks is None:
-            raise TypeError("cut_first_n_chunks cannot be None")
-
-        if not isinstance(cut_first_n_chunks, int):
-            raise ValueError("cut_first_n_chunks has to be a positive integer")
-
-        if cut_first_n_chunks < 0:
-            raise ValueError("cut_first_n_chunks must be non-negative integer")
-
-        return True
-
     def _validate_kernel_bandwidth(self, kernel_bandwidth):
         if kernel_bandwidth is None:
             raise TypeError("kernel_bandwidth cannot be None")
@@ -84,16 +72,6 @@ class HeatmapValidator:
 
         if show is False:
             return True
-
-        try:
-            cut_first_n_chunks = heatmap_config["cut_first_n_chunks"]
-            self._validate_cut_first_n_chunks(cut_first_n_chunks)
-        except KeyError:
-            raise KeyError("field cut_first_n_chunks is missing")
-        except ValueError as e:
-            raise ValueError(str(e))
-        except TypeError as e:
-            raise TypeError(str(e))
 
         try:
             per_net = heatmap_config["per_net"]

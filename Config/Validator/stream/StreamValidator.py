@@ -85,6 +85,15 @@ class StreamValidator:
 
         return True
 
+    def _validate_incremental(self, incremental):
+        if incremental is None:
+            return None
+
+        if not isinstance(incremental, bool):
+            raise ValueError("incremental has to be boolean")
+
+        return True
+
     def validate_stream(self, stream_config):
         try:
             path = stream_config["path"]
@@ -153,7 +162,15 @@ class StreamValidator:
                 n_chunks = stream_config["n_chunks"]
                 self._validate_n_chunks(n_chunks)
             except KeyError:
-                raise KeyError("filed n_chunks is missing")
+                raise KeyError("field n_chunks is missing")
+            except ValueError as e:
+                raise ValueError(str(e))
+
+            try:
+                incremental = stream_config["incremental"]
+                self._validate_incremental(incremental)
+            except KeyError:
+                raise KeyError("field incremental is missing")
             except ValueError as e:
                 raise ValueError(str(e))
 

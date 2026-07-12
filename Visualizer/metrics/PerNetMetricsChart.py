@@ -26,7 +26,7 @@ class PerNetMetricsChart(MetricsChart, PerNet):
         filtered_accelerations = self.chart_filter.filter(accelerations)
 
         self.ax[0].plot(filtered_velocities, label="velocity")
-        self.ax[0].plot(ema_velocities, label="ema velocity (alpha=0.1)")
+        self.ax[0].plot(ema_velocities, label="ema velocity (alpha=0.05)")
 
         self.ax[0].set_xlabel("N chunk")
         self.ax[0].set_ylabel("Velocity/EMA velocity")

@@ -102,6 +102,7 @@ print("=======================================")
 
 print("Model")
 
+print(f"Random state: {mlp.random_state}")
 print(f"Batch size: {mlp.batch_size}")
 
 print("Optimizer:")
@@ -220,4 +221,4 @@ for i in range(n_layers):
 
     print(layer_line)
 
-plt.show()
+# plt.show()

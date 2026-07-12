@@ -36,7 +36,7 @@ class PerLayerMetricsChart(MetricsChart, PerLayer):
            filtered_accelerations = self.chart_filter.filter(accelerations)
 
            ax[0].plot(filtered_velocities, label="velocity")
-           ax[0].plot(ema_velocities, label="ema velocity (alpha=0.1)")
+           ax[0].plot(ema_velocities, label="ema velocity (alpha=0.05)")
 
            ax[0].set_xlabel("N chunk")
            ax[0].set_ylabel("Velocity/EMA velocity")

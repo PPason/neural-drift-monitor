@@ -2,12 +2,14 @@ from abc import abstractmethod
 
 class Detector:
 
-    def __init__(self, threshold, min_length, grace_period):
+    def __init__(self, threshold, min_length, grace_period, detection_moment):
         self.threshold = threshold
         self.min_length = min_length
         self.n_detections = 0
         self.grace_period = grace_period
         self.detected_chunks = []
+        self.nones = 0
+        self.detection_moment = detection_moment
 
     def _detection_regions(self, detections):
         if len(detections) == 0:
@@ -37,7 +39,12 @@ class Detector:
 
             if end - start >= self.min_length:
                 start_end_regions.append((start, end))
-                self.detected_chunks.append(start)
+
+                if self.detection_moment == "start":
+                    self.detected_chunks.append(start+self.nones)
+
+                if self.detection_moment == "middle":
+                    self.detected_chunks.append(round((start+end+self.nones)/2))
 
         self.n_detections = len(start_end_regions)
 
