@@ -10,7 +10,7 @@
 
 -> [Config](docs/Config_readme.md)
 
-> [Detector](docs/Detector_readme.md)
+-> [Detector](docs/Detector_readme.md)
 
 # Packages
 
