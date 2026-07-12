@@ -50,6 +50,7 @@ Last layer will be set accordingly to stream properties (number of classes).
 - alpha - positive float. Obligatory when ema is used. 
 - n_drifts - positive integer.
 - n_chunks - positive integer.
+- incremental - boolean,
 - concept_sigmoid_spacing - positive integer.
 - chunk_size - positive integer.
 
@@ -69,10 +70,11 @@ path is null. When path is not null these are ignored (but chunk_size is still r
 - window_size - amount of chunks to perform kde on.
 
 #### detector
-- name - "velocity" or "ema"
-- threshold - positive float (or "auto)
-- min_length - non-negative integer (or "auto)
-- grace_period - non-negative integer
+- name - "velocity" or "ema",
+- threshold - positive float (or "auto),
+- min_length - non-negative integer (or "auto),
+- grace_period - non-negative integer,
+- detection_moment - "start" or "middle".
 
 You can set threshold="auto" and min_length="auto" to get those numbers
 automatically (they are architecture specific).
@@ -113,8 +115,9 @@ automatically (they are architecture specific).
         "path": null,
         "normalization_method": null,
         "alpha": null,
-        "n_drifts": 3,
+        "n_drifts": 6,
         "concept_sigmoid_spacing": 999,
+        "incremental": false,
         "n_chunks": 1000,
         "chunk_size": 200
     },
@@ -137,7 +140,6 @@ automatically (they are architecture specific).
             },
             "heatmap":{
                  "show": true,
-                 "cut_first_n_chunks": 0,
                  "kernel_bandwidth": "auto",
                  "per_net": true,
                  "per_layer": true
@@ -152,7 +154,6 @@ automatically (they are architecture specific).
         "animations":{
             "heatmap":{
                  "show": true,
-                 "cut_first_n_chunks": 0,
                  "kernel_bandwidth": "auto",
                  "window_size": 100,
                  "per_net": true,
@@ -163,7 +164,8 @@ automatically (they are architecture specific).
             "type": "velocity",
             "threshold": 0.0362863682505776,
             "min_length": 10,
-            "grace_period": 50
+            "grace_period": 50,
+            "detection_moment": "start"
         }
     }
 }
