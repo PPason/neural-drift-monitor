@@ -2,7 +2,6 @@ from matplotlib import pyplot as plt
 from matplotlib.animation import FuncAnimation
 from Monitor.PerNet import PerNet
 from Visualizer.kde.heatmap.WeightsHeatMapAnimation import WeightsHeatMapAnimation
-from save_config import SAVING_DIR
 
 class PerNetWeightsHeatMapAnimation(WeightsHeatMapAnimation, PerNet):
 
@@ -32,4 +31,5 @@ class PerNetWeightsHeatMapAnimation(WeightsHeatMapAnimation, PerNet):
             self.save()
 
     def save(self):
+        from save_config import SAVING_DIR
         self.animation.save(f"{SAVING_DIR}/{self.filename}{self.format}", writer='pillow', fps=2)

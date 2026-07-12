@@ -1,7 +1,6 @@
 from matplotlib import pyplot as plt
 from Monitor.PerLayer import PerLayer
 from Visualizer.trajectory.TrajectoryChart import TrajectoryChart
-from save_config import SAVING_DIR
 
 class PerLayerTrajectoryChart(TrajectoryChart, PerLayer):
 
@@ -42,5 +41,6 @@ class PerLayerTrajectoryChart(TrajectoryChart, PerLayer):
             self.save()
 
     def save(self):
+        from save_config import SAVING_DIR
         for n_layer in range(self.n_layers):
             self.figs[n_layer].savefig(fname=f"{SAVING_DIR}/{self.filename}{n_layer}{self.format}")

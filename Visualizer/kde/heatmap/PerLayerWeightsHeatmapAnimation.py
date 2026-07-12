@@ -2,7 +2,6 @@ from matplotlib import pyplot as plt
 from matplotlib.animation import FuncAnimation
 from Monitor.PerLayer import PerLayer
 from Visualizer.kde.heatmap.WeightsHeatMapAnimation import WeightsHeatMapAnimation
-from save_config import SAVING_DIR
 
 class PerLayerWeightsHeatMapAnimation(WeightsHeatMapAnimation, PerLayer):
 
@@ -40,5 +39,6 @@ class PerLayerWeightsHeatMapAnimation(WeightsHeatMapAnimation, PerLayer):
             self.save()
 
     def save(self):
+        from save_config import SAVING_DIR
         for n_layer in range(self.n_layers):
             self.animations[n_layer].save(f"{SAVING_DIR}/{self.filename}{n_layer}{self.format}", writer='pillow', fps=2)

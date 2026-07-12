@@ -1,7 +1,6 @@
 from matplotlib import pyplot as plt
 from Monitor.PerNet import PerNet
 from Visualizer.metrics.MetricsChart import MetricsChart
-from save_config import SAVING_DIR
 
 class PerNetMetricsChart(MetricsChart, PerNet):
 
@@ -46,4 +45,5 @@ class PerNetMetricsChart(MetricsChart, PerNet):
             self.save()
 
     def save(self):
+        from save_config import SAVING_DIR
         self.fig.savefig(fname=f"{SAVING_DIR}/{self.filename}{self.format}")

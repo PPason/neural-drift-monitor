@@ -222,3 +222,5 @@ for i in range(n_layers):
     print(layer_line)
 
 # plt.show()
+
+exit(0)

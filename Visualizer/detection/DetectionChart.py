@@ -1,6 +1,5 @@
 from matplotlib import pyplot as plt
 from Visualizer.Chart import Chart
-from save_config import SAVING_DIR
 
 class DetectionChart(Chart):
 
@@ -31,4 +30,5 @@ class DetectionChart(Chart):
             self.save()
 
     def save(self):
+        from save_config import SAVING_DIR
         self.fig.savefig(fname=f"{SAVING_DIR}/{self.filename}{self.format}")
