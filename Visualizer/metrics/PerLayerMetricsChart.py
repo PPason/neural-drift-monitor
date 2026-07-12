@@ -1,10 +1,6 @@
-import numpy as np
 from matplotlib import pyplot as plt
-
 from Monitor.PerLayer import PerLayer
 from Visualizer.metrics.MetricsChart import MetricsChart
-
-from save_config import SAVING_DIR
 
 class PerLayerMetricsChart(MetricsChart, PerLayer):
 
@@ -12,6 +8,7 @@ class PerLayerMetricsChart(MetricsChart, PerLayer):
         super().__init__(n_layers, cut_first_n_chunks, chart_filter, filter_attribute)
         self.filename = filename
         self.save_chart = save_chart
+        self.figs = []
 
     def _find_amount_of_layers(self):
         self.n_layers = len(self.metrics[0])
@@ -22,16 +19,34 @@ class PerLayerMetricsChart(MetricsChart, PerLayer):
 
         self._init_filter()
 
-        self.fig, self.ax = plt.subplots(nrows=self.n_layers, ncols=4, figsize=(10, 10))
-
         for n_layer in range(self.n_layers):
-            for n_metric in range(4):
-                metric_name = self.metrics_names[n_metric]
+           fig, ax = plt.subplots(nrows=2, ncols=1, figsize=(10, 10))
 
-                filtered = self.chart_filter.filter(self.metrics[n_metric][n_layer][self.cut_first_n_chunks:])
+           fig.suptitle(f"Layer {n_layer}")
 
-                self.ax[n_layer][n_metric].set_title(f"Layer {n_layer}, {metric_name}")
-                self.ax[n_layer][n_metric].plot(np.arange(self.cut_first_n_chunks, len(self.metrics[n_metric][n_layer])), filtered)
+           self.figs.append(fig)
+
+           velocities = self.metrics[0][n_layer][self.cut_first_n_chunks:]
+           accelerations = self.metrics[1][n_layer][self.cut_first_n_chunks:]
+           ema_velocities = self.metrics[2][n_layer][self.cut_first_n_chunks:]
+           ema_accelerations = self.metrics[3][n_layer][self.cut_first_n_chunks:]
+
+           filtered_velocities = self.chart_filter.filter(velocities)
+           filtered_accelerations = self.chart_filter.filter(accelerations)
+
+           ax[0].plot(filtered_velocities, label="velocity")
+           ax[0].plot(ema_velocities, label="ema velocity (alpha=0.05)")
+
+           ax[0].set_xlabel("N chunk")
+           ax[0].set_ylabel("Velocity/EMA velocity")
+           ax[0].legend()
+
+           ax[1].plot(filtered_accelerations, label="acceleration")
+           ax[1].plot(ema_accelerations, label="ema acceleration (alpha=0.05)")
+
+           ax[1].set_xlabel("N chunk")
+           ax[1].set_ylabel("Acceleration/EMA acceleration")
+           ax[1].legend()
 
     def plot(self):
         self._create_chart()
@@ -40,4 +55,6 @@ class PerLayerMetricsChart(MetricsChart, PerLayer):
             self.save()
 
     def save(self):
-        self.fig.savefig(fname=f"{SAVING_DIR}/{self.filename}.{self.format}")
+        from save_config import SAVING_DIR
+        for n_layer in range(self.n_layers):
+            self.figs[n_layer].savefig(fname=f"{SAVING_DIR}/{self.filename}{n_layer}{self.format}")

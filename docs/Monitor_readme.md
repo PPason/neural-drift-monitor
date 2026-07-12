@@ -10,6 +10,8 @@
 
 -> [Config](Config_readme.md)
 
+> [Detector](Detector_readme.md)
+
 # Monitor
 
 ```python
@@ -22,8 +24,6 @@ samples are collected and analyzed (metrics are calculated).
 charts is a list of Charts, can be chosen from:
 - PerNetTrajectoryChart
 - PerLayerTrajectoryChart
-- PerNetNormsChart
-- PerLayerNormsChart
 - PerNetMetricsChart
 - PerLayerMetricsChart
 
@@ -69,7 +69,7 @@ Format:
   "Per Net": {
     "velocity": x,
     "acceleration": y,
-    "cosine_similarity": z,
+    "ema_acceleration": z,
     "ema_velocity": t
   }
 }
@@ -91,19 +91,19 @@ Example for 3 layer MLP.
     0: {
       "velocity": x0,
       "acceleration": y0,
-      "cosine_similarity": z0,
+      "ema_acceleration": z0,
       "ema_velocity": t0
     },
     1: {
       "velocity": x1,
       "acceleration": y1,
-      "cosine_similarity": z1,
+      "ema_acceleration": z1,
       "ema_velocity": t1
     },
     2: {
       "velocity": x2,
       "acceleration": y2,
-      "cosine_similarity": z2,
+      "ema_acceleration": z2,
       "ema_velocity": t2
     }
   }
@@ -200,40 +200,4 @@ To get last $\Delta W_{t-1}$ from second layer use:
 
 ```python
 monitor.analyzers[1][1]["delta_w_t_minus_1"]
-```
-
-## get_weights_history()
-
-- PerNet
-
-```JSON
-{
-  "weights_history": x
-}
-```
-
-```python
-monitor.analyzers[0]["weights_history"]
-```
-
-- PerLayer
-
-```JSON
-{
-  0: {
-   "weights_history": x
-  },
-  1: {
-   "weights_history": y
-  },
-  2: {
-   "weights_history": z
-  }
-}
-```
-
-To get weights history from second layer use:
-
-```python
-monitor.analyzers[1][1]["weights_history"]
 ```

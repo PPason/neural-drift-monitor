@@ -1,7 +1,7 @@
 import json
 
 from Config.Validator.model.ModelValidator import ModelValidator
-from Config.Validator.raport.RaportValidator import RaportValidator
+from Config.Validator.report.ReportValidator import ReportValidator
 from Config.Validator.stream.StreamValidator import StreamValidator
 
 class ConfigValidator:
@@ -9,7 +9,7 @@ class ConfigValidator:
     def __init__(self):
         self.model_validator = ModelValidator()
         self.stream_validator = StreamValidator()
-        self.raport_validator = RaportValidator()
+        self.report_validator = ReportValidator()
 
     def validate_config(self, path):
         try:
@@ -72,14 +72,14 @@ class ConfigValidator:
         # =========================================================
 
         try:
-            raport = config["raport"]
+            report = config["report"]
 
         except KeyError:
-            print("raport not found")
+            print("report not found")
             return None
 
         try:
-            self.raport_validator.validate_raport(raport)
+            self.report_validator.validate_report(report)
         except KeyError as e:
             print(str(e))
             return None

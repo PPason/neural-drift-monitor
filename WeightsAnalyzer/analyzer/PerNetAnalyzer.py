@@ -15,7 +15,7 @@ class PerNetAnalyzer(Analyzer, PerNet):
         self.net.velocity()
         self.net.acceleration()
         self.net.ema_velocity()
-        self.net.cosine_similarity()
+        self.net.ema_acceleration()
 
     def _update_weights(self, weights):
         self.net.update_weights(weights)
@@ -34,19 +34,14 @@ class PerNetAnalyzer(Analyzer, PerNet):
         return {
             "velocity": self.net.velocities,
             "acceleration": self.net.accelerations,
-            "cosine_similarity": self.net.cosine_similarities,
-            "ema_velocity": self.net.ema_velocities
+            "ema_velocity": self.net.ema_velocities,
+            "ema_acceleration": self.net.ema_accelerations
         }
 
     def get_last_metrics(self):
         return {
             "velocity": self.net.velocities[-1],
             "acceleration": self.net.accelerations[-1],
-            "cosine_similarity": self.net.cosine_similarities[-1],
-            "ema_velocity": self.net.ema_velocities[-1]
-        }
-
-    def get_weights_history(self):
-        return {
-            "weights_history": self.net.weights_history
+            "ema_velocity": self.net.ema_velocities[-1],
+            "ema_acceleration": self.net.ema_accelerations[-1]
         }

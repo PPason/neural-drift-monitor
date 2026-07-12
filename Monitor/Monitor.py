@@ -1,9 +1,16 @@
-import numpy as np
+from copy import deepcopy
 
+import numpy as np
 from Monitor.PerLayer import PerLayer
 from Monitor.PerNet import PerNet
+from Monitor.WeightsHistory import WeightsHistory
 from Monitor.WeightsHistoryDemanding import WeightsHistoryDemanding
+from Quantifier.Quantifier import Quantifier
+from Visualizer.kde.heatmap.WeightsHeatMapAnimation import WeightsHeatMapAnimation
+from Visualizer.kde.heatmap.WeightsHeatmapChart import WeightsHeatMapChart
 from Visualizer.metrics.MetricsChart import MetricsChart
+from Visualizer.trajectory.TrajectoryChart import TrajectoryChart
+from Visualizer.utils.normalizations.LayerNormalization import LayerNormalization
 from WeightsAnalyzer.analyzer.PerLayerAnalyzer import PerLayerAnalyzer
 from WeightsAnalyzer.analyzer.PerNetAnalyzer import PerNetAnalyzer
 
@@ -16,6 +23,9 @@ class Monitor:
         self.metrics_charts = []
         self.metrics_charts_indexes = []
         self._inited = False
+        self.layer_normalization = LayerNormalization()
+        self.weights_history = WeightsHistory()
+        self.quantifier = Quantifier()
 
     def _init(self):
         for i, chart in enumerate(self.charts):
@@ -35,6 +45,11 @@ class Monitor:
             self._init()
 
         flattened_weights = self._flatten(weights)
+        normalized_weights = self.layer_normalization.normalize(weights)
+        normalized_flattened_weights = self._flatten(normalized_weights)
+
+        self.weights_history.put_flattened_layer(weights)
+        self.weights_history.put_flattened_net_normalized(normalized_flattened_weights)
 
         for chart in self.charts:
             if isinstance(chart, WeightsHistoryDemanding):
@@ -45,10 +60,7 @@ class Monitor:
             if isinstance(chart, PerNet):
                 chart.add_weights(flattened_weights)
 
-        # for metric_chart in self.metrics_charts:
-        #     if isinstance(metric_chart, PerLayer):
         self.analyzers[1].analyze(weights)
-            # if isinstance(metric_chart, PerNet):
         self.analyzers[0].analyze(flattened_weights)
 
     def _get_metrics(self, metric_chart):
@@ -88,21 +100,104 @@ class Monitor:
         if not self._inited:
             return None
 
+        pca_net, var_net = self.quantifier.pca(self.weights_history.history_normalized_net)
+        pca_layers, var_layers = [], []
+
+        for n_layer in range(self.weights_history.n_layers):
+            pca, var = self.quantifier.pca(self.weights_history.history_layers[n_layer])
+            pca_layers.append(pca)
+            var_layers.append(var)
+
+        self.quantifier.history.put_pca_net(pca_net, var_net)
+        self.quantifier.history.put_pca_layer(pca_layers, var_layers)
+
         for chart in self.charts:
             if isinstance(chart, WeightsHistoryDemanding):
-                if isinstance(chart, PerNet):
-                    chart.add_weights(self.analyzers[0].get_weights_history())
-                if isinstance(chart, PerLayer):
-                    chart.add_weights(self.analyzers[1].get_weights_history())
+
+                if isinstance(chart, WeightsHeatMapChart):
+                    if isinstance(chart, PerNet):
+                        kernel_bandwidth = chart.kernel_bandwidth
+                        density, used_kernel_bandwidth, coordinates = self.quantifier.kde(self.quantifier.history.history_pca_net, kernel_bandwidth)
+
+                        chart.add_weights([density, used_kernel_bandwidth, coordinates])
+
+                    if isinstance(chart, PerLayer):
+                        kernel_bandwidth = chart.kernel_bandwidth
+
+                        densities = []
+                        used_kernel_bandwidths = []
+                        coordinatess = []
+
+                        for n_layer in range(self.weights_history.n_layers):
+                            density, used_kernel_bandwidth, coordinates = self.quantifier.kde(self.quantifier.history.history_pca_layers[n_layer], kernel_bandwidth)
+                            densities.append(density)
+                            used_kernel_bandwidths.append(used_kernel_bandwidth)
+                            coordinatess.append(coordinates)
+
+                        chart.add_weights([densities, used_kernel_bandwidths, coordinatess])
+
+                if isinstance(chart, TrajectoryChart):
+                    if isinstance(chart, PerNet):
+                        chart.add_weights([self.quantifier.history.history_pca_net, self.quantifier.history.pca_variance_net])
+                    if isinstance(chart, PerLayer):
+                        chart.add_weights([self.quantifier.history.history_pca_layers, self.quantifier.history.pca_variance_layers])
 
             chart.plot()
 
         for animation in self.animations:
             if isinstance(animation, WeightsHistoryDemanding):
-                if isinstance(animation, PerNet):
-                    animation.add_weights(self.analyzers[0].get_weights_history())
-                if isinstance(animation, PerLayer):
-                    animation.add_weights(self.analyzers[1].get_weights_history())
+
+                if isinstance(animation, WeightsHeatMapAnimation):
+                    if isinstance(animation, PerNet):
+                        window_size = animation.window_size
+                        kernel_bandwidth = deepcopy(kernel_bandwidth)
+
+                        x_min, x_max = self.quantifier.history.history_pca_net[:, 0].min() -1, self.quantifier.history.history_pca_net[:, 1].max() + 1
+                        y_min, y_max = self.quantifier.history.history_pca_net[:, 1].min() -1, self.quantifier.history.history_pca_net[:, 1].max() + 1
+
+                        densities = []
+
+                        for i in range(int(len(self.quantifier.history.history_pca_net)/window_size)):
+                            density, used_kernel_bandwidth, _ = self.quantifier.kde(self.quantifier.history.history_pca_net[i*window_size:(i+1)*window_size, :], kernel_bandwidth, [x_min, x_max, y_min, y_max])
+
+                            densities.append(density)
+
+                            if i == 0:
+                                kernel_bandwidth = used_kernel_bandwidth
+
+                        animation.add_weights([densities, kernel_bandwidth, [x_min, x_max, y_min, y_max]])
+
+                    if isinstance(animation, PerLayer):
+                        window_size = animation.window_size
+                        kernel_bandwidth = deepcopy(kernel_bandwidth)
+
+                        min_maxes = []
+
+                        for n_layer in range(self.weights_history.n_layers):
+                            x_min, x_max = self.quantifier.history.history_pca_layers[n_layer][:, 0].min() - 1, self.quantifier.history.history_pca_layers[n_layer][:, 1].max() + 1
+                            y_min, y_max = self.quantifier.history.history_pca_layers[n_layer][:, 1].min() - 1, self.quantifier.history.history_pca_layers[n_layer][:, 1].max() + 1
+
+                            min_maxes.append([x_min, x_max, y_min, y_max])
+
+                        densities = []
+                        used_kernel_bandwidths = []
+
+                        for n_layer in range(self.weights_history.n_layers):
+                            dens = []
+
+                            used_kernel_bandwidth = kernel_bandwidth
+
+                            for i in range(int(len(self.quantifier.history.history_pca_net) / window_size)):
+                                density, used_kernel_bandwidth, _ = self.quantifier.kde(self.quantifier.history.history_pca_layers[n_layer][i*window_size:(i+1)*window_size, :], used_kernel_bandwidth, min_maxes[n_layer])
+
+                                dens.append(density)
+
+                                if i == 0:
+                                    used_kernel_bandwidths.append(used_kernel_bandwidth)
+
+                            densities.append(dens)
+
+                        animation.add_weights([densities, used_kernel_bandwidths, min_maxes])
 
             animation.plot()
 

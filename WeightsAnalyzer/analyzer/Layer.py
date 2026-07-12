@@ -1,5 +1,4 @@
 from collections import deque
-
 import numpy as np
 
 class Layer:
@@ -10,8 +9,10 @@ class Layer:
         self.delta_w_t = None
         self.delta_w_t_minus_1 = None
 
-        self._alpha = 0.1
+        self._alpha_v = 0.05
+        self._alpha_a = 0.05
         self._ema_v = None
+        self._ema_a = None
 
         self.t = 0
         self.delta_t = delta_t
@@ -20,18 +21,11 @@ class Layer:
 
         self.velocities = []
         self.accelerations = []
-        self.cosine_similarities = []
         self.ema_velocities = []
-
-        self.weights_history = None
+        self.ema_accelerations = []
 
     def update_weights(self, weights):
         self.history.append(weights.copy())
-
-        if self.weights_history is None:
-            self.weights_history = weights
-        else:
-            self.weights_history = np.vstack((self.weights_history, weights))
 
         self.t += 1
 
@@ -50,20 +44,6 @@ class Layer:
         self.delta_w_t = w_t - w_t_k
         self.delta_w_t_minus_1 = w_t_minus_1 - w_t_minus_1_k
 
-    def cosine_similarity(self):
-        if self.t < self.delta_t + 2:
-            self.cosine_similarities.append(np.nan)
-            return
-
-        denominator = (
-                (np.linalg.norm(self.delta_w_t) + 1e-7)
-                * (np.linalg.norm(self.delta_w_t_minus_1) + 1e-7)
-        )
-
-        cos_sim = np.sum(self.delta_w_t * self.delta_w_t_minus_1) / denominator
-
-        self.cosine_similarities.append(cos_sim)
-
     def ema_velocity(self):
         if self.t < self.delta_t + 2:
             self.ema_velocities.append(np.nan)
@@ -72,7 +52,7 @@ class Layer:
         if self._ema_v is None:
             self._ema_v = self.velocities[-1]
 
-        self._ema_v = self._alpha * np.linalg.norm(self.delta_w_t) + (1 - self._alpha) * self._ema_v
+        self._ema_v = self._alpha_v * np.linalg.norm(self.delta_w_t) + (1 - self._alpha_v) * self._ema_v
 
         self.ema_velocities.append(self._ema_v)
 
@@ -84,6 +64,18 @@ class Layer:
         velocity = np.linalg.norm(self.delta_w_t)
 
         self.velocities.append(velocity)
+
+    def ema_acceleration(self):
+        if self.t < self.delta_t + 2:
+            self.ema_accelerations.append(np.nan)
+            return
+
+        if self._ema_a is None:
+            self._ema_a = self.accelerations[-1]
+
+        self._ema_a = self._alpha_a * np.linalg.norm(self.delta_w_t - self.delta_w_t_minus_1) + (1 - self._alpha_a) * self._ema_a
+
+        self.ema_accelerations.append(self._ema_a)
 
     def acceleration(self):
         if self.t < self.delta_t + 2:

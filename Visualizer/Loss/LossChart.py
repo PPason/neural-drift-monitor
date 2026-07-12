@@ -1,12 +1,9 @@
 import numpy as np
 from matplotlib import pyplot as plt
-
 from Visualizer.Chart import Chart
 from Visualizer.utils.filters.EmptyFilter import EmptyFilter
 from Visualizer.utils.filters.GaussianFilter import GaussianFilter
 from Visualizer.utils.filters.MedianFilter import MedianFilter
-
-from save_config import SAVING_DIR
 
 class LossChart(Chart):
 
@@ -43,4 +40,5 @@ class LossChart(Chart):
             self.save()
 
     def save(self):
-        self.fig.savefig(fname=f"{SAVING_DIR}/{self.filename}.{self.format}")
+        from save_config import SAVING_DIR
+        self.fig.savefig(fname=f"{SAVING_DIR}/{self.filename}{self.format}")

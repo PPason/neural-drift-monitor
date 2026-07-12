@@ -5,7 +5,7 @@ class SoftmaxCrossEntropy(LossFunction):
 
     def __init__(self):
         super().__init__()
-        self.name = 'CrossEntropyWithSoftmax'
+        self.name = 'CrossEntropy'
 
     def _softmax(self, z):
         z = z - np.max(z, axis=1, keepdims=True)

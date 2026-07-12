@@ -10,6 +10,8 @@
 
 -> [Metrics](Metrics_readme.md)
 
+-> [Detector](Detector_readme.md)
+
 # Config
 
 ## Requirements
@@ -48,13 +50,14 @@ Last layer will be set accordingly to stream properties (number of classes).
 - alpha - positive float. Obligatory when ema is used. 
 - n_drifts - positive integer.
 - n_chunks - positive integer.
+- incremental - boolean,
 - concept_sigmoid_spacing - positive integer.
 - chunk_size - positive integer.
 
 n_drifts, n_chunks, concept_sigmoid_spacing and chunk_size are obligatory when
 path is null. When path is not null these are ignored (but chunk_size is still required).
 
-### raport
+### report
 
 - delta_t - positive integer.
 - show - boolean.
@@ -63,7 +66,18 @@ path is null. When path is not null these are ignored (but chunk_size is still r
 - per_layer - boolean.
 - filter - "gaussian", "median", or null if you don't want it.
 - filter_attribute - positive float. In case of gaussian - sigma, and median - size.
-- kernel_bandwidth - positive float.
+- kernel_bandwidth - positive float or "auto".
+- window_size - amount of chunks to perform kde on.
+
+#### detector
+- name - "velocity" or "ema",
+- threshold - positive float (or "auto),
+- min_length - non-negative integer (or "auto),
+- grace_period - non-negative integer,
+- detection_moment - "start" or "middle".
+
+You can set threshold="auto" and min_length="auto" to get those numbers
+automatically (they are architecture specific).
 
 ## Default config
 
@@ -73,12 +87,12 @@ path is null. When path is not null these are ignored (but chunk_size is still r
         "random_state": null,
         "batch_size": 200,
         "optimizer":{
-            "name": "adam",
+            "name": "adamw",
             "lr": 0.001,
             "beta1": 0.9,
             "beta2": 0.999,
             "clip_threshold": 1.0,
-            "wd": null
+            "wd": 0.001
         },
          "regularization":{
             "name": null,
@@ -101,12 +115,13 @@ path is null. When path is not null these are ignored (but chunk_size is still r
         "path": null,
         "normalization_method": null,
         "alpha": null,
-        "n_drifts": 3,
+        "n_drifts": 6,
         "concept_sigmoid_spacing": 999,
-        "n_chunks": 500,
+        "incremental": false,
+        "n_chunks": 1000,
         "chunk_size": 200
     },
-    "raport":{
+    "report":{
         "delta_t": 1,
         "charts":{
             "metric":{
@@ -117,12 +132,6 @@ path is null. When path is not null these are ignored (but chunk_size is still r
                 "filter": null,
                 "filter_attribute": null
             },
-            "norm":{
-                 "show": true,
-                 "cut_first_n_chunks": 0,
-                 "per_net": true,
-                 "per_layer": true
-            },
             "trajectory":{
                  "show": true,
                  "cut_first_n_chunks": 0,
@@ -131,8 +140,7 @@ path is null. When path is not null these are ignored (but chunk_size is still r
             },
             "heatmap":{
                  "show": true,
-                 "cut_first_n_chunks": 0,
-                 "kernel_bandwidth": 0.5,
+                 "kernel_bandwidth": "auto",
                  "per_net": true,
                  "per_layer": true
             },
@@ -146,11 +154,18 @@ path is null. When path is not null these are ignored (but chunk_size is still r
         "animations":{
             "heatmap":{
                  "show": true,
-                 "cut_first_n_chunks": 0,
-                 "kernel_bandwidth": 0.5,
+                 "kernel_bandwidth": "auto",
+                 "window_size": 100,
                  "per_net": true,
                  "per_layer": true
             }
+        },
+        "detector":{
+            "type": "velocity",
+            "threshold": 0.0362863682505776,
+            "min_length": 10,
+            "grace_period": 50,
+            "detection_moment": "start"
         }
     }
 }

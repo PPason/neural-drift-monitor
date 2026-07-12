@@ -28,6 +28,7 @@ class StreamLoader:
         n_drifts = stream_dict['n_drifts']
         n_chunks = stream_dict['n_chunks']
         chunk_size = stream_dict['chunk_size']
+        incremental = stream_dict['incremental']
         concept_sigmoid_spacing = stream_dict['concept_sigmoid_spacing']
 
         normalization_method = self._load_normalization_method(stream_dict)
@@ -36,6 +37,7 @@ class StreamLoader:
                                n_chunks=n_chunks,
                                chunk_size=chunk_size,
                                concept_sigmoid_spacing=concept_sigmoid_spacing,
+                               incremental=incremental,
                                normalization_method=normalization_method)
 
     def _load_loaded(self, stream_dict):

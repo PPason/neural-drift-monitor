@@ -6,6 +6,7 @@ class FirstChunk(ChunkNormalization):
     def __init__(self):
         super().__init__()
         self.first_chunk = False
+        self.name = 'First chunk'
 
     def normalize(self, X_chunk):
         if not self.first_chunk:

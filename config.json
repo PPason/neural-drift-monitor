@@ -3,12 +3,12 @@
         "random_state": null,
         "batch_size": 200,
         "optimizer":{
-            "name": "adam",
+            "name": "adamw",
             "lr": 0.001,
             "beta1": 0.9,
             "beta2": 0.999,
             "clip_threshold": 1.0,
-            "wd": null
+            "wd": 0.001
         },
          "regularization":{
             "name": null,
@@ -31,12 +31,13 @@
         "path": null,
         "normalization_method": null,
         "alpha": null,
-        "n_drifts": 3,
+        "n_drifts": 6,
         "concept_sigmoid_spacing": 999,
-        "n_chunks": 500,
+        "incremental": false,
+        "n_chunks": 1000,
         "chunk_size": 200
     },
-    "raport":{
+    "report":{
         "delta_t": 1,
         "charts":{
             "metric":{
@@ -47,12 +48,6 @@
                 "filter": null,
                 "filter_attribute": null
             },
-            "norm":{
-                 "show": true,
-                 "cut_first_n_chunks": 0,
-                 "per_net": true,
-                 "per_layer": true
-            },
             "trajectory":{
                  "show": true,
                  "cut_first_n_chunks": 0,
@@ -61,8 +56,7 @@
             },
             "heatmap":{
                  "show": true,
-                 "cut_first_n_chunks": 0,
-                 "kernel_bandwidth": 0.5,
+                 "kernel_bandwidth": "auto",
                  "per_net": true,
                  "per_layer": true
             },
@@ -76,11 +70,18 @@
         "animations":{
             "heatmap":{
                  "show": true,
-                 "cut_first_n_chunks": 0,
-                 "kernel_bandwidth": 0.5,
+                 "kernel_bandwidth": "auto",
+                 "window_size": 100,
                  "per_net": true,
                  "per_layer": true
             }
+        },
+        "detector":{
+            "type": "velocity",
+            "threshold": 0.0362863682505776,
+            "min_length": 10,
+            "grace_period": 50,
+            "detection_moment": "start"
         }
     }
 }

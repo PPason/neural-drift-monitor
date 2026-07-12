@@ -24,7 +24,3 @@ class Analyzer:
     @abstractmethod
     def get_delta_w_t_minus1(self):
         pass
-
-    @abstractmethod
-    def get_weights_history(self):
-        pass

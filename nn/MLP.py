@@ -34,7 +34,7 @@ class MLP:
         self.loss = loss_function
         self.loss_function_added = True
 
-        if self.loss.name == 'CrossEntropyWithSoftmax':
+        if self.loss.name == 'CrossEntropy':
             self._classification_type = 'multiclass'
         else:
             self._classification_type = 'binary'
@@ -52,6 +52,9 @@ class MLP:
 
         if not self.regularization_added:
             self.regularization = Empty(0)
+
+        if self.random_state is None:
+            self.random_state = np.random.SeedSequence().entropy
 
         for i in range(len(self.n_neurons_in_layers)):
             layer = DenseLayer(self.activation_functions[i], self.optimizer.copy())
@@ -201,9 +204,8 @@ class MLP:
             predictions = self._predict_forward(X)
 
             if self._classification_type == 'binary':
-                return predictions > self.threshold
+                return (predictions > self.threshold).astype(int).reshape(-1)
 
-            # multiclass
             else:
                 predictions = self.loss._softmax(predictions)
                 return np.argmax(predictions, axis=1)

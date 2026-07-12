@@ -1,13 +1,6 @@
 import copy
-
-import numpy as np
 import matplotlib.pyplot as plt
-import strlearn
-from sklearn.decomposition import PCA
-
-from sklearn.metrics import accuracy_score
 from strlearn.streams import StreamGenerator
-
 from Monitor.Monitor import Monitor
 from Visualizer.Loss.LossChart import LossChart
 from Visualizer.kde.heatmap.PerLayerWeightsHeatmapAnimation import PerLayerWeightsHeatMapAnimation
@@ -16,8 +9,6 @@ from Visualizer.kde.heatmap.PerNetWeightsHeatMapAnimation import PerNetWeightsHe
 from Visualizer.kde.heatmap.PerNetWeightsHeatmapChart import PerNetWeightsHeatMapChart
 from Visualizer.metrics.PerLayerMetricsChart import PerLayerMetricsChart
 from Visualizer.metrics.PerNetMetricsChart import PerNetMetricsChart
-from Visualizer.norms.PerLayerNormsChart import PerLayerNormsChart
-from Visualizer.norms.PerNetNormsChart import PerNetNormsChart
 from Visualizer.trajectory.PerLayerTrajectoryChart import PerLayerTrajectoryChart
 from Visualizer.trajectory.PerNetTrajectoryChart import PerNetTrajectoryChart
 from WeightsAnalyzer.analyzer.PerLayerAnalyzer import PerLayerAnalyzer
@@ -43,9 +34,9 @@ from nn.optimizer.AdamW import AdamW
 from nn.regularization.Lasso import Lasso
 from nn.regularization.Ridge import Ridge
 
-n_chunks = 1000
+n_chunks = 500
 
-stream = StreamGenerator(n_chunks=n_chunks, chunk_size=200, n_drifts=1)
+stream = StreamGenerator(n_chunks=n_chunks, chunk_size=200, n_drifts=2, concept_sigmoid_spacing=999)
 
 mlp = MLP(batch_size=200)
 
@@ -53,16 +44,17 @@ mlp.add_optimizer(Adam())
 mlp.add_loss_function(BinaryCrossEntropy())
 # mlp.add_regularization(Ridge(0.0001))
 
-mlp.add_layer(30, ReLU(), He())
+mlp.add_layer(100, ReLU(), He())
+mlp.add_layer(100, ReLU(), He())
 mlp.add_layer(1, Sigmoid(), Xavier())
 
 first = True
 
 delta_t = 1
 
-charts = [PerNetMetricsChart(), PerLayerMetricsChart(), PerNetTrajectoryChart(), PerLayerTrajectoryChart(), PerNetNormsChart(), PerLayerNormsChart(), PerNetWeightsHeatMapChart(), PerLayerWeightsHeatMapChart()]
+charts = [PerNetMetricsChart(), PerLayerMetricsChart(), PerNetTrajectoryChart(), PerLayerTrajectoryChart(), PerNetWeightsHeatMapChart(), PerLayerWeightsHeatMapChart()]
 
-animations = []
+animations = [PerNetWeightsHeatMapAnimation(), PerLayerWeightsHeatMapAnimation()]
 
 monitor = Monitor(charts, animations, delta_t=delta_t)
 

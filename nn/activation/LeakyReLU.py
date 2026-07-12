@@ -5,7 +5,7 @@ class LeakyReLu(ActivationFunction):
 
     def __init__(self, alpha=0.01):
         super().__init__()
-        self.name = 'LeakyReLu'
+        self.name = 'LeakyReLU'
         self.alpha = alpha
 
     def value(self, z):

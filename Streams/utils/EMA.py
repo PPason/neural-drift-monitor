@@ -5,6 +5,7 @@ class EMA(ChunkNormalization):
 
     def __init__(self, alpha):
         super().__init__()
+        self.name = 'EMA'
 
         self.alpha = alpha
         self.previous_chunk_mean = None

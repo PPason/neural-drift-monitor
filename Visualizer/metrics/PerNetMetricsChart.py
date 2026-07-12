@@ -1,10 +1,6 @@
-import numpy as np
 from matplotlib import pyplot as plt
-
 from Monitor.PerNet import PerNet
 from Visualizer.metrics.MetricsChart import MetricsChart
-
-from save_config import SAVING_DIR
 
 class PerNetMetricsChart(MetricsChart, PerNet):
 
@@ -14,17 +10,33 @@ class PerNetMetricsChart(MetricsChart, PerNet):
         self.save_chart = save_chart
 
     def _create_chart(self):
-        self.fig, self.ax = plt.subplots(nrows=1, ncols=4, figsize=(10, 10))
+        self.fig, self.ax = plt.subplots(nrows=2, ncols=1, figsize=(10, 10))
+
+        self.fig.suptitle(f"Net")
 
         self._init_filter()
 
-        for n_metric in range(len(self.metrics)):
-            metric_name = self.metrics_names[n_metric]
+        velocities = self.metrics[0][self.cut_first_n_chunks:]
+        accelerations = self.metrics[1][self.cut_first_n_chunks:]
+        ema_velocities = self.metrics[2][self.cut_first_n_chunks:]
+        ema_accelerations = self.metrics[3][self.cut_first_n_chunks:]
 
-            filtered = self.chart_filter.filter(self.metrics[n_metric][self.cut_first_n_chunks:])
+        filtered_velocities = self.chart_filter.filter(velocities)
+        filtered_accelerations = self.chart_filter.filter(accelerations)
 
-            self.ax[n_metric].set_title(f"{metric_name}")
-            self.ax[n_metric].plot(np.arange(self.cut_first_n_chunks, len(self.metrics[n_metric])), filtered)
+        self.ax[0].plot(filtered_velocities, label="velocity")
+        self.ax[0].plot(ema_velocities, label="ema velocity (alpha=0.05)")
+
+        self.ax[0].set_xlabel("N chunk")
+        self.ax[0].set_ylabel("Velocity/EMA velocity")
+        self.ax[0].legend()
+
+        self.ax[1].plot(filtered_accelerations, label="acceleration")
+        self.ax[1].plot(ema_accelerations, label="ema acceleration (alpha=0.05)")
+
+        self.ax[1].set_xlabel("N chunk")
+        self.ax[1].set_ylabel("Acceleration/EMA acceleration")
+        self.ax[1].legend()
 
     def plot(self):
         self._create_chart()
@@ -33,4 +45,5 @@ class PerNetMetricsChart(MetricsChart, PerNet):
             self.save()
 
     def save(self):
-        self.fig.savefig(fname=f"{SAVING_DIR}/{self.filename}.{self.format}")
+        from save_config import SAVING_DIR
+        self.fig.savefig(fname=f"{SAVING_DIR}/{self.filename}{self.format}")
