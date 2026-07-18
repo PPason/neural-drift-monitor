@@ -28,7 +28,7 @@ for o, optimizer in enumerate(optimizers):
 
         for s, stat in enumerate(stats_types):
 
-            line += f"   {np.mean(results[d, o, s, :])} ({np.std(results[d, o, s, :])})"
+            line += f"   {np.mean(results[d, o, s, :]):.3f} ({np.std(results[d, o, s, :]):.3f})"
 
         print(line)
 
