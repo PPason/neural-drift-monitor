@@ -44,8 +44,8 @@ class StreamValidator:
         if not isinstance(n_drifts, int):
             raise ValueError("n_drifts has to be a positive integer")
 
-        if n_drifts < 1:
-            raise ValueError("n_drifts has to be a positive integer")
+        if n_drifts < 0:
+            raise ValueError("n_drifts has to be a non-negative integer")
 
         return True
 

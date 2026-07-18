@@ -82,14 +82,14 @@ if isinstance(detector, VelocityDetector):
     velocity = monitor.analyzers[0].get_metrics()["velocity"]
 
     detected_regions = detector.detect(velocity)
-    detection_chart = DetectionChart(velocity, detected_regions, detector.threshold, save_chart=True)
+    detection_chart = DetectionChart(signal=velocity, detections=detected_regions, threshold=detector.threshold, detector="velocity", save_chart=True)
 
 if isinstance(detector, EMADetector):
     velocity = monitor.analyzers[0].get_metrics()["velocity"]
     ema_velocity = monitor.analyzers[0].get_metrics()["ema_velocity"]
 
     detected_regions = detector.detect(velocity, ema_velocity)
-    detection_chart = DetectionChart(np.array(velocity) - np.array(ema_velocity), detected_regions, detector.threshold, save_chart=True)
+    detection_chart = DetectionChart(signal=np.array(velocity) - np.array(ema_velocity), detections=detected_regions, threshold=detector.threshold, detector="ema" ,save_chart=True)
 
 magnitudes_per_net = monitor.quantifier.distance_net(detector.detected_chunks, 50)
 magnitudes_per_layer = monitor.quantifier.distance_layers(detector.detected_chunks, 50)

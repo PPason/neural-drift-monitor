@@ -1,5 +1,4 @@
 from copy import deepcopy
-
 import numpy as np
 from Monitor.PerLayer import PerLayer
 from Monitor.PerNet import PerNet

@@ -3,12 +3,12 @@
         "random_state": null,
         "batch_size": 200,
         "optimizer":{
-            "name": "adamw",
-            "lr": 0.001,
+            "name": "adam",
+            "lr": 0.01,
             "beta1": 0.9,
             "beta2": 0.999,
             "clip_threshold": 1.0,
-            "wd": 0.001
+            "wd": null
         },
          "regularization":{
             "name": null,
@@ -31,10 +31,10 @@
         "path": null,
         "normalization_method": null,
         "alpha": null,
-        "n_drifts": 6,
+        "n_drifts": 3,
         "concept_sigmoid_spacing": 999,
-        "incremental": false,
-        "n_chunks": 1000,
+        "incremental": true,
+        "n_chunks": 500,
         "chunk_size": 200
     },
     "report":{
@@ -77,9 +77,9 @@
             }
         },
         "detector":{
-            "type": "velocity",
-            "threshold": 0.0362863682505776,
-            "min_length": 10,
+            "type": "ema",
+            "threshold": 0.0,
+            "min_length": 17,
             "grace_period": 50,
             "detection_moment": "start"
         }
