@@ -11,7 +11,7 @@ class ChartsValidator:
         self.loss_validator = LossValidator()
         self.trajectory_validator = TrajectoryValidator()
 
-    def validate_charts(self, charts_config):
+    def validate_charts(self, charts_config, n_layers):
        try:
            trajectory = charts_config["trajectory"]
        except KeyError:
@@ -60,7 +60,7 @@ class ChartsValidator:
            raise KeyError("heatmap field not found")
 
        try:
-           self.heatmap_validator.validate_heatmap(heatmap)
+           self.heatmap_validator.validate_heatmap(heatmap, n_layers)
        except KeyError as e:
            raise KeyError(str(e))
        except TypeError as e:

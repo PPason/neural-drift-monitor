@@ -103,4 +103,4 @@ class ModelValidator:
         except NameError as e:
             raise NameError(str(e))
 
-        return True
+        return len(layers)

@@ -31,7 +31,7 @@ class ConfigValidator:
             return None
 
         try:
-            self.model_validator.validate_model(model)
+            n_layers = self.model_validator.validate_model(model)
         except KeyError as e:
             print(str(e))
             return None
@@ -79,7 +79,7 @@ class ConfigValidator:
             return None
 
         try:
-            self.report_validator.validate_report(report)
+            self.report_validator.validate_report(report, n_layers)
         except KeyError as e:
             print(str(e))
             return None

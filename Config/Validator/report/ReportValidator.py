@@ -18,7 +18,7 @@ class ReportValidator:
 
         return True
 
-    def validate_report(self, raport_config):
+    def validate_report(self, raport_config, n_layers):
         # =========================================================
         # delta_t
         # =========================================================
@@ -41,7 +41,7 @@ class ReportValidator:
             raise KeyError("field charts is missing")
 
         try:
-            self.charts_validator.validate_charts(charts)
+            self.charts_validator.validate_charts(charts, n_layers)
         except KeyError as e:
             raise KeyError(str(e))
         except ValueError as e:
@@ -59,7 +59,7 @@ class ReportValidator:
             raise KeyError("field animations is missing")
 
         try:
-            self.animations_validator.validate_animations(animations)
+            self.animations_validator.validate_animations(animations, n_layers)
         except KeyError as e:
             raise KeyError(str(e))
         except ValueError as e:

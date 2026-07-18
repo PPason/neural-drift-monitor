@@ -60,12 +60,15 @@ class HeatmapValidator:
 
         return True
 
-    def _validate_kernel_bandwidth_layers(self, kernel_bandwidth_layers):
+    def _validate_kernel_bandwidth_layers(self, kernel_bandwidth_layers, n_layers):
         if kernel_bandwidth_layers is None:
             raise TypeError("kernel_bandwidth_layers cannot be None")
 
         if not isinstance(kernel_bandwidth_layers, list):
             raise TypeError("kernel_bandwidth_layers has to be a list")
+
+        if not n_layers + 1 == len(kernel_bandwidth_layers):
+            raise ValueError("n_layers has to be equal to len(kernel_bandwidth_layers)")
 
         for i in kernel_bandwidth_layers:
             if not isinstance(i, str) and not isinstance(i, float):
@@ -81,7 +84,7 @@ class HeatmapValidator:
 
         return True
 
-    def validate_heatmap(self, heatmap_config):
+    def validate_heatmap(self, heatmap_config, n_layers):
         try:
             show = heatmap_config["show"]
             self._validate_show(show)
@@ -129,7 +132,7 @@ class HeatmapValidator:
 
             try:
                 kernel_bandwidth_layers = heatmap_config["kernel_bandwidth_layers"]
-                self._validate_kernel_bandwidth_layers(kernel_bandwidth_layers)
+                self._validate_kernel_bandwidth_layers(kernel_bandwidth_layers, n_layers)
             except KeyError:
                 raise KeyError("field kernel_bandwidth_layers is missing")
             except TypeError as e:
