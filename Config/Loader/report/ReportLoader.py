@@ -74,13 +74,14 @@ class ReportLoader:
 
         per_net = heatmap_chart_dict['per_net']
         per_layer = heatmap_chart_dict['per_layer']
-        kernel_bandwidth = heatmap_chart_dict['kernel_bandwidth']
 
         if per_net is True:
+            kernel_bandwidth = heatmap_chart_dict['kernel_bandwidth']
             self.charts.append(PerNetWeightsHeatMapChart(kernel_bandwidth=kernel_bandwidth,
                                                          save_chart=True))
 
         if per_layer is True:
+            kernel_bandwidth = heatmap_chart_dict['kernel_bandwidth_layers']
             self.charts.append(PerLayerWeightsHeatMapChart(kernel_bandwidth=kernel_bandwidth,
                                                            save_chart=True))
         return None
@@ -113,15 +114,16 @@ class ReportLoader:
 
         per_net = heatmap_animation_dict['per_net']
         per_layer = heatmap_animation_dict['per_layer']
-        kernel_bandwidth = heatmap_animation_dict['kernel_bandwidth']
         window_size = heatmap_animation_dict['window_size']
 
         if per_net is True:
+            kernel_bandwidth = heatmap_animation_dict['kernel_bandwidth']
             self.animations.append(PerNetWeightsHeatMapAnimation(kernel_bandwidth=kernel_bandwidth,
                                                                  window_size=window_size,
                                                                  save_animation=True))
 
         if per_layer is True:
+            kernel_bandwidth = heatmap_animation_dict['kernel_bandwidth_layers']
             self.animations.append(PerLayerWeightsHeatMapAnimation(kernel_bandwidth=kernel_bandwidth,
                                                                    window_size=window_size,
                                                                    save_animation=True))
