@@ -11,9 +11,14 @@ class Quantifier:
     def distance_net(self, n_chunks, window_size):
         distances = []
 
+        max_index = len(self.history.history_pca_net)
+
         for n_chunk in n_chunks:
-            data1 = self.history.history_pca_net[n_chunk-window_size:n_chunk, :]
-            data2 = self.history.history_pca_net[n_chunk:n_chunk+window_size, :]
+            start = max(0, n_chunk - window_size)
+            end = min(max_index, n_chunk + window_size)
+
+            data1 = self.history.history_pca_net[start:n_chunk, :]
+            data2 = self.history.history_pca_net[n_chunk:end, :]
 
             distances.append(self.hellinger_distance_kde(data1, data2))
 
@@ -25,9 +30,14 @@ class Quantifier:
         for layer in self.history.history_pca_layers:
             dist = []
 
+            max_index = len(layer)
+
             for n_chunk in n_chunks:
-                data1 = layer[n_chunk - window_size:n_chunk, :]
-                data2 = layer[n_chunk:n_chunk + window_size, :]
+                start = max(0, n_chunk - window_size)
+                end = min(max_index, n_chunk + window_size)
+
+                data1 = layer[start:n_chunk, :]
+                data2 = layer[n_chunk:end, :]
 
                 dist.append(self.hellinger_distance_kde(data1, data2))
 
@@ -70,7 +80,10 @@ class Quantifier:
 
         return np.exp(log_density).reshape(xx.shape), kde.bandwidth_, [x_min, x_max, y_max, y_min]
 
-    def hellinger_distance_kde(self, data1, data2):
+    def hellinger_distance_kde(self, data1, data2, kernel_bandwidth='silverman'):
+        if len(data1) == 0 or len(data2) == 0:
+            return np.nan
+
         all_data = np.vstack([data1, data2])
 
         x_min, x_max = all_data[:, 0].min() - 1, all_data[:, 0].max() + 1
@@ -83,10 +96,12 @@ class Quantifier:
 
         grid = np.c_[xx.ravel(), yy.ravel()]
 
-        kernel_bandwidth = np.std(all_data) * all_data.shape[0] ** (-1 / 6)
+        kde = KernelDensity(kernel='gaussian', bandwidth=kernel_bandwidth)
 
-        kde1 = KernelDensity(kernel='gaussian', bandwidth=kernel_bandwidth)
-        kde2 = KernelDensity(kernel='gaussian', bandwidth=kernel_bandwidth)
+        kde.fit(all_data)
+
+        kde1 = KernelDensity(kernel='gaussian', bandwidth=kde.bandwidth_)
+        kde2 = KernelDensity(kernel='gaussian', bandwidth=kde.bandwidth_)
 
         kde1.fit(data1)
         kde2.fit(data2)
