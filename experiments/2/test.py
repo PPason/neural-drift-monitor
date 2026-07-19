@@ -1,101 +1,40 @@
-import copy
 import numpy as np
-from strlearn.streams import StreamGenerator
-from Monitor.Monitor import Monitor
-from Visualizer.metrics.PerNetMetricsChart import PerNetMetricsChart
-from nn.MLP import MLP
-from nn.activation.ReLU import ReLU
-from nn.activation.Sigmoid import Sigmoid
-from nn.initializer.He import He
-from nn.initializer.Xavier import Xavier
-from nn.loss.BinaryCrossEntropy import BinaryCrossEntropy
-from nn.optimizer.Adam import Adam
+import scipy
+import scikit_posthocs
 
-def create_mlp(random_state):
-    mlp = MLP(batch_size=200, random_state=random_state)
+results = np.load("results1.npy")
 
-    mlp.add_optimizer(Adam())
-    mlp.add_loss_function(BinaryCrossEntropy())
+# 4 x 3 x 5 x 100
+# results = np.zeros((len(drift_types), len(optimizers), len(stats_types), amount_per_type))
 
-    mlp.add_layer(100, ReLU(), He())
-    mlp.add_layer(100, ReLU(), He())
-    mlp.add_layer(1, Sigmoid(), Xavier())
+drift_types = ["none", "abrupt", "gradual", "incremental"]
 
-    return mlp
+stats_types = ["mean", "max", "path length", "95percentile"]
 
-def create_monitor(cut_first_n_chunks=None, delta_t=1):
-    charts = [PerNetMetricsChart(cut_first_n_chunks=cut_first_n_chunks)]
+optimizers = ["adam", "gd", "gdm"]
 
-    animations = []
+alpha = 0.05
 
-    return Monitor(charts, animations, delta_t=delta_t)
+for o, optimizer in enumerate(optimizers):
+    print(optimizer)
 
-random_state_mlp = 11
+    for s, stat in enumerate(stats_types):
+        print(stat)
 
-n_chunks = 400
-chunk_size = 200
+        kruskal = scipy.stats.kruskal(results[0, o, s, :], results[1, o, s, :],  results[2, o, s, :],  results[3, o, s, :])
+        print(f"Kruskal p | {kruskal.pvalue}")
 
-warmup = 75
+        if kruskal.pvalue < alpha:
+            dunn = scikit_posthocs.posthoc_dunn([results[0, o, s, :], results[1, o, s, :],  results[2, o, s, :],  results[3, o, s, :]], p_adjust='bonferroni')
+            # print(dunn)
 
-delta_t = 1
+            dunn_p = dunn.to_numpy()
 
-amount_per_type = 100
-drift_types = ["none", "abrupt", "gradual"]
+            for i in range(len(drift_types)):
+                for j in range(i+1, len(drift_types)):
 
-stats_types = ["mean", "max"]
+                    if dunn_p[i, j] < alpha:
+                        print(f"Różnica między {drift_types[i]} ({np.mean(results[i, o, s, :])}), a {drift_types[j]} ({np.mean(results[j, o, s, :])})")
 
-metrics_names = ["velocity", "acceleration", "ema_velocity"]
-
-# 3 x 3 x 2 x 100
-results = np.zeros((len(drift_types), len(metrics_names), len(stats_types), amount_per_type))
-
-# 3 x 100
-results_path_lengths = np.zeros((len(drift_types), amount_per_type))
-
-for i, drift_type in enumerate(drift_types):
-
-    for j in range(amount_per_type):
-
-        stream = None
-
-        match drift_type:
-            case "none":
-                stream = StreamGenerator(n_chunks=n_chunks, chunk_size=chunk_size, n_drifts=0)
-            case "abrupt":
-                stream = StreamGenerator(n_chunks=n_chunks, chunk_size=chunk_size, n_drifts=1, concept_sigmoid_spacing=999)
-            case "gradual":
-                stream = StreamGenerator(n_chunks=n_chunks, chunk_size=chunk_size, n_drifts=1, concept_sigmoid_spacing=5)
-
-        monitor = create_monitor(delta_t=delta_t)
-
-        mlp = create_mlp(random_state=random_state_mlp)
-
-        for n_chunk in range(n_chunks):
-            X_chunk, y_chunk = stream.get_chunk()
-
-            mlp.partial_fit(X_chunk, y_chunk, classes=[0,1])
-            monitor.add_weights(copy.deepcopy(mlp.weights))
-
-        path_length = False
-
-        for k, metric_name in enumerate(metrics_names):
-            metric = monitor.analyzers[0].get_metrics()[metric_name][delta_t+1+warmup:]
-
-            if metric_name == "velocity" and not path_length:
-                results_path_lengths[i, j] = np.sum(metric)
-
-                path_length = True
-
-            for l, stat_type in enumerate(stats_types):
-
-                match stat_type:
-                    case "mean":
-                        results[i, k, l, j] = np.mean(metric)
-                    case "max":
-                        results[i, k, l, j] = np.max(metric)
-
-save = True
-
-if save:
-    np.save("results.npy", results)
-    np.save("results_pl.npy", results_path_lengths)
+                    else:
+                        print(f"Brak różnic między {drift_types[i]}, a {drift_types[j]}")
