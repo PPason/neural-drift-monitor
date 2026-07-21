@@ -38,7 +38,7 @@ class ModelLoader:
 
             model_dict.update({"layers": layers})
 
-        if loss_function.name == "CrossEntropyWithSoftmax":
+        if loss_function.name == "CrossEntropy":
             model_dict.update({"loss_function": "ce"})
 
             layers = model_dict["layers"]
@@ -52,16 +52,9 @@ class ModelLoader:
             model_dict.update({"layers": layers})
 
     def _load_loss_function(self, n_classes):
-        loss_function = None
-
-        if n_classes == 2:
-            loss_function = BinaryCrossEntropy()
-            self.model.add_layer(1, Sigmoid(), Xavier())
-            self.model.add_loss_function(loss_function)
-        else:
-            loss_function = SoftmaxCrossEntropy()
-            self.model.add_layer(n_classes, Linear(), Xavier())
-            self.model.add_loss_function(loss_function)
+        loss_function = SoftmaxCrossEntropy()
+        self.model.add_layer(n_classes, Linear(), Xavier())
+        self.model.add_loss_function(loss_function)
 
         return loss_function
 

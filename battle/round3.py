@@ -5,21 +5,23 @@ from sklearn.neural_network import MLPClassifier
 from strlearn.streams import StreamGenerator
 
 from nn.MLP import MLP
+from nn.activation.Linear import Linear
 from nn.activation.ReLU import ReLU
 from nn.activation.Sigmoid import Sigmoid
 from nn.initializer.He import He
 from nn.initializer.Xavier import Xavier
 from nn.loss.BinaryCrossEntropy import BinaryCrossEntropy
+from nn.loss.SoftmaxCrossEntropy import SoftmaxCrossEntropy
 from nn.optimizer.Adam import Adam
 
 def get_player1():
     player1 = MLP(batch_size=200)
 
     player1.add_optimizer(Adam())
-    player1.add_loss_function(BinaryCrossEntropy())
+    player1.add_loss_function(SoftmaxCrossEntropy())
 
     player1.add_layer(100, ReLU(), He())
-    player1.add_layer(1, Sigmoid(), Xavier())
+    player1.add_layer(2, Linear(), Xavier())
 
     return player1
 

@@ -5,11 +5,13 @@ from sklearn.decomposition import PCA
 from strlearn.streams import StreamGenerator
 from Monitor.Monitor import Monitor
 from nn.MLP import MLP
+from nn.activation.Linear import Linear
 from nn.activation.ReLU import ReLU
 from nn.activation.Sigmoid import Sigmoid
 from nn.initializer.He import He
 from nn.initializer.Xavier import Xavier
 from nn.loss.BinaryCrossEntropy import BinaryCrossEntropy
+from nn.loss.SoftmaxCrossEntropy import SoftmaxCrossEntropy
 from nn.optimizer.Adam import Adam
 from nn.optimizer.GradientDescent import GradientDescent
 from nn.optimizer.GradientDescentMomentum import GradientDescentMomentum
@@ -25,10 +27,10 @@ def create_mlp(optimizer, random_state=123123141):
         case "gdm":
             mlp.add_optimizer(GradientDescentMomentum())
 
-    mlp.add_loss_function(BinaryCrossEntropy())
+    mlp.add_loss_function(SoftmaxCrossEntropy())
 
     mlp.add_layer(100, ReLU(), He())
-    mlp.add_layer(1, Sigmoid(), Xavier())
+    mlp.add_layer(2, Linear(), Xavier())
 
     return mlp
 
@@ -100,4 +102,4 @@ for optimizer in optimizers:
         ax[1].set_title("Layer 2")
         ax[2].set_title("Full net")
 
-        fig.savefig(f"results_1/{optimizer}_{drift}.png")
+        fig.savefig(f"results_1_1/{optimizer}_{drift}.png")

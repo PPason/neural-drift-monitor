@@ -11,7 +11,7 @@ drift_types = ["abrupt", "gradual", "incremental"]
 detectors = ["MLP", "ADWIN"]
 metrics = ["R", "D1", "D2"]
 
-results = np.load("results.npy")
+results = np.load("results_1.npy")
 
 alpha = 0.05
 

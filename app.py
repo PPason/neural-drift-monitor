@@ -132,7 +132,7 @@ except AttributeError:
 print(f"clip threshold: {mlp.optimizer.clip_threshold}")
 
 print("Loss function:")
-print(f"name {mlp.loss.name}")
+print(f"name: {mlp.loss.name}")
 
 print("Regularization:")
 
@@ -220,6 +220,16 @@ for i in range(n_layers):
         layer_line += f"   {magnitudes_per_layer[i][j]:.3f}   |"
 
     print(layer_line)
+
+print("Max v")
+print(first_line)
+
+line = "  Net     |"
+
+for region in detected_regions:
+    line += f"   {np.max(monitor.analyzers[0].get_metrics()["velocity"][region[0]:region[-1]]):.3f}   |"
+
+print(line)
 
 # plt.show()
 
