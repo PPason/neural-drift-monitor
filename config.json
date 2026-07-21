@@ -46,6 +46,7 @@
             "trajectory":{
                  "show": true,
                  "cut_first_n_chunks": 0,
+                 "every_nth": 1,
                  "per_net": true,
                  "per_layer": true
             },

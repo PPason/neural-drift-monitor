@@ -39,6 +39,18 @@ class TrajectoryValidator:
 
         return True
 
+    def _validate_every_nth(self, every_nth):
+        if every_nth is None:
+            raise TypeError("every_nth cannot be None")
+
+        if not isinstance(every_nth, int):
+            raise ValueError("every_nth has to be a positive integer")
+
+        if every_nth < 0:
+            raise ValueError("every_nth must be non-negative integer")
+
+        return True
+
     def validate_trajectory(self, trajectory_config):
         try:
             show = trajectory_config["show"]
@@ -78,6 +90,16 @@ class TrajectoryValidator:
             self._validate_per_layer(per_layer)
         except KeyError:
             raise KeyError("field per_layer is missing")
+        except TypeError as e:
+            raise TypeError(str(e))
+        except ValueError as e:
+            raise ValueError(str(e))
+
+        try:
+            every_nth = trajectory_config["every_nth"]
+            self._validate_every_nth(every_nth)
+        except KeyError:
+            raise KeyError("field every_nth is missing")
         except TypeError as e:
             raise TypeError(str(e))
         except ValueError as e:

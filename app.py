@@ -98,12 +98,14 @@ detection_chart.plot()
 
 print(f"Charts and animations are saved in {SAVING_DIR}")
 
-print("=======================================")
+print()
 
 print("Model")
 
 print(f"Random state: {mlp.random_state}")
 print(f"Batch size: {mlp.batch_size}")
+
+print()
 
 print("Optimizer:")
 print(f"name: {mlp.optimizer.name}")
@@ -131,8 +133,12 @@ except AttributeError:
 
 print(f"clip threshold: {mlp.optimizer.clip_threshold}")
 
+print()
+
 print("Loss function:")
 print(f"name: {mlp.loss.name}")
+
+print()
 
 print("Regularization:")
 
@@ -146,6 +152,8 @@ else:
     else:
         print(f"name: {mlp.regularization.name}")
         print(f"lambda: {mlp.regularization.l}")
+
+print()
 
 print("Layers:")
 
@@ -163,7 +171,7 @@ for n_layer in range(n_layers):
 
     print(f"neurons: {neurons} | activation: {activation} | initializer: {initializer}")
 
-print("=======================================")
+print()
 
 print("Stream")
 
@@ -191,12 +199,14 @@ else:
     except AttributeError:
         pass
 
-print("=======================================")
+print()
 
 print("Detector")
 print(f"threshold: {threshold}")
 print(f"min_length: {min_length}")
 print(f"Detected at chunks: {[x for x in detector.detected_chunks if x is not None]}")
+
+print()
 
 print("Magnitudes:")
 
@@ -221,7 +231,10 @@ for i in range(n_layers):
 
     print(layer_line)
 
+print()
+
 print("Max v")
+
 print(first_line)
 
 line = "  Net     |"

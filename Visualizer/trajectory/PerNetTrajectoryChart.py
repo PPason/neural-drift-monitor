@@ -1,19 +1,21 @@
+import copy
 from matplotlib import pyplot as plt
 from Monitor.PerNet import PerNet
 from Visualizer.trajectory.TrajectoryChart import TrajectoryChart
 
 class PerNetTrajectoryChart(TrajectoryChart, PerNet):
 
-    def __init__(self, n_layers=None, cut_first_n_chunks=0, save_chart=False, filename="trajectory_per_net"):
-        super().__init__(n_layers, cut_first_n_chunks)
+    def __init__(self, n_layers=None, cut_first_n_chunks=0, every_nth=1, save_chart=False, filename="trajectory_per_net"):
+        super().__init__(n_layers=n_layers, cut_first_n_chunks=cut_first_n_chunks, every_nth=every_nth)
         self.reduced_weights = None
         self.explained_variance = None
         self.filename = filename
         self.save_chart = save_chart
 
     def add_weights(self, weights):
-        self.reduced_weights, self.explained_variance = weights[0], weights[1]
+        self.reduced_weights, self.explained_variance = copy.deepcopy(weights[0]), weights[1]
         self.reduced_weights = self.reduced_weights[self.cut_first_n_chunks:, :]
+        self.reduced_weights = self.reduced_weights[::self.every_nth, :]
 
     def _create_chart(self):
         self.fig, self.ax = plt.subplots(nrows=1, ncols=1, figsize=(10, 10))
