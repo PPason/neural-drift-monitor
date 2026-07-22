@@ -26,9 +26,9 @@
         "path": null,
         "normalization_method": null,
         "alpha": null,
-        "n_drifts": 3,
+        "n_drifts": 2,
         "concept_sigmoid_spacing": 999,
-        "incremental": false,
+        "incremental": true,
         "n_chunks": 500,
         "chunk_size": 200
     },
