@@ -19,6 +19,7 @@ class MLP:
         self.is_fitted = False
         self.optimizer = None
         self.weights = []
+        self.biases = []
         self.regularization = None
         self._classification_type = ''
         self.random_state = random_state
@@ -92,6 +93,14 @@ class MLP:
             weights.append(layer.weights)
 
         return weights
+
+    def _collect_biases(self):
+        biases = []
+
+        for layer in self.layers:
+            biases.append(layer.biases)
+
+        return biases
 
     def _one_hot_encoding(self, y):
         y = np.array(y, dtype=int)
@@ -194,6 +203,7 @@ class MLP:
         self.errors.append(np.mean(batch_errors))
 
         self.weights = self._collect_weights()
+        self.biases = self._collect_biases()
 
         self.is_fitted = True
 
