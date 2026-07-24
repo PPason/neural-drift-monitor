@@ -29,7 +29,7 @@ class PerNetTrajectoryChart(TrajectoryChart, PerNet):
             self.ax.scatter(self.reduced_weights[:, 0], self.reduced_weights[:, 1])
 
         else:
-            image = self.ax.scatter(self.reduced_weights[:, 0], self.reduced_weights[:, 1], c=np.array(self.loss))
+            image = self.ax.scatter(self.reduced_weights[:, 0], self.reduced_weights[:, 1], c=np.array(self.loss)[::self.every_nth])
             self.fig.colorbar(image, ax=self.ax)
 
     def _create_chart_3d(self):
@@ -41,7 +41,7 @@ class PerNetTrajectoryChart(TrajectoryChart, PerNet):
         self.ax.set_ylabel(f"2nd PCA component: {self.explained_variance[1] * 100:.3f}%")
         self.ax.set_zlabel(f"Loss")
 
-        self.ax.plot3D(self.reduced_weights[:, 0], self.reduced_weights[:, 1], np.array(self.loss))
+        self.ax.plot3D(self.reduced_weights[:, 0], self.reduced_weights[:, 1], np.array(self.loss)[::self.every_nth])
 
     def plot(self):
         if self.type == '2d':

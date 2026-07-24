@@ -28,7 +28,7 @@
         "alpha": null,
         "n_drifts": 2,
         "concept_sigmoid_spacing": 999,
-        "incremental": true,
+        "incremental": false,
         "n_chunks": 500,
         "chunk_size": 200
     },
@@ -48,7 +48,8 @@
                  "cut_first_n_chunks": 0,
                  "every_nth": 1,
                  "per_net": true,
-                 "per_layer": true
+                 "per_layer": true,
+                 "type": "3d"
             },
             "heatmap":{
                  "show": true,

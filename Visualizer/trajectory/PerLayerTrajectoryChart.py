@@ -36,7 +36,7 @@ class PerLayerTrajectoryChart(TrajectoryChart, PerLayer):
                 ax.scatter(self.reduced_weights[n_layer][:, 0], self.reduced_weights[n_layer][:, 1])
 
             else:
-                image = ax.scatter(self.reduced_weights[n_layer][:, 0], self.reduced_weights[n_layer][:, 1], c=np.array(self.loss))
+                image = ax.scatter(self.reduced_weights[n_layer][:, 0], self.reduced_weights[n_layer][:, 1], c=np.array(self.loss)[::self.every_nth])
                 fig.colorbar(image, ax=ax)
 
     def _create_chart_3d(self):
@@ -49,8 +49,9 @@ class PerLayerTrajectoryChart(TrajectoryChart, PerLayer):
             ax.set_title(f"Layer {n_layer}, Weights Trajectory")
             ax.set_xlabel(f"1st PCA component: {self.explained_variance[n_layer][0] * 100:.3f}%")
             ax.set_ylabel(f"2nd PCA component: {self.explained_variance[n_layer][1] * 100:.3f}%")
+            ax.set_zlabel(f"Loss")
 
-            ax.plot3D(self.reduced_weights[n_layer][:, 0], self.reduced_weights[n_layer][:, 1], np.array(self.loss))
+            ax.plot3D(self.reduced_weights[n_layer][:, 0], self.reduced_weights[n_layer][:, 1], np.array(self.loss)[::self.every_nth])
 
     def plot(self):
         if self.type == '2d':

@@ -55,6 +55,8 @@ while not valid_stream.is_dry():
     mlp.partial_fit(X_chunk_normalized, np.array(mapped_y), classes=classes)
     monitor.add_weights(copy.deepcopy(mlp.weights))
 
+monitor.mlp_losses = mlp.errors
+
 monitor.plot()
 
 if loss_chart is not None:

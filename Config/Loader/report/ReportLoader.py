@@ -56,15 +56,18 @@ class ReportLoader:
         per_net = trajectory_chart_dict['per_net']
         per_layer = trajectory_chart_dict['per_layer']
         every_nth = trajectory_chart_dict['every_nth']
+        type = trajectory_chart_dict['type']
 
         if per_net is True:
             self.charts.append(PerNetTrajectoryChart(cut_first_n_chunks=cut_first_n_chunks,
                                                      every_nth=every_nth,
+                                                     type=type,
                                                      save_chart=True))
 
         if per_layer is True:
             self.charts.append(PerLayerTrajectoryChart(cut_first_n_chunks=cut_first_n_chunks,
                                                        every_nth=every_nth,
+                                                       type=type,
                                                        save_chart=True))
 
         return None

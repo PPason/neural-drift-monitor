@@ -1,5 +1,8 @@
 class TrajectoryValidator:
 
+    def __init__(self):
+        self.available_types = ["2d", "3d"]
+
     def _validate_show(self, show):
         if show is None:
             raise TypeError("Batch size cannot be None")
@@ -48,6 +51,18 @@ class TrajectoryValidator:
 
         if every_nth < 0:
             raise ValueError("every_nth must be non-negative integer")
+
+        return True
+
+    def _validate_type(self, type):
+        if type is None:
+            raise TypeError("type cannot be None")
+
+        if not isinstance(type, str):
+            raise ValueError("type has to be string '2d' or '3d'")
+
+        if not type in self.available_types:
+            raise ValueError("type has to be string '2d' or '3d'")
 
         return True
 
@@ -100,6 +115,16 @@ class TrajectoryValidator:
             self._validate_every_nth(every_nth)
         except KeyError:
             raise KeyError("field every_nth is missing")
+        except TypeError as e:
+            raise TypeError(str(e))
+        except ValueError as e:
+            raise ValueError(str(e))
+
+        try:
+            type = trajectory_config["type"]
+            self._validate_type(type)
+        except KeyError:
+            raise KeyError("field type is missing")
         except TypeError as e:
             raise TypeError(str(e))
         except ValueError as e:
