@@ -25,6 +25,7 @@ class Monitor:
         self.layer_normalization = LayerNormalization()
         self.weights_history = WeightsHistory()
         self.quantifier = Quantifier()
+        self.mlp_losses = None
 
     def _init(self):
         for i, chart in enumerate(self.charts):
@@ -138,8 +139,11 @@ class Monitor:
                 if isinstance(chart, TrajectoryChart):
                     if isinstance(chart, PerNet):
                         chart.add_weights([self.quantifier.history.history_pca_net, self.quantifier.history.pca_variance_net])
+                        chart.loss = self.mlp_losses
+
                     if isinstance(chart, PerLayer):
                         chart.add_weights([self.quantifier.history.history_pca_layers, self.quantifier.history.pca_variance_layers])
+                        chart.loss = self.mlp_losses
 
             chart.plot()
 

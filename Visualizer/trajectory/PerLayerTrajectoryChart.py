@@ -1,12 +1,13 @@
 import copy
+import numpy as np
 from matplotlib import pyplot as plt
 from Monitor.PerLayer import PerLayer
 from Visualizer.trajectory.TrajectoryChart import TrajectoryChart
 
 class PerLayerTrajectoryChart(TrajectoryChart, PerLayer):
 
-    def __init__(self, n_layers=None, cut_first_n_chunks=0, every_nth=1, save_chart=False, filename="trajectory_per_layer"):
-        super().__init__(n_layers=n_layers, cut_first_n_chunks=cut_first_n_chunks, every_nth=every_nth)
+    def __init__(self, n_layers=None, cut_first_n_chunks=0, every_nth=1, type='2d', save_chart=False, filename="trajectory_per_layer"):
+        super().__init__(n_layers=n_layers, cut_first_n_chunks=cut_first_n_chunks, every_nth=every_nth, type=type)
         self.reduced_weights = None
         self.explained_variance = None
         self.filename = filename
@@ -21,7 +22,7 @@ class PerLayerTrajectoryChart(TrajectoryChart, PerLayer):
             self.reduced_weights[n_layer] = self.reduced_weights[n_layer][self.cut_first_n_chunks:, :]
             self.reduced_weights[n_layer] = self.reduced_weights[n_layer][::self.every_nth, :]
 
-    def _create_chart(self):
+    def _create_chart_2d(self):
         for n_layer in range(self.n_layers):
             fig, ax = plt.subplots(nrows=1, ncols=1, figsize=(10, 10))
 
@@ -31,13 +32,32 @@ class PerLayerTrajectoryChart(TrajectoryChart, PerLayer):
             ax.set_xlabel(f"1st PCA component: {self.explained_variance[n_layer][0] * 100:.3f}%")
             ax.set_ylabel(f"2nd PCA component: {self.explained_variance[n_layer][1] * 100:.3f}%")
 
-            # red is first
-            ax.scatter(self.reduced_weights[n_layer][0, 0], self.reduced_weights[n_layer][0, 1], c='red', zorder=10)
+            if self.loss is None:
+                ax.scatter(self.reduced_weights[n_layer][:, 0], self.reduced_weights[n_layer][:, 1])
 
-            ax.scatter(self.reduced_weights[n_layer][1:, 0], self.reduced_weights[n_layer][1:, 1])
+            else:
+                image = ax.scatter(self.reduced_weights[n_layer][:, 0], self.reduced_weights[n_layer][:, 1], c=np.array(self.loss))
+                fig.colorbar(image, ax=ax)
+
+    def _create_chart_3d(self):
+        for n_layer in range(self.n_layers):
+            fig = plt.figure()
+            ax = plt.axes(projection='3d')
+
+            self.figs.append(fig)
+
+            ax.set_title(f"Layer {n_layer}, Weights Trajectory")
+            ax.set_xlabel(f"1st PCA component: {self.explained_variance[n_layer][0] * 100:.3f}%")
+            ax.set_ylabel(f"2nd PCA component: {self.explained_variance[n_layer][1] * 100:.3f}%")
+
+            ax.plot3D(self.reduced_weights[n_layer][:, 0], self.reduced_weights[n_layer][:, 1], np.array(self.loss))
 
     def plot(self):
-        self._create_chart()
+        if self.type == '2d':
+            self._create_chart_2d()
+
+        elif self.type == '3d':
+            self._create_chart_3d()
 
         if self.save_chart:
             self.save()
