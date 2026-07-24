@@ -77,6 +77,17 @@ if detector.threshold == 'auto' and detector.min_length == 'auto':
     detector.threshold = threshold
     detector.min_length = min_length
 
+if isinstance(detector.threshold, float) and detector.min_length == 'auto':
+    calibrator = Calibrator(mlp)
+
+    if isinstance(detector, VelocityDetector):
+        min_length = calibrator.calibrate_velocity_threshold_given(threshold=detector.threshold)
+
+    if isinstance(detector, EMADetector):
+        min_length = calibrator.calibrate_ema_threshold_given(threshold=detector.threshold)
+
+    detector.min_length = min_length
+
 detected_regions = None
 detection_chart = None
 
@@ -201,7 +212,7 @@ report += "\n"
 report += "Detector\n"
 report += f"threshold: {threshold}\n"
 report += f"min_length: {min_length}\n"
-report += f"Detected at chunks: {[x for x in detector.detected_chunks if x is not None]}\n"
+report += f"Detected at chunks: {[int(x) for x in detector.detected_chunks if x is not None]}\n"
 
 report += "\n"
 

@@ -89,11 +89,8 @@ class DetectorValidator:
         except ValueError as e:
             raise ValueError(str(e))
 
-        if isinstance(threshold, str) and not isinstance(min_length, str):
-            raise ValueError("threshold and min_length both have to be 'auto' or numbers")
-
-        if not isinstance(threshold, str) and isinstance(min_length, str):
-            raise ValueError("threshold ant min_length both have to be 'auto' or numbers")
+        if isinstance(min_length, int) and not isinstance(threshold, float):
+            raise ValueError("threshold and min_length can be both 'auto' or both numbers or threshold float and min_length 'auto'")
 
         try:
             type = detector_config["type"]

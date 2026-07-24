@@ -65,6 +65,57 @@ class Calibrator:
 
         return threshold, region_length
 
+    def calibrate_ema_threshold_given(self, threshold):
+        signal = []
+
+        for i in range(self.iterations):
+            stream = StreamGenerator(n_chunks=self.n_chunks, n_drifts=0, chunk_size=self.model.batch_size)
+
+            model = deepcopy(self.model)
+
+            delta_t = 1
+            monitor = Monitor([], [], delta_t)
+
+            for n_chunk in range(self.n_chunks):
+                X_chunk, y_chunk = stream.get_chunk()
+
+                model.partial_fit(X_chunk, y_chunk, classes=[0, 1])
+                monitor.add_weights(deepcopy(model.weights))
+
+            velocities = monitor.analyzers[0].get_metrics()["velocity"][delta_t + 1:]
+            ema_velocities = monitor.analyzers[0].get_metrics()["ema_velocity"][delta_t + 1:]
+
+            signal.extend(np.array(velocities) - np.array(ema_velocities))
+
+        region_length = self._calibrate_region_length(detections=np.array(signal) > threshold, percentile=self.percentile)
+
+        return region_length
+
+    def calibrate_velocity_threshold_given(self, threshold):
+        signal = []
+
+        for i in range(self.iterations):
+            stream = StreamGenerator(n_chunks=self.n_chunks, n_drifts=0, chunk_size=self.model.batch_size)
+
+            model = deepcopy(self.model)
+
+            delta_t = 1
+            monitor = Monitor([], [], delta_t)
+
+            for n_chunk in range(self.n_chunks):
+                X_chunk, y_chunk = stream.get_chunk()
+
+                model.partial_fit(X_chunk, y_chunk, classes=[0, 1])
+                monitor.add_weights(deepcopy(model.weights))
+
+            velocities = monitor.analyzers[0].get_metrics()["velocity"][delta_t + 1 + self.warmup:]
+
+            signal.extend(velocities)
+
+        region_length = self._calibrate_region_length(detections=np.array(signal) > threshold, percentile=self.percentile)
+
+        return region_length
+
     def _calibrate_region_length(self, detections, percentile):
         regions = []
         region = []
