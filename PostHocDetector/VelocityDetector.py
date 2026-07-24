@@ -17,6 +17,6 @@ class VelocityDetector(Detector):
 
         detections = velocity >= self.threshold
 
-        detection_regions = self._detection_regions(detections)
+        detection_regions = self._detection_regions(detections, velocity)
 
         return detection_regions

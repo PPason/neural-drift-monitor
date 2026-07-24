@@ -5,7 +5,7 @@ from Monitor.Monitor import Monitor
 
 class Calibrator:
 
-    def __init__(self, model, iterations=10, n_chunks=500, percentile=99, warmup=50):
+    def __init__(self, model, iterations=10, n_chunks=1000, percentile=99, warmup=100):
         self.model = deepcopy(model)
         self.iterations = iterations
         self.n_chunks = n_chunks

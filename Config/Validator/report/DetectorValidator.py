@@ -2,7 +2,7 @@ class DetectorValidator:
 
     def __init__(self):
         self.available_types = ["velocity", "ema"]
-        self.available_detection_moments = ["start", "middle"]
+        self.available_detection_moments = ["start", "middle", "max"]
 
     def _validate_detection_moment(self, detection_moment):
         if detection_moment is None:
