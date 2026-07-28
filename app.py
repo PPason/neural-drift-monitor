@@ -107,6 +107,9 @@ if isinstance(detector, EMADetector):
 magnitudes_per_net = monitor.quantifier.distance_net(detector.detected_chunks, 50)
 magnitudes_per_layer = monitor.quantifier.distance_layers(detector.detected_chunks, 50)
 
+angles_per_net = monitor.quantifier.angle_net(detector.detected_chunks, 50)
+angles_per_layer = monitor.quantifier.angle_layers(detector.detected_chunks, 50)
+
 detection_chart.plot()
 
 report = ""
@@ -237,6 +240,31 @@ for i in range(n_layers):
 
     for j in range(n_detections):
         layer_line += f"   {magnitudes_per_layer[i][j]:.3f}   |"
+
+    report += f"{layer_line}\n"
+
+report += "\n"
+
+report += "Trajectory angle change \n"
+
+first_line = "  Chunks  |"
+net_line = "  Net     |"
+
+print(angles_per_net)
+print(angles_per_layer)
+
+for i in range(n_detections):
+    first_line += f"    {detector.detected_chunks[i]}    |"
+    net_line += f"   {angles_per_net[i]:.3f}deg   |"
+
+report += f"{first_line}\n"
+report += f"{net_line}\n"
+
+for i in range(n_layers):
+    layer_line = f"  Layer {i} |"
+
+    for j in range(n_detections):
+        layer_line += f"   {angles_per_layer[i][j]:.3f}deg   |"
 
     report += f"{layer_line}\n"
 

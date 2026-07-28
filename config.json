@@ -27,7 +27,7 @@
         "normalization_method": null,
         "alpha": null,
         "random_state": null,
-        "n_drifts": 2,
+        "n_drifts": 3,
         "concept_sigmoid_spacing": 999,
         "incremental": false,
         "n_chunks": 500,
