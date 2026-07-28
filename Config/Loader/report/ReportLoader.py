@@ -107,7 +107,7 @@ class ReportLoader:
         self.loss_chart = LossChart(cut_first_n_chunks=cut_first_n_chunks,
                                      chart_filter=filter,
                                      filter_attribute=filter_attribute,
-                                     errors=None,
+                                     losses=None,
                                      save_chart=True)
 
         return None
