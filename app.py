@@ -55,12 +55,12 @@ while not valid_stream.is_dry():
     mlp.partial_fit(X_chunk_normalized, np.array(mapped_y), classes=classes)
     monitor.add_weights(copy.deepcopy(mlp.weights))
 
-monitor.mlp_losses = mlp.errors
+monitor.mlp_losses = mlp.losses
 
 monitor.plot()
 
 if loss_chart is not None:
-    loss_chart.errors = mlp.errors
+    loss_chart.losses = mlp.losses
     loss_chart.plot()
 
 threshold, min_length = detector.threshold, detector.min_length
@@ -146,7 +146,7 @@ except AttributeError:
 report += f"clip threshold: {mlp.optimizer.clip_threshold}\n\n"
 
 report += "Loss function:\n"
-report += f"name: {mlp.loss.name}\n\n"
+report += f"name: {mlp.loss_fn.name}\n\n"
 
 report += "Regularization:\n"
 

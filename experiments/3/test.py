@@ -42,6 +42,7 @@ for n_drift_type, drift_type in enumerate(drift_types):
                 wilcoxon = stats.wilcoxon(results[0, n_metric, n_drift, n_drift_type, :], results[1, n_metric, n_drift, n_drift_type, :])
 
                 if wilcoxon.pvalue < alpha:
+
                     if np.mean(results[0, n_metric, n_drift, n_drift_type, :]) < np.mean(results[1, n_metric, n_drift, n_drift_type, :]):
                         print(
                             f"MLP górą | {metric} | MLP: {np.mean(results[0, n_metric, n_drift, n_drift_type, :])} | ADWIN: {np.mean(results[1, n_metric, n_drift, n_drift_type, :])}")

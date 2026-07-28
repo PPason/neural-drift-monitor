@@ -7,9 +7,9 @@ from Visualizer.utils.filters.MedianFilter import MedianFilter
 
 class LossChart(Chart):
 
-    def __init__(self, errors, cut_first_n_chunks=0, chart_filter=None, filter_attribute=None, save_chart=False, filename="loss"):
+    def __init__(self, losses, cut_first_n_chunks=0, chart_filter=None, filter_attribute=None, save_chart=False, filename="loss"):
         super().__init__(cut_first_n_chunks)
-        self.errors = errors
+        self.losses = losses
         self.chart_filter = chart_filter
         self.filter_attribute = filter_attribute
         self.filename = filename
@@ -32,9 +32,9 @@ class LossChart(Chart):
         self.ax.set(xlabel='N Chunk', ylabel='Loss')
         self.ax.set_title('Loss')
 
-        filtered = self.chart_filter.filter(self.errors[self.cut_first_n_chunks:])
+        filtered = self.chart_filter.filter(self.losses[self.cut_first_n_chunks:])
 
-        self.ax.plot(np.arange(self.cut_first_n_chunks, len(self.errors)), filtered)
+        self.ax.plot(np.arange(self.cut_first_n_chunks, len(self.losses)), filtered)
 
         if self.save_chart:
             self.save()

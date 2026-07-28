@@ -8,6 +8,65 @@ class Quantifier:
     def __init__(self):
         self.history = QuantifierHistory()
 
+    def angle_net(self, n_chunks, window_size):
+        angles = []
+
+        max_index = len(self.history.history_pca_net)
+
+        for n_chunk in n_chunks:
+            start = max(0, n_chunk - window_size)
+            end = min(max_index, n_chunk + window_size)
+
+            direction1 = self.history.history_pca_net[start:n_chunk] - self.history.history_pca_net[start-1:n_chunk-1 :]
+            direction2 = self.history.history_pca_net[n_chunk:end, :] - self.history.history_pca_net[n_chunk-1:end-1, :]
+
+            avg_direction1 = np.mean(direction1, axis=0)
+            avg_direction2 = np.mean(direction2, axis=0)
+
+            dir1 = avg_direction1/np.linalg.norm(avg_direction1)
+            dir2 = avg_direction2/np.linalg.norm(avg_direction2)
+
+            cross = dir1[0] * dir2[1] - dir1[1] * dir2[0]
+            dot = np.dot(dir1, dir2)
+
+            angle = np.arctan2(cross, dot)
+
+            angles.append(np.degrees(angle))
+
+        return angles
+
+    def angle_layers(self, n_chunks, window_size):
+        angles = []
+
+        for layer in self.history.history_pca_layers:
+            angl = []
+
+            max_index = len(layer)
+
+            for n_chunk in n_chunks:
+                start = max(0, n_chunk - window_size)
+                end = min(max_index, n_chunk + window_size)
+
+                direction1 = layer[start:n_chunk] - layer[start - 1:n_chunk - 1:]
+                direction2 = layer[n_chunk:end, :] - layer[n_chunk - 1:end - 1, :]
+
+                avg_direction1 = np.mean(direction1, axis=0)
+                avg_direction2 = np.mean(direction2, axis=0)
+
+                dir1 = avg_direction1 / np.linalg.norm(avg_direction1)
+                dir2 = avg_direction2 / np.linalg.norm(avg_direction2)
+
+                cross = dir1[0] * dir2[1] - dir1[1] * dir2[0]
+                dot = np.dot(dir1, dir2)
+
+                angle = np.arctan2(cross, dot)
+
+                angl.append(np.degrees(angle))
+
+            angles.append(angl)
+
+        return angles
+
     def distance_net(self, n_chunks, window_size):
         distances = []
 
