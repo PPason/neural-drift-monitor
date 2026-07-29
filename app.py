@@ -30,6 +30,9 @@ mlp, stream, report = loader.load_config(validated_config)
 monitor = report[0]
 loss_chart = report[1]
 detector = report[2]
+quantifier_windows = report[3]
+magnitude_window_size = quantifier_windows[0]
+angle_window_size = quantifier_windows[1]
 
 classes = stream.get_classes()
 
@@ -104,11 +107,11 @@ if isinstance(detector, EMADetector):
     detected_regions = detector.detect(velocity, ema_velocity)
     detection_chart = DetectionChart(signal=np.array(velocity) - np.array(ema_velocity), detections=detected_regions, threshold=detector.threshold, detector="ema" ,save_chart=True)
 
-magnitudes_per_net = monitor.quantifier.distance_net(detector.detected_chunks, 50)
-magnitudes_per_layer = monitor.quantifier.distance_layers(detector.detected_chunks, 50)
+magnitudes_per_net = monitor.quantifier.distance_net(detector.detected_chunks, magnitude_window_size)
+magnitudes_per_layer = monitor.quantifier.distance_layers(detector.detected_chunks, magnitude_window_size)
 
-angles_per_net = monitor.quantifier.angle_net(detector.detected_chunks, 50)
-angles_per_layer = monitor.quantifier.angle_layers(detector.detected_chunks, 50)
+angles_per_net = monitor.quantifier.angle_net(detector.detected_chunks, angle_window_size)
+angles_per_layer = monitor.quantifier.angle_layers(detector.detected_chunks, angle_window_size)
 
 detection_chart.plot()
 
@@ -221,6 +224,7 @@ report += f"Detected at chunks: {[int(x) for x in detector.detected_chunks if x 
 report += "\n"
 
 report += "Magnitudes:\n"
+report += f"Window size: {magnitude_window_size}\n"
 
 n_layers = len(magnitudes_per_layer)
 n_detections = len(magnitudes_per_net)
@@ -246,6 +250,7 @@ for i in range(n_layers):
 report += "\n"
 
 report += "Trajectory angle change \n"
+report += f"Window size: {angle_window_size}\n"
 
 first_line = "  Chunks  |"
 net_line = "  Net     |"

@@ -19,6 +19,7 @@ class ReportLoader:
         self.animations = []
         self.loss_chart = None
         self.detector = None
+        self.quantifier_windows = []
 
     def _load_metric_chart(self, metric_chart_dict):
         show = metric_chart_dict['show']
@@ -150,6 +151,12 @@ class ReportLoader:
 
         return None
 
+    def _load_quantifier(self, quantifier_dict):
+        window_size_magnitude = quantifier_dict['window_size_magnitude']
+        window_size_angle = quantifier_dict['window_size_angle']
+
+        self.quantifier_windows = [window_size_magnitude, window_size_angle]
+
     def load_report(self, raport_dict):
         delta_t = raport_dict["delta_t"]
 
@@ -165,11 +172,14 @@ class ReportLoader:
 
         detector = raport_dict["detector"]
 
+        quantifier = raport_dict["quantifier"]
+
         self._load_heatmap_chart(heatmap_chart)
         self._load_loss_chart(loss_chart)
         self._load_trajectory_chart(trajectory_chart)
         self._load_metric_chart(metric_chart)
         self._load_heatmap_animation(heatmap_animation)
         self._load_detector(detector)
+        self._load_quantifier(quantifier)
 
-        return Monitor(delta_t=delta_t, charts=self.charts, animations=self.animations), self.loss_chart, self.detector
+        return Monitor(delta_t=delta_t, charts=self.charts, animations=self.animations), self.loss_chart, self.detector, self.quantifier_windows
