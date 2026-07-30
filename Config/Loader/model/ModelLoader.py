@@ -9,12 +9,10 @@ from nn.initializer.He import He
 from nn.initializer.Xavier import Xavier
 from nn.loss.BinaryCrossEntropy import BinaryCrossEntropy
 from nn.loss.SoftmaxCrossEntropy import SoftmaxCrossEntropy
-from nn.optimizer.AdaGrad import AdaGrad
 from nn.optimizer.Adam import Adam
 from nn.optimizer.AdamW import AdamW
 from nn.optimizer.GradientDescent import GradientDescent
 from nn.optimizer.GradientDescentMomentum import GradientDescentMomentum
-from nn.optimizer.RMSprop import RMSprop
 from nn.regularization.Empty import Empty
 from nn.regularization.Lasso import Lasso
 from nn.regularization.Ridge import Ridge
@@ -85,13 +83,6 @@ class ModelLoader:
                 self.model.add_optimizer(GradientDescentMomentum(learning_rate=optimizer['lr'],
                                                                  momentum_coefficient=optimizer['beta1'],
                                                                  clip_threshold=optimizer['clip_threshold']))
-            case 'rmsprop':
-                self.model.add_optimizer(RMSprop(learning_rate=optimizer['lr'],
-                                                 clip_threshold=optimizer['clip_threshold'],
-                                                 gamma=optimizer['beta1']))
-            case 'adagrad':
-                self.model.add_optimizer(AdaGrad(learning_rate=optimizer['lr'],
-                                                 clip_threshold=optimizer['clip_threshold']))
 
         regularization = model_dict['regularization']
 

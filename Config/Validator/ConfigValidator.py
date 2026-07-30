@@ -1,5 +1,4 @@
 import json
-
 from Config.Validator.model.ModelValidator import ModelValidator
 from Config.Validator.report.ReportValidator import ReportValidator
 from Config.Validator.stream.StreamValidator import StreamValidator

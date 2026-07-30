@@ -10,7 +10,7 @@
 
 -> [Config](Config_readme.md)
 
-> [Detector](Detector_readme.md)
+-> [Detector](Detector_readme.md)
 
 ## MLP
 
@@ -57,8 +57,6 @@ optimizer = Adam(learning_rate=0.001, momentum_coefficient_1=0.9, momentum_coeff
 optimizer = AdamW(learning_rate=0.001, momentum_coefficient_1=0.9, momentum_coefficient_2=0.999, weight_decay=0.001, clip_threshold=1)
 optimizer = GradientDescent(learning_rate=0.001, clip_threshold=1)
 optimizer = GradientDescentMomentum(learning_rate=0.001, momentum_coefficient=0.9, clip_threshold=1)
-optimizer = RMSprop(learning_rate=0.001, gamma=0.9, clip_threshold=1)
-optimizer = AdaGrad(learning_rate=0.01, clip_threshold=1)
 ```
 
 ### Regularizations
@@ -139,6 +137,19 @@ mlp.add_layer(100, ReLu(), He())
 mlp.add_layer(1, Sigmoid(), Xavier())
 
 # Use 1 neruon when using BinaryCrossEntropy
+```
+
+You can also do
+
+```pyhton
+mlp = MLP()
+
+mlp.add_optimizer(GradientDescentMomentum())
+mlp.add_loss_function(SoftMaxCrossEntropy())
+
+mlp.add_layer(100, ReLu(), He())
+mlp.add_layer(100, ReLu(), He())
+mlp.add_layer(2, Linear(), Xavier())
 ```
 
 ### Multiclass classification

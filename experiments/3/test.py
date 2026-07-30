@@ -13,7 +13,7 @@ metrics = ["R", "D1", "D2"]
 
 results = np.load("results_1.npy")
 
-alpha = 0.05
+alpha = 0.05/27
 
 for n_drift_type, drift_type in enumerate(drift_types):
     print(drift_type)

@@ -10,7 +10,7 @@
 
 -> [Config](Config_readme.md)
 
-> [Detector](Detector_readme.md)
+-> [Detector](Detector_readme.md)
 
 ## Charts and animations
 

@@ -35,18 +35,23 @@ stream = StreamGenerator(n_chunks=n_chunks, chunk_size=200, n_drifts=1)
 
 mlp = MLP(batch_size=200)
 
-mlp.add_optimizer(AdamW())
-mlp.add_loss_function(BinaryCrossEntropy())
-#mlp.add_regularization(Ridge(0.001))
+mlp.add_optimizer(Adam())
+mlp.add_loss_function(SoftmaxCrossEntropy())
+# mlp.add_regularization(Ridge(0.001))
 
 mlp.add_layer(100, ReLU(), He())
-mlp.add_layer(1, Sigmoid(), Xavier())
+mlp.add_layer(2, Linear(), Xavier())
 
 delta_t = 1
 
-charts = [PerNetMetricsChart(), PerLayerMetricsChart()]
+charts = [PerNetMetricsChart(),
+          PerLayerMetricsChart(),
+          PerNetTrajectoryChart(),
+          PerLayerTrajectoryChart(),
+          PerNetWeightsHeatMapChart(kernel_bandwidth="silverman"), # you can also use float number or 'scott'
+          PerLayerWeightsHeatMapChart(kernel_bandwidth=["silverman", "silverman"])]
 
-animations = [PerLayerWeightsHeatMapAnimation(), PerNetWeightsHeatMapAnimation()]
+animations = [PerLayerWeightsHeatMapAnimation(kernel_bandwidth=["silverman", "silverman"]), PerNetWeightsHeatMapAnimation(kernel_bandwidth="silverman")]
 
 monitor = Monitor(charts, animations, delta_t=delta_t)
 
@@ -58,9 +63,18 @@ for n_chunk in range(n_chunks):
     mlp.partial_fit(X_chunk, y_chunk, classes=[0,1])
     monitor.add_weights(copy.deepcopy(mlp.weights))
 
+monitor.mlp_losses = mlp.losses
 monitor.plot()
 
-loss_chart = LossChart(mlp.errors)
+detector = EMADetector(threshold=0.0, min_length=17)
+detected_regions = detector.detect(monitor.analyzers[0].get_metrics()["velocity"], monitor.analyzers[0].get_metrics()["ema_velocity"])
+
+signal = np.array(monitor.analyzers[0].get_metrics()["velocity"]) - np.array(monitor.analyzers[0].get_metrics()["ema_velocity"])
+
+detection_chart = DetectionChart(signal=signal, threshold=0.0, detector="ema", detections=deteced_regions)
+detection_chart.plot()
+
+loss_chart = LossChart(mlp.losses)
 loss_chart.plot()
 
 plt.show()
