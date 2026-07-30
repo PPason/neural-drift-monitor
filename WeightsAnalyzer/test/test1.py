@@ -44,7 +44,7 @@ mlp.add_optimizer(Adam())
 mlp.add_loss_function(BinaryCrossEntropy())
 # mlp.add_regularization(Ridge(0.0001))
 
-mlp.add_layer(100, ReLU(), He())
+# mlp.add_layer(100, ReLU(), He())
 mlp.add_layer(100, ReLU(), He())
 mlp.add_layer(1, Sigmoid(), Xavier())
 
@@ -52,9 +52,9 @@ first = True
 
 delta_t = 1
 
-charts = [PerNetMetricsChart(), PerLayerMetricsChart(), PerNetTrajectoryChart(), PerLayerTrajectoryChart(), PerNetWeightsHeatMapChart(), PerLayerWeightsHeatMapChart()]
+charts = [PerNetMetricsChart(), PerLayerMetricsChart(), PerNetTrajectoryChart(), PerLayerTrajectoryChart()]
 
-animations = [PerNetWeightsHeatMapAnimation(), PerLayerWeightsHeatMapAnimation()]
+animations = []
 
 monitor = Monitor(charts, animations, delta_t=delta_t)
 

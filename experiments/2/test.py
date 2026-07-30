@@ -2,7 +2,7 @@ import numpy as np
 import scipy
 import scikit_posthocs
 
-results = np.load("results1.npy")
+results = np.load("results2.npy")
 
 # 4 x 3 x 5 x 100
 # results = np.zeros((len(drift_types), len(optimizers), len(stats_types), amount_per_type))
@@ -34,7 +34,7 @@ for o, optimizer in enumerate(optimizers):
                 for j in range(i+1, len(drift_types)):
 
                     if dunn_p[i, j] < alpha:
-                        print(f"Różnica między {drift_types[i]} ({np.mean(results[i, o, s, :])}), a {drift_types[j]} ({np.mean(results[j, o, s, :])})")
+                        print(f"Różnica między {drift_types[i]} {np.mean(results[i, o, s, :]):.3f} ({np.std(results[i, o, s, :]):.3f}), a {drift_types[j]} {np.mean(results[j, o, s, :]):.3f} ({np.std(results[j, o, s, :]):.3f})")
 
                     else:
-                        print(f"Brak różnic między {drift_types[i]}, a {drift_types[j]}")
+                        print(f"Brak różnic między {drift_types[i]} {np.mean(results[i, o, s, :]):.3f} ({np.std(results[i, o, s, :]):.3f}), a {drift_types[j]} {np.mean(results[j, o, s, :]):.3f} ({np.std(results[j, o, s, :]):.3f})")

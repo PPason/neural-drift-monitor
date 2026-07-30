@@ -3,7 +3,7 @@ from Visualizer.Chart import Chart
 
 class DetectionChart(Chart):
 
-    def __init__(self, signal, detections, threshold=None, cut_first_n_chunks=0, save_chart=False, filename="detections"):
+    def __init__(self, signal, detections, detector="", threshold=None, cut_first_n_chunks=0, save_chart=False, filename="detections"):
         super().__init__()
         self.cut_first_n_chunks = cut_first_n_chunks
         self.save_chart = save_chart
@@ -11,9 +11,20 @@ class DetectionChart(Chart):
         self.detections = detections
         self.signal = signal
         self.threshold = threshold
+        self.detector = detector
 
     def _create_chart(self):
         self.fig, self.ax = plt.subplots(nrows=1, ncols=1, figsize=(10, 10))
+        self.ax.set_title("Detections")
+
+        if self.detector == "ema":
+            self.ax.set_ylabel("Velocity - EMA")
+        elif self.detector == "velocity":
+            self.ax.set_ylabel("Velocity")
+        else:
+            self.ax.set_ylabel("Signal")
+
+        self.ax.set_xlabel("N chunk")
 
         self.ax.plot(self.signal)
 

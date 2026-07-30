@@ -14,11 +14,12 @@ class MLP:
         self.optimizer_added = False
         self.loss_function_added = False
         self.regularization_added = False
-        self.errors = []
-        self.loss = None
+        self.losses = []
+        self.loss_fn = None
         self.is_fitted = False
         self.optimizer = None
         self.weights = []
+        self.biases = []
         self.regularization = None
         self._classification_type = ''
         self.random_state = random_state
@@ -31,10 +32,10 @@ class MLP:
         self.initializers.append(initializer)
 
     def add_loss_function(self, loss_function):
-        self.loss = loss_function
+        self.loss_fn = loss_function
         self.loss_function_added = True
 
-        if self.loss.name == 'CrossEntropy':
+        if self.loss_fn.name == 'CrossEntropy':
             self._classification_type = 'multiclass'
         else:
             self._classification_type = 'binary'
@@ -93,6 +94,19 @@ class MLP:
 
         return weights
 
+    def _collect_biases(self):
+        biases = []
+
+        for layer in self.layers:
+            biases.append(layer.biases)
+
+        return biases
+
+    def set_params(self, weights, biases):
+        for i, layer in enumerate(self.layers):
+            layer.weights = weights[i]
+            layer.biases = biases[i]
+
     def _one_hot_encoding(self, y):
         y = np.array(y, dtype=int)
         out = np.zeros((y.shape[0], self.n_classes))
@@ -120,7 +134,7 @@ class MLP:
 
             X, y = X[shuffle], y[shuffle]
 
-            batch_errors = []
+            batch_losses = []
 
             for start in range(0, X.shape[0], self.batch_size):
                 end = start + self.batch_size
@@ -130,10 +144,10 @@ class MLP:
 
                 y_pred = self._forward(batch_X)
 
-                error = self.loss.value(batch_y, y_pred)
-                batch_errors.append(error)
+                loss = self.loss_fn.value(batch_y, y_pred)
+                batch_losses.append(loss)
 
-                grad = self.loss.backward(batch_y, y_pred)
+                grad = self.loss_fn.backward(batch_y, y_pred)
 
                 self._backward(grad)
 
@@ -142,7 +156,7 @@ class MLP:
                     layer.optimizer.clip(layer)
                     layer.optimize()
 
-            self.errors.append(np.mean(batch_errors))
+            self.losses.append(np.mean(batch_losses))
 
         self.is_fitted = True
 
@@ -169,7 +183,7 @@ class MLP:
 
         X, y = X[shuffle], y[shuffle]
 
-        batch_errors = []
+        batch_losses = []
 
         for start in range(0, X.shape[0], self.batch_size):
             end = start + self.batch_size
@@ -179,10 +193,10 @@ class MLP:
 
             y_pred = self._forward(batch_X)
 
-            error = self.loss.value(batch_y, y_pred)
-            batch_errors.append(error)
+            loss = self.loss_fn.value(batch_y, y_pred)
+            batch_losses.append(loss)
 
-            grad = self.loss.backward(batch_y, y_pred)
+            grad = self.loss_fn.backward(batch_y, y_pred)
 
             self._backward(grad)
 
@@ -191,9 +205,10 @@ class MLP:
                 layer.optimizer.clip(layer)
                 layer.optimize()
 
-        self.errors.append(np.mean(batch_errors))
+        self.losses.append(np.mean(batch_losses))
 
         self.weights = self._collect_weights()
+        self.biases = self._collect_biases()
 
         self.is_fitted = True
 
@@ -207,7 +222,7 @@ class MLP:
                 return (predictions > self.threshold).astype(int).reshape(-1)
 
             else:
-                predictions = self.loss._softmax(predictions)
+                predictions = self.loss_fn._softmax(predictions)
                 return np.argmax(predictions, axis=1)
 
         return None

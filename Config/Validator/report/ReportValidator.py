@@ -1,6 +1,7 @@
 from Config.Validator.report.AnimationsValidator import AnimationsValidator
 from Config.Validator.report.ChartsValidator import ChartsValidator
 from Config.Validator.report.DetectorValidator import DetectorValidator
+from Config.Validator.report.QuantifierValidator import QuantifierValidator
 
 class ReportValidator:
 
@@ -8,6 +9,7 @@ class ReportValidator:
         self.animations_validator = AnimationsValidator()
         self.charts_validator = ChartsValidator()
         self.detector_validator = DetectorValidator()
+        self.quantifier_validator = QuantifierValidator()
 
     def _validate_delta_t_(self, delta_t):
         if not isinstance(delta_t, int):
@@ -18,7 +20,7 @@ class ReportValidator:
 
         return True
 
-    def validate_report(self, raport_config):
+    def validate_report(self, raport_config, n_layers):
         # =========================================================
         # delta_t
         # =========================================================
@@ -41,7 +43,7 @@ class ReportValidator:
             raise KeyError("field charts is missing")
 
         try:
-            self.charts_validator.validate_charts(charts)
+            self.charts_validator.validate_charts(charts, n_layers)
         except KeyError as e:
             raise KeyError(str(e))
         except ValueError as e:
@@ -59,7 +61,7 @@ class ReportValidator:
             raise KeyError("field animations is missing")
 
         try:
-            self.animations_validator.validate_animations(animations)
+            self.animations_validator.validate_animations(animations, n_layers)
         except KeyError as e:
             raise KeyError(str(e))
         except ValueError as e:
@@ -79,6 +81,24 @@ class ReportValidator:
 
         try:
             self.detector_validator.validate_detector(detector)
+        except KeyError as e:
+            raise KeyError(str(e))
+        except ValueError as e:
+            raise ValueError(str(e))
+        except TypeError as e:
+            raise TypeError(str(e))
+
+        # =========================================================
+        # quantifier
+        # =========================================================
+
+        try:
+            quantifier = raport_config['quantifier']
+        except KeyError:
+            raise KeyError("field quantifier is missing")
+
+        try:
+            self.quantifier_validator.validate_quantifier(quantifier)
         except KeyError as e:
             raise KeyError(str(e))
         except ValueError as e:

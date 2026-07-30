@@ -1,5 +1,8 @@
 class TrajectoryValidator:
 
+    def __init__(self):
+        self.available_types = ["2d", "3d"]
+
     def _validate_show(self, show):
         if show is None:
             raise TypeError("Batch size cannot be None")
@@ -36,6 +39,30 @@ class TrajectoryValidator:
 
         if cut_first_n_chunks < 0:
             raise ValueError("cut_first_n_chunks must be non-negative integer")
+
+        return True
+
+    def _validate_every_nth(self, every_nth):
+        if every_nth is None:
+            raise TypeError("every_nth cannot be None")
+
+        if not isinstance(every_nth, int):
+            raise ValueError("every_nth has to be a positive integer")
+
+        if every_nth < 0:
+            raise ValueError("every_nth must be non-negative integer")
+
+        return True
+
+    def _validate_type(self, type):
+        if type is None:
+            raise TypeError("type cannot be None")
+
+        if not isinstance(type, str):
+            raise ValueError("type has to be string '2d' or '3d'")
+
+        if not type in self.available_types:
+            raise ValueError("type has to be string '2d' or '3d'")
 
         return True
 
@@ -78,6 +105,26 @@ class TrajectoryValidator:
             self._validate_per_layer(per_layer)
         except KeyError:
             raise KeyError("field per_layer is missing")
+        except TypeError as e:
+            raise TypeError(str(e))
+        except ValueError as e:
+            raise ValueError(str(e))
+
+        try:
+            every_nth = trajectory_config["every_nth"]
+            self._validate_every_nth(every_nth)
+        except KeyError:
+            raise KeyError("field every_nth is missing")
+        except TypeError as e:
+            raise TypeError(str(e))
+        except ValueError as e:
+            raise ValueError(str(e))
+
+        try:
+            type = trajectory_config["type"]
+            self._validate_type(type)
+        except KeyError:
+            raise KeyError("field type is missing")
         except TypeError as e:
             raise TypeError(str(e))
         except ValueError as e:

@@ -4,11 +4,13 @@ from strlearn.streams import StreamGenerator
 from Monitor.Monitor import Monitor
 from PostHocDetector.EMADetector import EMADetector
 from nn.MLP import MLP
+from nn.activation.Linear import Linear
 from nn.activation.ReLU import ReLU
 from nn.activation.Sigmoid import Sigmoid
 from nn.initializer.He import He
 from nn.initializer.Xavier import Xavier
 from nn.loss.BinaryCrossEntropy import BinaryCrossEntropy
+from nn.loss.SoftmaxCrossEntropy import SoftmaxCrossEntropy
 from nn.optimizer.Adam import Adam
 from ADWIN import ADWIN
 
@@ -34,10 +36,10 @@ def create_mlp(random_state=70):
     mlp = MLP(batch_size=200, random_state=random_state)
 
     mlp.add_optimizer(Adam())
-    mlp.add_loss_function(BinaryCrossEntropy())
+    mlp.add_loss_function(SoftmaxCrossEntropy())
 
     mlp.add_layer(100, ReLU(), He())
-    mlp.add_layer(1, Sigmoid(), Xavier())
+    mlp.add_layer(2, Linear(), Xavier())
 
     return mlp
 
@@ -115,9 +117,9 @@ for r in range(repetitions):
 
             ground_truths[d, d_t, r] = ground_truth
 
-save = True
+save = False
 
 if save:
-    np.save("results.npy", results)
-    np.save("detections.npy", detections)
-    np.save("ground_truth.npy", ground_truths)
+    np.save("results_1.npy", results)
+    np.save("detections_1.npy", detections)
+    np.save("ground_truth_1.npy", ground_truths)

@@ -30,6 +30,9 @@ mlp, stream, report = loader.load_config(validated_config)
 monitor = report[0]
 loss_chart = report[1]
 detector = report[2]
+quantifier_windows = report[3]
+magnitude_window_size = quantifier_windows[0]
+angle_window_size = quantifier_windows[1]
 
 classes = stream.get_classes()
 
@@ -55,10 +58,12 @@ while not valid_stream.is_dry():
     mlp.partial_fit(X_chunk_normalized, np.array(mapped_y), classes=classes)
     monitor.add_weights(copy.deepcopy(mlp.weights))
 
+monitor.mlp_losses = mlp.losses
+
 monitor.plot()
 
 if loss_chart is not None:
-    loss_chart.errors = mlp.errors
+    loss_chart.losses = mlp.losses
     loss_chart.plot()
 
 threshold, min_length = detector.threshold, detector.min_length
@@ -75,6 +80,17 @@ if detector.threshold == 'auto' and detector.min_length == 'auto':
     detector.threshold = threshold
     detector.min_length = min_length
 
+if isinstance(detector.threshold, float) and detector.min_length == 'auto':
+    calibrator = Calibrator(mlp)
+
+    if isinstance(detector, VelocityDetector):
+        min_length = calibrator.calibrate_velocity_threshold_given(threshold=detector.threshold)
+
+    if isinstance(detector, EMADetector):
+        min_length = calibrator.calibrate_ema_threshold_given(threshold=detector.threshold)
+
+    detector.min_length = min_length
+
 detected_regions = None
 detection_chart = None
 
@@ -82,77 +98,83 @@ if isinstance(detector, VelocityDetector):
     velocity = monitor.analyzers[0].get_metrics()["velocity"]
 
     detected_regions = detector.detect(velocity)
-    detection_chart = DetectionChart(velocity, detected_regions, detector.threshold, save_chart=True)
+    detection_chart = DetectionChart(signal=velocity, detections=detected_regions, threshold=detector.threshold, detector="velocity", save_chart=True)
 
 if isinstance(detector, EMADetector):
     velocity = monitor.analyzers[0].get_metrics()["velocity"]
     ema_velocity = monitor.analyzers[0].get_metrics()["ema_velocity"]
 
     detected_regions = detector.detect(velocity, ema_velocity)
-    detection_chart = DetectionChart(np.array(velocity) - np.array(ema_velocity), detected_regions, detector.threshold, save_chart=True)
+    detection_chart = DetectionChart(signal=np.array(velocity) - np.array(ema_velocity), detections=detected_regions, threshold=detector.threshold, detector="ema" ,save_chart=True)
 
-magnitudes_per_net = monitor.quantifier.distance_net(detector.detected_chunks, 50)
-magnitudes_per_layer = monitor.quantifier.distance_layers(detector.detected_chunks, 50)
+magnitudes_per_net = monitor.quantifier.distance_net(detector.detected_chunks, magnitude_window_size)
+magnitudes_per_layer = monitor.quantifier.distance_layers(detector.detected_chunks, magnitude_window_size)
+
+angles_per_net = monitor.quantifier.angle_net(detector.detected_chunks, angle_window_size)
+angles_per_layer = monitor.quantifier.angle_layers(detector.detected_chunks, angle_window_size)
 
 detection_chart.plot()
 
-print(f"Charts and animations are saved in {SAVING_DIR}")
+report = ""
 
-print("=======================================")
+report += f"Charts and animations are saved in {SAVING_DIR}\n\n"
 
-print("Model")
+report += f"Model\n"
 
-print(f"Random state: {mlp.random_state}")
-print(f"Batch size: {mlp.batch_size}")
+report += f"Random state: {mlp.random_state}\n"
+report += f"Batch size: {mlp.batch_size}\n\n"
 
-print("Optimizer:")
-print(f"name: {mlp.optimizer.name}")
-print(f"learning rate: {mlp.optimizer.learning_rate}")
+report += "Optimizer:\n"
+
+report += f"name: {mlp.optimizer.name}\n"
+report += f"learning rate: {mlp.optimizer.learning_rate}\n"
 
 try:
-    print(f"beta1: {mlp.optimizer.momentum_coefficient_1}")
+    report += f"beta1: {mlp.optimizer.momentum_coefficient_1}\n"
 except AttributeError:
     pass
 
 try:
-    print(f"beta2: {mlp.optimizer.momentum_coefficient_2}")
+    report += f"beta2: {mlp.optimizer.momentum_coefficient_2}\n"
 except AttributeError:
     pass
 
 try:
-    print(f"beta1: {mlp.optimizer.momentum_coefficient}")
+    report += f"beta1: {mlp.optimizer.momentum_coefficient}\n"
 except AttributeError:
     pass
 
 try:
-    print(f"beta1: {mlp.optimizer.gamma}")
+    report += f"beta1: {mlp.optimizer.gamma}\n"
 except AttributeError:
     pass
 
-print(f"clip threshold: {mlp.optimizer.clip_threshold}")
+report += f"clip threshold: {mlp.optimizer.clip_threshold}\n\n"
 
-print("Loss function:")
-print(f"name {mlp.loss.name}")
+report += "Loss function:\n"
+report += f"name: {mlp.loss_fn.name}\n\n"
 
-print("Regularization:")
+report += "Regularization:\n"
 
 if mlp.optimizer.name == "AdamW":
-    print(f"name: weight decay")
-    print(f"lambda: {mlp.optimizer.weight_decay}")
+    report += f"name: weight decay\n"
+    report += f"lambda: {mlp.optimizer.weight_decay}\n"
 
 else:
     if mlp.regularization.name == "Empty":
-        print("No regularization")
+        report += "No regularization\n"
     else:
-        print(f"name: {mlp.regularization.name}")
-        print(f"lambda: {mlp.regularization.l}")
+        report += f"name: {mlp.regularization.name}\n"
+        report += f"lambda: {mlp.regularization.l}\n"
 
-print("Layers:")
+report += "\n"
+
+report += "Layers:\n"
 
 n_layers = len(mlp.layers)
 
 for n_layer in range(n_layers):
-    print(f"Layer {n_layer}:")
+    report += f"Layer {n_layer}:\n"
 
     activation = mlp.activation_functions[n_layer].name
     neurons = mlp.n_neurons_in_layers[n_layer]
@@ -161,44 +183,48 @@ for n_layer in range(n_layers):
     if activation == "linear":
         activation = "softmax"
 
-    print(f"neurons: {neurons} | activation: {activation} | initializer: {initializer}")
+    report += f"neurons: {neurons} | activation: {activation} | initializer: {initializer}\n"
 
-print("=======================================")
+report += "\n"
 
-print("Stream")
+report += "Stream\n"
 
 if isinstance(stream, GeneratedStream):
-    print("Stream was generated by stream-learn")
-    print(f"n_drifts {stream.n_drifts}")
-    print(f"concept_sigmoid_spacing {stream.concept_sigmoid_spacing}")
-    print(f"n_chunks {stream.n_chunks}")
+    report += "Stream was generated by stream-learn\n"
+    report += f"random_state: {valid_stream.random_state}\n"
+    report += f"n_drifts {stream.n_drifts}\n"
+    report += f"concept_sigmoid_spacing {stream.concept_sigmoid_spacing}\n"
+    report += f"n_chunks {stream.n_chunks}\n"
 
 if isinstance(stream, LoadedStream):
-    print(f"Stream was loaded from csv file {stream.path}")
+    report += f"Stream was loaded from csv file {stream.path}\n"
 
-print(f"classes: {stream.n_classes}")
-print(f"chunk size: {stream.chunk_size}")
+report += f"classes: {stream.n_classes}\n"
+report += f"chunk size: {stream.chunk_size}\n"
 
-print("Normalization:")
+report += "Normalization:\n"
 
 if stream.normalization_method.name == "Empty":
-    print("No chunk normalization")
+    report += "No chunk normalization\n"
 
 else:
-    print(f"name: {stream.normalization_method.name}")
+    report += f"name: {stream.normalization_method.name}\n"
     try:
-        print(f"alpha: {stream.normalization_method.alpha}")
+        report += f"alpha: {stream.normalization_method.alpha}\n"
     except AttributeError:
         pass
 
-print("=======================================")
+report += "\n"
 
-print("Detector")
-print(f"threshold: {threshold}")
-print(f"min_length: {min_length}")
-print(f"Detected at chunks: {[x for x in detector.detected_chunks if x is not None]}")
+report += "Detector\n"
+report += f"threshold: {threshold}\n"
+report += f"min_length: {min_length}\n"
+report += f"Detected at chunks: {[int(x) for x in detector.detected_chunks if x is not None]}\n"
 
-print("Magnitudes:")
+report += "\n"
+
+report += "Magnitudes:\n"
+report += f"Window size: {magnitude_window_size}\n"
 
 n_layers = len(magnitudes_per_layer)
 n_detections = len(magnitudes_per_net)
@@ -210,8 +236,8 @@ for i in range(n_detections):
     first_line += f"    {detector.detected_chunks[i]}    |"
     net_line += f"   {magnitudes_per_net[i]:.3f}   |"
 
-print(first_line)
-print(net_line)
+report += f"{first_line}\n"
+report += f"{net_line}\n"
 
 for i in range(n_layers):
     layer_line = f"  Layer {i} |"
@@ -219,8 +245,50 @@ for i in range(n_layers):
     for j in range(n_detections):
         layer_line += f"   {magnitudes_per_layer[i][j]:.3f}   |"
 
-    print(layer_line)
+    report += f"{layer_line}\n"
 
-# plt.show()
+report += "\n"
+
+report += "Trajectory angle change \n"
+report += f"Window size: {angle_window_size}\n"
+
+first_line = "  Chunks  |"
+net_line = "  Net     |"
+
+print(angles_per_net)
+print(angles_per_layer)
+
+for i in range(n_detections):
+    first_line += f"    {detector.detected_chunks[i]}    |"
+    net_line += f"   {angles_per_net[i]:.3f}deg   |"
+
+report += f"{first_line}\n"
+report += f"{net_line}\n"
+
+for i in range(n_layers):
+    layer_line = f"  Layer {i} |"
+
+    for j in range(n_detections):
+        layer_line += f"   {angles_per_layer[i][j]:.3f}deg   |"
+
+    report += f"{layer_line}\n"
+
+report += "\n"
+
+report += "Max v\n"
+
+report += f"{first_line}\n"
+
+line = "  Net     |"
+
+for region in detected_regions:
+    line += f"   {np.max(monitor.analyzers[0].get_metrics()["velocity"][region[0]:region[-1]]):.3f}   |"
+
+report += f"{line}"
+
+print(report)
+
+with open(SAVING_DIR/'report.txt', 'w') as f:
+    f.write(report)
 
 exit(0)

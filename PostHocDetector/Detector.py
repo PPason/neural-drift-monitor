@@ -1,4 +1,5 @@
 from abc import abstractmethod
+import numpy as np
 
 class Detector:
 
@@ -11,7 +12,7 @@ class Detector:
         self.nones = 0
         self.detection_moment = detection_moment
 
-    def _detection_regions(self, detections):
+    def _detection_regions(self, detections, signal):
         if len(detections) == 0:
             return []
 
@@ -45,6 +46,10 @@ class Detector:
 
                 if self.detection_moment == "middle":
                     self.detected_chunks.append(round((start+end+self.nones)/2))
+
+                if self.detection_moment == "max":
+                    max = np.argmax(signal[start+self.nones:end+self.nones])
+                    self.detected_chunks.append(start+self.nones+max)
 
         self.n_detections = len(start_end_regions)
 

@@ -22,7 +22,7 @@
 - batch_size - positive integer.
 
 optimizer:
-- name - "adam", "adamw", "gd", "gdm", "adagrad", "rmsprop".
+- name - "adam", "adamw", "gd", "gdm".
 - lr - positive float.
 - beta1 - positive float.
 - beta 2 - positive float. Obligatory when adam or adamw is chosen.

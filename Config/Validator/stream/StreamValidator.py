@@ -28,6 +28,18 @@ class StreamValidator:
 
         return True
 
+    def _validate_random_state(self, random_state):
+        if random_state is None:
+            return None
+
+        if not isinstance(random_state, int):
+            raise ValueError("random_state has to be a positive integer or null")
+
+        if random_state < 1:
+            raise ValueError("random_state has to be a positive integer or null")
+
+        return True
+
     def _validate_alpha(self, alpha):
         if alpha is None:
             raise ValueError('alpha must be positive float')
@@ -44,8 +56,8 @@ class StreamValidator:
         if not isinstance(n_drifts, int):
             raise ValueError("n_drifts has to be a positive integer")
 
-        if n_drifts < 1:
-            raise ValueError("n_drifts has to be a positive integer")
+        if n_drifts < 0:
+            raise ValueError("n_drifts has to be a non-negative integer")
 
         return True
 
@@ -171,6 +183,14 @@ class StreamValidator:
                 self._validate_incremental(incremental)
             except KeyError:
                 raise KeyError("field incremental is missing")
+            except ValueError as e:
+                raise ValueError(str(e))
+
+            try:
+                random_state = stream_config["random_state"]
+                self._validate_random_state(random_state)
+            except KeyError:
+                raise KeyError("field random_state is missing")
             except ValueError as e:
                 raise ValueError(str(e))
 

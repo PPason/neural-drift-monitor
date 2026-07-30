@@ -1,5 +1,4 @@
 from copy import deepcopy
-
 import numpy as np
 from Monitor.PerLayer import PerLayer
 from Monitor.PerNet import PerNet
@@ -26,6 +25,7 @@ class Monitor:
         self.layer_normalization = LayerNormalization()
         self.weights_history = WeightsHistory()
         self.quantifier = Quantifier()
+        self.mlp_losses = None
 
     def _init(self):
         for i, chart in enumerate(self.charts):
@@ -122,14 +122,14 @@ class Monitor:
                         chart.add_weights([density, used_kernel_bandwidth, coordinates])
 
                     if isinstance(chart, PerLayer):
-                        kernel_bandwidth = chart.kernel_bandwidth
+                        kernel_bandwidths = chart.kernel_bandwidth
 
                         densities = []
                         used_kernel_bandwidths = []
                         coordinatess = []
 
                         for n_layer in range(self.weights_history.n_layers):
-                            density, used_kernel_bandwidth, coordinates = self.quantifier.kde(self.quantifier.history.history_pca_layers[n_layer], kernel_bandwidth)
+                            density, used_kernel_bandwidth, coordinates = self.quantifier.kde(self.quantifier.history.history_pca_layers[n_layer], kernel_bandwidths[n_layer])
                             densities.append(density)
                             used_kernel_bandwidths.append(used_kernel_bandwidth)
                             coordinatess.append(coordinates)
@@ -139,8 +139,11 @@ class Monitor:
                 if isinstance(chart, TrajectoryChart):
                     if isinstance(chart, PerNet):
                         chart.add_weights([self.quantifier.history.history_pca_net, self.quantifier.history.pca_variance_net])
+                        chart.loss = self.mlp_losses
+
                     if isinstance(chart, PerLayer):
                         chart.add_weights([self.quantifier.history.history_pca_layers, self.quantifier.history.pca_variance_layers])
+                        chart.loss = self.mlp_losses
 
             chart.plot()
 
@@ -150,7 +153,7 @@ class Monitor:
                 if isinstance(animation, WeightsHeatMapAnimation):
                     if isinstance(animation, PerNet):
                         window_size = animation.window_size
-                        kernel_bandwidth = deepcopy(kernel_bandwidth)
+                        kernel_bandwidth = animation.kernel_bandwidth
 
                         x_min, x_max = self.quantifier.history.history_pca_net[:, 0].min() -1, self.quantifier.history.history_pca_net[:, 1].max() + 1
                         y_min, y_max = self.quantifier.history.history_pca_net[:, 1].min() -1, self.quantifier.history.history_pca_net[:, 1].max() + 1
@@ -169,7 +172,7 @@ class Monitor:
 
                     if isinstance(animation, PerLayer):
                         window_size = animation.window_size
-                        kernel_bandwidth = deepcopy(kernel_bandwidth)
+                        kernel_bandwidths = animation.kernel_bandwidth
 
                         min_maxes = []
 
@@ -185,10 +188,10 @@ class Monitor:
                         for n_layer in range(self.weights_history.n_layers):
                             dens = []
 
-                            used_kernel_bandwidth = kernel_bandwidth
+                            # used_kernel_bandwidth = kernel_bandwidth
 
                             for i in range(int(len(self.quantifier.history.history_pca_net) / window_size)):
-                                density, used_kernel_bandwidth, _ = self.quantifier.kde(self.quantifier.history.history_pca_layers[n_layer][i*window_size:(i+1)*window_size, :], used_kernel_bandwidth, min_maxes[n_layer])
+                                density, used_kernel_bandwidth, _ = self.quantifier.kde(self.quantifier.history.history_pca_layers[n_layer][i*window_size:(i+1)*window_size, :], kernel_bandwidths[n_layer], min_maxes[n_layer])
 
                                 dens.append(density)
 

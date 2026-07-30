@@ -1,6 +1,6 @@
 import numpy as np
 
-results = np.load("results1.npy")
+results = np.load("results2.npy")
 
 # 4 x 3 x 5 x 100
 # results = np.zeros((len(drift_types), len(optimizers), len(stats_types), amount_per_type))

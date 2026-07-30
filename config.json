@@ -3,12 +3,12 @@
         "random_state": null,
         "batch_size": 200,
         "optimizer":{
-            "name": "adamw",
+            "name": "adam",
             "lr": 0.001,
             "beta1": 0.9,
             "beta2": 0.999,
             "clip_threshold": 1.0,
-            "wd": 0.001
+            "wd": null
         },
          "regularization":{
             "name": null,
@@ -19,11 +19,6 @@
                 "n_neurons": 100,
                 "activation": "relu",
                 "initializer": "he"
-            },
-            {
-                "n_neurons": 100,
-                "activation": "relu",
-                "initializer": "he"
             }
         ]
     },
@@ -31,10 +26,11 @@
         "path": null,
         "normalization_method": null,
         "alpha": null,
-        "n_drifts": 6,
+        "random_state": null,
+        "n_drifts": 2,
         "concept_sigmoid_spacing": 999,
         "incremental": false,
-        "n_chunks": 1000,
+        "n_chunks": 500,
         "chunk_size": 200
     },
     "report":{
@@ -51,12 +47,15 @@
             "trajectory":{
                  "show": true,
                  "cut_first_n_chunks": 0,
+                 "every_nth": 1,
                  "per_net": true,
-                 "per_layer": true
+                 "per_layer": true,
+                 "type": "2d"
             },
             "heatmap":{
                  "show": true,
-                 "kernel_bandwidth": "auto",
+                 "kernel_bandwidth": "silverman",
+                 "kernel_bandwidth_layers": ["silverman", "silverman"],
                  "per_net": true,
                  "per_layer": true
             },
@@ -70,18 +69,23 @@
         "animations":{
             "heatmap":{
                  "show": true,
-                 "kernel_bandwidth": "auto",
-                 "window_size": 100,
+                 "kernel_bandwidth": "silverman",
+                 "kernel_bandwidth_layers": ["silverman", "silverman"],
+                 "window_size": 50,
                  "per_net": true,
                  "per_layer": true
             }
         },
         "detector":{
-            "type": "velocity",
-            "threshold": 0.0362863682505776,
-            "min_length": 10,
-            "grace_period": 50,
-            "detection_moment": "start"
+            "type": "ema",
+            "threshold": 0.0,
+            "min_length": 17,
+            "grace_period": 0,
+            "detection_moment": "max"
+        },
+        "quantifier":{
+            "window_size_magnitude": 50,
+            "window_size_angle": 50
         }
     }
 }

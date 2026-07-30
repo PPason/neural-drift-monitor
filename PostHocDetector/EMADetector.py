@@ -17,6 +17,6 @@ class EMADetector(Detector):
 
         detections = signal >= self.threshold
 
-        detection_regions = self._detection_regions(detections)
+        detection_regions = self._detection_regions(detections, signal)
 
         return detection_regions

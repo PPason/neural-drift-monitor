@@ -30,6 +30,7 @@ class StreamLoader:
         chunk_size = stream_dict['chunk_size']
         incremental = stream_dict['incremental']
         concept_sigmoid_spacing = stream_dict['concept_sigmoid_spacing']
+        random_state = stream_dict['random_state']
 
         normalization_method = self._load_normalization_method(stream_dict)
 
@@ -38,7 +39,8 @@ class StreamLoader:
                                chunk_size=chunk_size,
                                concept_sigmoid_spacing=concept_sigmoid_spacing,
                                incremental=incremental,
-                               normalization_method=normalization_method)
+                               normalization_method=normalization_method,
+                               random_state=random_state)
 
     def _load_loaded(self, stream_dict):
         path = stream_dict['path']

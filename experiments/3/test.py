@@ -11,9 +11,9 @@ drift_types = ["abrupt", "gradual", "incremental"]
 detectors = ["MLP", "ADWIN"]
 metrics = ["R", "D1", "D2"]
 
-results = np.load("results.npy")
+results = np.load("results_1.npy")
 
-alpha = 0.05
+alpha = 0.05/27
 
 for n_drift_type, drift_type in enumerate(drift_types):
     print(drift_type)
@@ -42,6 +42,7 @@ for n_drift_type, drift_type in enumerate(drift_types):
                 wilcoxon = stats.wilcoxon(results[0, n_metric, n_drift, n_drift_type, :], results[1, n_metric, n_drift, n_drift_type, :])
 
                 if wilcoxon.pvalue < alpha:
+
                     if np.mean(results[0, n_metric, n_drift, n_drift_type, :]) < np.mean(results[1, n_metric, n_drift, n_drift_type, :]):
                         print(
                             f"MLP górą | {metric} | MLP: {np.mean(results[0, n_metric, n_drift, n_drift_type, :])} | ADWIN: {np.mean(results[1, n_metric, n_drift, n_drift_type, :])}")

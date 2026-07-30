@@ -2,6 +2,7 @@ class HeatmapValidator:
 
     def __init__(self, type):
         self.type = type
+        self.available_kernels = ["silverman", "scott"]
 
     def _validate_show(self, show):
         if show is None:
@@ -34,16 +35,16 @@ class HeatmapValidator:
         if kernel_bandwidth is None:
             raise TypeError("kernel_bandwidth cannot be None")
 
-        if not (isinstance(kernel_bandwidth, float) or isinstance(kernel_bandwidth, str)):
-            raise TypeError("kernel_bandwidth must be a float or 'auto' string")
+        if not isinstance(kernel_bandwidth, str) and not isinstance(kernel_bandwidth, float):
+            raise TypeError("kernel_bandwidth has to be string or float")
+
+        if isinstance(kernel_bandwidth, str):
+            if kernel_bandwidth not in self.available_kernels:
+                raise ValueError("kernel_bandwidth has to be 'silverman' or 'scott'")
 
         if isinstance(kernel_bandwidth, float):
             if kernel_bandwidth <= 0:
-                raise ValueError("kernel_bandwidth must be positive float")
-
-        if isinstance(kernel_bandwidth, str):
-            if kernel_bandwidth != "auto":
-                raise ValueError("kernel_bandwidth must be 'auto' string or positive float")
+                raise ValueError("kernel_bandwidth has to be positive float")
 
         return True
 
@@ -59,7 +60,31 @@ class HeatmapValidator:
 
         return True
 
-    def validate_heatmap(self, heatmap_config):
+    def _validate_kernel_bandwidth_layers(self, kernel_bandwidth_layers, n_layers):
+        if kernel_bandwidth_layers is None:
+            raise TypeError("kernel_bandwidth_layers cannot be None")
+
+        if not isinstance(kernel_bandwidth_layers, list):
+            raise TypeError("kernel_bandwidth_layers has to be a list")
+
+        if not n_layers + 1 == len(kernel_bandwidth_layers):
+            raise ValueError("n_layers has to be equal to len(kernel_bandwidth_layers)")
+
+        for i in kernel_bandwidth_layers:
+            if not isinstance(i, str) and not isinstance(i, float):
+                raise TypeError("kernel_bandwidth_layers element has to be string or float")
+
+            if isinstance(i, str):
+                if i not in self.available_kernels:
+                    raise ValueError("kernel_bandwidth_layers element has to be 'silverman' or 'scott'")
+
+            if isinstance(i, float):
+                if i <= 0:
+                    raise ValueError("kernel_bandwidth_layers element has to be positive float")
+
+        return True
+
+    def validate_heatmap(self, heatmap_config, n_layers):
         try:
             show = heatmap_config["show"]
             self._validate_show(show)
@@ -102,6 +127,18 @@ class HeatmapValidator:
             raise TypeError(str(e))
         except ValueError as e:
             raise ValueError(str(e))
+
+        if per_layer is True:
+
+            try:
+                kernel_bandwidth_layers = heatmap_config["kernel_bandwidth_layers"]
+                self._validate_kernel_bandwidth_layers(kernel_bandwidth_layers, n_layers)
+            except KeyError:
+                raise KeyError("field kernel_bandwidth_layers is missing")
+            except TypeError as e:
+                raise TypeError(str(e))
+            except ValueError as e:
+                raise ValueError(str(e))
 
         if self.type == "animation":
             try:

@@ -1,7 +1,7 @@
 class OptimizerValidator:
 
     def __init__(self):
-        self.available_names = ["adam", "adamw", "gd", "gdm", "rmsprop", "adagrad"]
+        self.available_names = ["adam", "adamw", "gd", "gdm"]
         self.beta2_requiring = ["adam", "adamw"]
         self.wd_requiring = ["adamw"]
 
@@ -10,7 +10,7 @@ class OptimizerValidator:
             raise ValueError("name can't be None")
 
         if name not in self.available_names:
-            raise ValueError("Invalid optimizer name, use adam, adamw, gd, gdm, rmsprop or adagrad")
+            raise ValueError("Invalid optimizer name, use adam, adamw, gd, gdm")
 
         if not isinstance(name, str):
             raise TypeError("name must be a string")
