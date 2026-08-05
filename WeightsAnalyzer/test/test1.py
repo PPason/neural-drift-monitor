@@ -74,7 +74,7 @@ for n_chunk in range(n_chunks):
 
 monitor.plot()
 
-loss_chart = LossChart(mlp.errors)
+loss_chart = LossChart(mlp.losses)
 loss_chart.plot()
 
 plt.show()

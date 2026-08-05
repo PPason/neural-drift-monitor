@@ -103,13 +103,23 @@ class Monitor:
         pca_net, var_net = self.quantifier.pca(self.weights_history.history_normalized_net)
         pca_layers, var_layers = [], []
 
+        pca_net_diff, var_net_diff = self.quantifier.pca(np.diff(self.weights_history.history_normalized_net, axis=0))
+        pca_layers_diff, var_layers_diff = [], []
+
         for n_layer in range(self.weights_history.n_layers):
             pca, var = self.quantifier.pca(self.weights_history.history_layers[n_layer])
             pca_layers.append(pca)
             var_layers.append(var)
 
+            pca_diff, var_diff = self.quantifier.pca(np.diff(self.weights_history.history_layers[n_layer], axis=0))
+            pca_layers_diff.append(pca_diff)
+            var_layers_diff.append(var_diff)
+
         self.quantifier.history.put_pca_net(pca_net, var_net)
         self.quantifier.history.put_pca_layer(pca_layers, var_layers)
+
+        self.quantifier.history.put_pca_diff_net(pca_net_diff, var_net_diff)
+        self.quantifier.history.put_pca_diff_layer(pca_layers_diff, var_layers_diff)
 
         for chart in self.charts:
             if isinstance(chart, WeightsHistoryDemanding):
