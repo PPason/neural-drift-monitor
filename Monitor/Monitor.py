@@ -1,10 +1,10 @@
-from copy import deepcopy
 import numpy as np
 from Monitor.PerLayer import PerLayer
 from Monitor.PerNet import PerNet
 from Monitor.WeightsHistory import WeightsHistory
 from Monitor.WeightsHistoryDemanding import WeightsHistoryDemanding
 from Quantifier.Quantifier import Quantifier
+from Visualizer.direction_trajectory.DirectionTrajectoryChart import DirectionTrajectoryChart
 from Visualizer.kde.heatmap.WeightsHeatMapAnimation import WeightsHeatMapAnimation
 from Visualizer.kde.heatmap.WeightsHeatmapChart import WeightsHeatMapChart
 from Visualizer.metrics.MetricsChart import MetricsChart
@@ -154,6 +154,13 @@ class Monitor:
                     if isinstance(chart, PerLayer):
                         chart.add_weights([self.quantifier.history.history_pca_layers, self.quantifier.history.pca_variance_layers])
                         chart.loss = self.mlp_losses
+
+                if isinstance(chart, DirectionTrajectoryChart):
+                    if isinstance(chart, PerNet):
+                        chart.add_weights([self.quantifier.history.history_diff_pca_net, self.quantifier.history.pca_variance_diff_net])
+
+                    if isinstance(chart, PerLayer):
+                        chart.add_weights([self.quantifier.history.history_diff_pca_layers, self.quantifier.history.pca_variance_diff_layers])
 
             chart.plot()
 
