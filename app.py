@@ -1,6 +1,5 @@
 import copy
 import numpy as np
-from matplotlib import pyplot as plt
 from Config.Loader.ConfigLoader import ConfigLoader
 from Config.Validator.ConfigValidator import ConfigValidator
 from pathlib import Path
@@ -254,9 +253,6 @@ report += f"Window size: {angle_window_size}\n"
 
 first_line = "  Chunks  |"
 net_line = "  Net     |"
-
-print(angles_per_net)
-print(angles_per_layer)
 
 for i in range(n_detections):
     first_line += f"    {detector.detected_chunks[i]}    |"

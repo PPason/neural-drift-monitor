@@ -2,6 +2,8 @@ from Monitor.Monitor import Monitor
 from PostHocDetector.EMADetector import EMADetector
 from PostHocDetector.VelocityDetector import VelocityDetector
 from Visualizer.Loss.LossChart import LossChart
+from Visualizer.direction_trajectory.PerLayerDirectionTrajectoryChart import PerLayerDirectionTrajectoryChart
+from Visualizer.direction_trajectory.PerNetDirectionTrajectoryChart import PerNetDirectionTrajectoryChart
 from Visualizer.kde.heatmap.PerLayerWeightsHeatmapAnimation import PerLayerWeightsHeatMapAnimation
 from Visualizer.kde.heatmap.PerLayerWeightsHeatmapChart import PerLayerWeightsHeatMapChart
 from Visualizer.kde.heatmap.PerNetWeightsHeatMapAnimation import PerNetWeightsHeatMapAnimation
@@ -69,6 +71,29 @@ class ReportLoader:
             self.charts.append(PerLayerTrajectoryChart(cut_first_n_chunks=cut_first_n_chunks,
                                                        every_nth=every_nth,
                                                        type=type,
+                                                       save_chart=True))
+
+        return None
+
+    def _load_direction_trajectory_chart(self, direction_trajectory_chart_dict):
+        show = direction_trajectory_chart_dict['show']
+
+        if show is False:
+            return None
+
+        cut_first_n_chunks = direction_trajectory_chart_dict['cut_first_n_chunks']
+        per_net = direction_trajectory_chart_dict['per_net']
+        per_layer = direction_trajectory_chart_dict['per_layer']
+        every_nth = direction_trajectory_chart_dict['every_nth']
+
+        if per_net is True:
+            self.charts.append(PerNetDirectionTrajectoryChart(cut_first_n_chunks=cut_first_n_chunks,
+                                                     every_nth=every_nth,
+                                                     save_chart=True))
+
+        if per_layer is True:
+            self.charts.append(PerLayerDirectionTrajectoryChart(cut_first_n_chunks=cut_first_n_chunks,
+                                                       every_nth=every_nth,
                                                        save_chart=True))
 
         return None
@@ -167,6 +192,7 @@ class ReportLoader:
         trajectory_chart = charts_config["trajectory"]
         heatmap_chart = charts_config["heatmap"]
         metric_chart = charts_config["metric"]
+        direction_trajectory_chart = charts_config["direction_trajectory"]
 
         heatmap_animation = animations_config["heatmap"]
 
@@ -178,6 +204,7 @@ class ReportLoader:
         self._load_loss_chart(loss_chart)
         self._load_trajectory_chart(trajectory_chart)
         self._load_metric_chart(metric_chart)
+        self._load_direction_trajectory_chart(direction_trajectory_chart)
         self._load_heatmap_animation(heatmap_animation)
         self._load_detector(detector)
         self._load_quantifier(quantifier)

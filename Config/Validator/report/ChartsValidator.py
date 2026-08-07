@@ -1,3 +1,4 @@
+from Config.Validator.report.DiretcionTrajectoryValidator import DirectionTrajectoryValidator
 from Config.Validator.report.HeatmapValidator import HeatmapValidator
 from Config.Validator.report.LossValidator import LossValidator
 from Config.Validator.report.MetricValidator import MetricValidator
@@ -10,6 +11,7 @@ class ChartsValidator:
         self.metric_validator = MetricValidator()
         self.loss_validator = LossValidator()
         self.trajectory_validator = TrajectoryValidator()
+        self.direction_trajectory_validator = DirectionTrajectoryValidator()
 
     def validate_charts(self, charts_config, n_layers):
        try:
@@ -61,6 +63,20 @@ class ChartsValidator:
 
        try:
            self.heatmap_validator.validate_heatmap(heatmap, n_layers)
+       except KeyError as e:
+           raise KeyError(str(e))
+       except TypeError as e:
+           raise TypeError(str(e))
+       except ValueError as e:
+           raise ValueError(str(e))
+
+       try:
+           direction_trajectory = charts_config["direction_trajectory"]
+       except KeyError:
+           raise KeyError("direction_trajectory field not found")
+
+       try:
+           self.direction_trajectory_validator.validate_direction_trajectory(direction_trajectory)
        except KeyError as e:
            raise KeyError(str(e))
        except TypeError as e:

@@ -27,7 +27,7 @@
         "normalization_method": null,
         "alpha": null,
         "random_state": null,
-        "n_drifts": 2,
+        "n_drifts": 3,
         "concept_sigmoid_spacing": 999,
         "incremental": false,
         "n_chunks": 500,
@@ -51,6 +51,13 @@
                  "per_net": true,
                  "per_layer": true,
                  "type": "2d"
+            },
+            "direction_trajectory":{
+                 "show": true,
+                 "cut_first_n_chunks": 0,
+                 "every_nth": 1,
+                 "per_net": true,
+                 "per_layer": true
             },
             "heatmap":{
                  "show": true,
