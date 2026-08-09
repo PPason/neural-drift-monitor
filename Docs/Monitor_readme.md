@@ -14,6 +14,16 @@
 
 # Monitor
 
+Monitor is a main component which purpose is to collect, save and manage 
+weights.
+
+It stores:
+- Quantifier
+- Analyzers
+- WeightsHistory
+
+To use Monitor:
+
 ```python
 monitor = Monitor(charts, animations, delta_t=1)
 ```
@@ -21,11 +31,66 @@ monitor = Monitor(charts, animations, delta_t=1)
 delta_t parameter tells the difference between time in which
 samples are collected and analyzed (metrics are calculated).
 
+To collect weights use:
+
+```python
+monitor.add_weights(mlp.weights.copy())
+```
+
+add_weights method passes weights to proper analyzers (per net or per layer), but
+before it's role is to transform matrices into 1 vector and then pass it
+to per net analyzer. Before it is done - it saves weights in WeightsHistory class. It is
+worth noting that flattened weights are normalized before:
+
+$$
+W_i = \frac{W_i}{||W_{i} ||}
+$$
+
+where $i$ is number of layer.
+
+It was done in order to make smaller layers appear better and make
+more chances in PCA. It is also worth telling that [Metrics](Metrics_readme.md)
+per net are not normalized.
+
+```puthon
+ def add_weights(self, weights):
+        if not self._inited:
+            self._init()
+
+        flattened_weights = self._flatten(weights)
+        normalized_weights = self.layer_normalization.normalize(weights)
+        normalized_flattened_weights = self._flatten(normalized_weights)
+
+        self.weights_history.put_flattened_layer(weights)
+        self.weights_history.put_flattened_net_normalized(normalized_flattened_weights)
+
+        for chart in self.charts:
+            if isinstance(chart, WeightsHistoryDemanding):
+                continue
+
+            if isinstance(chart, PerLayer):
+                chart.add_weights(weights)
+            if isinstance(chart, PerNet):
+                chart.add_weights(flattened_weights)
+
+        self.analyzers[1].analyze(weights)
+        self.analyzers[0].analyze(flattened_weights)
+```
+
+Another important method is plot. It is essential to visualizations and
+quantifier. Firstly, this method uses quantifier to perform pca and saves
+it in QuantifierHistory class which is attribute of Quantifier. Then 
+passes needed data to chosen (by user) charts and animations.
+
 charts is a list of Charts, can be chosen from:
 - PerNetTrajectoryChart
 - PerLayerTrajectoryChart
+- PerNetDirectionTrajectoryChart
+- PerLayerDirectionTrajectoryChart
 - PerNetMetricsChart
 - PerLayerMetricsChart
+- PerNetWeightsHeatmapChart
+- PerLayerWeightsHeatmapChart
 
 You can choose all of them or how many you want. Pass them as charts (list) argument
 into Monitor.
@@ -33,6 +98,15 @@ into Monitor.
 animations is a list of Animations, can be chosen from:
 - PerNetWeightsHeatmapAnimation
 - PerLayerWeightsHeatmapAnimation
+
+You cannot use LossChart and DetectionsChart in Monitor.
+
+In order to use 3d trajectories charts you have to pass loss to Monitor.
+Do it after stream processing is finished.
+
+```
+monitor.mlp_losses = mlp.losses
+```
 
 # Hooks
 
@@ -49,18 +123,10 @@ monitor.analyzers[0].METHOD() # per net analyzer
 monitor.analyzers[1].METHOD() # per layer analyzer
 ```
 
-## get_metrics()
-
-- Per Net
-
-- Per Layer
-
 ## get_last_metrics()
 
 You can get chosen last metric, for each layer and whole net. Make sure
 that you use correct chart.
-
-Format:
 
 - Per Net
 
@@ -116,88 +182,7 @@ To get last velocity value of first layer use:
 monitor.get_last_metrics()["Per Layer"][0]["velocity"]
 ```
 
-## get_delta_w_t()
+## get_metrics()
 
-`Important!`: You will get last $\Delta W_t$, not entire history. 
-PerNet getter will give you flatten vector of shapes (1xn) where
-n is amount of weights in whole net. PerLayer will give you original
-vectors (for example, last layer of binary classification) or matrices.
-
-- Per Net
-
-```JSON
-{
-  "delta_w_t": x
-}
-```
-
-```python
-monitor.analyzers[0]["delta_w_t"]
-```
-
-- Per Layer
-
-Example for 3 layer MLP.
-
-```JSON
-{
-  0: {
-    "delta_w_t": x
-  },
-  1: {
-    "delta_w_t": y
-  },
-  2: {
-    "delta_w_t": z
-  }
-}
-```
-
-To get last $\Delta W_t$ from second layer use:
-
-```python
-monitor.analyzers[1][1]["delta_w_t"]
-```
-
-## get_delta_w_t_minus_1()
-
-`Important!`: You will get last $\Delta W_{t-1}$, not entire history. 
-PerNet getter will give you flatten vector of shapes (1xn) where
-n is amount of weights in whole net. PerLayer will give you original
-vectors (for example, last layer of binary classification) or matrices.
-
-- Per Net
-
-```JSON
-{
-  "delta_w_t_minus_1": x
-}
-```
-
-```python
-monitor.analyzers[0]["delta_w_t_minus_1"]
-```
-
-- Per Layer
-
-Example for 3 layer MLP.
-
-```JSON
-{
-  0: {
-    "delta_w_t_minus_1": x
-  },
-  1: {
-    "delta_w_t_minus_1": y
-  },
-  2: {
-    "delta_w_t_minus_1": z
-  }
-}
-```
-
-To get last $\Delta W_{t-1}$ from second layer use:
-
-```python
-monitor.analyzers[1][1]["delta_w_t_minus_1"]
-```
+You can obtain list of chosen metric. Works the same as get_last_metrics()
+but it returns whole list, not only last element.
