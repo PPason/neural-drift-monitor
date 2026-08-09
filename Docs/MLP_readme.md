@@ -20,7 +20,7 @@
 - threshold = decides to which class $y_{pred}$ is assigned (in case of binary classification), default = 0.5
 - random_state = seed for initializers, default = None
 - n_classes = use only in data streams and with softmax, amount of classes, default = 2
-- batch_size = size of batch (in case of mini-batches), default = 64
+- batch_size = size of batch (in case of mini-batches), default = 200
 in stream should be set as this parameter
 
 ### Activation Functions
@@ -33,6 +33,8 @@ activation = Sigmoid()
 activation = Softplus()
 activation = Linear()
 ```
+
+More here: [Activations](MLP/Activations_readme.md)
 
 ### Initializers
 
@@ -60,12 +62,16 @@ optimizer = GradientDescent(learning_rate=0.001, clip_threshold=1)
 optimizer = GradientDescentMomentum(learning_rate=0.001, momentum_coefficient=0.9, clip_threshold=1)
 ```
 
+More here: [Optimizers](MLP/Optimizers_readme.md)
+
 ### Regularizations
 
 ```python
 regularization = Ridge(l=0.001)
 regularization = Lasso(l=0.001)
 ```
+
+More here: [Regularizations](MLP/Regularization_readme.md)
 
 `IMPORTANT:` In case of AdamW use weight_decay parameter. You can still set Lasso or Ridge but it would
 do exactly nothing.
