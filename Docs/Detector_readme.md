@@ -21,11 +21,11 @@ in velocity metric. It is done by comparing threshold with proper metric.
 
 ## Velocity based
 
-```python3
+```python
 detector = VelocityDetector(threshold, min_length=10, grace_period=0)
 ```
 
-```pyton3
+```python
 velocity = monitor.analyzers[0].get_metrics()["velocity"][delta_t+1:]
 
 signal = np.array(velocity)
@@ -33,11 +33,11 @@ signal = np.array(velocity)
 
 ## EMA Velocity and Velocity based
 
-```python3
+```python
 detector = EMADetector(threshold, min_length=10, grace_period=0)
 ```
 
-```pyton3
+```python
 velocity = monitor.analyzers[0].get_metrics()["velocity"][delta_t+1:]
 ema_velocity = monitor.analyzers[0].get_metrics()["ema_velocity"][delta_t+1:]
 
@@ -53,6 +53,6 @@ metrics are stored (velocity and/or ema velocity). After that 99th percentile is
 Additionally, min_length as 99th percentile of metric > threshold is calculated.
 Min_length is minimum length of region where metric > threshold.
 
-```python3
+```python
 calibrator = Calibrator(model, iterations=10, n_chunks=500, percentile=99, warmup=50))
 ```

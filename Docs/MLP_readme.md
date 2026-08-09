@@ -25,7 +25,7 @@ in stream should be set as this parameter
 
 ### Activation Functions
 
-```pyhton
+```python
 activation = ReLU()
 activation = LeakyReLU(alpha=0.01)
 activation = Tanh()
@@ -33,9 +33,10 @@ activation = Sigmoid()
 activation = Softplus()
 activation = Linear()
 ```
+
 ### Initializers
 
-```pyhton
+```python
 initializer = He()
 initializer = Xavier()
 ```
@@ -110,11 +111,11 @@ weights[1] = weights of second layer
 ...
 ```
 
-#### Errors
+#### Loss
 
-To get them use .errors. This will return list of errors of each iteration/batch (depends of fit() or partial_fit())
+To get them use .losses. This will return list of errors of each iteration/batch (depends of fit() or partial_fit())
 
-```pyhton
+```python
 mlp = MLP()
 
 ...
@@ -126,7 +127,7 @@ errors = mlp.errors
 
 ### Binary classification
 
-```pyhton
+```python
 mlp = MLP()
 
 mlp.add_optimizer(GradientDescentMomentum())
@@ -141,7 +142,7 @@ mlp.add_layer(1, Sigmoid(), Xavier())
 
 You can also do
 
-```pyhton
+```python
 mlp = MLP()
 
 mlp.add_optimizer(GradientDescentMomentum())
@@ -159,7 +160,7 @@ SoftmaxCrossEntropy() is softmax connected with cross entropy. As
 activation function in last layer use Linear() and set amount of 
 neurons to amount of classes.
 
-```pyhton
+```python
 mlp = MLP()
 
 mlp.add_optimizer(GradientDescentMomentum())

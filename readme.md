@@ -26,7 +26,7 @@ pip install -r requirements.txt
 
 # Use case (in code)
 
-```pyhton
+```python
 # imports
 
 n_chunks = 500

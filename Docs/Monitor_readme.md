@@ -52,7 +52,7 @@ It was done in order to make smaller layers appear better and make
 more chances in PCA. It is also worth telling that [Metrics](Metrics_readme.md)
 per net are not normalized.
 
-```puthon
+```python
  def add_weights(self, weights):
         if not self._inited:
             self._init()
