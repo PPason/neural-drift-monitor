@@ -10,8 +10,8 @@ from Visualizer.kde.heatmap.WeightsHeatmapChart import WeightsHeatMapChart
 from Visualizer.metrics.MetricsChart import MetricsChart
 from Visualizer.trajectory.TrajectoryChart import TrajectoryChart
 from Visualizer.utils.normalizations.LayerNormalization import LayerNormalization
-from WeightsAnalyzer.analyzer.PerLayerAnalyzer import PerLayerAnalyzer
-from WeightsAnalyzer.analyzer.PerNetAnalyzer import PerNetAnalyzer
+from Analyzer.analyzer.PerLayerAnalyzer import PerLayerAnalyzer
+from Analyzer.analyzer.PerNetAnalyzer import PerNetAnalyzer
 
 class Monitor:
 
@@ -172,20 +172,22 @@ class Monitor:
                         window_size = animation.window_size
                         kernel_bandwidth = animation.kernel_bandwidth
 
-                        x_min, x_max = self.quantifier.history.history_pca_net[:, 0].min() -1, self.quantifier.history.history_pca_net[:, 1].max() + 1
+                        _, used_kernel_bandwidth, _ = self.quantifier.kde(self.quantifier.history.history_pca_net, kernel_bandwidth)
+
+                        x_min, x_max = self.quantifier.history.history_pca_net[:, 0].min() -1, self.quantifier.history.history_pca_net[:, 0].max() + 1
                         y_min, y_max = self.quantifier.history.history_pca_net[:, 1].min() -1, self.quantifier.history.history_pca_net[:, 1].max() + 1
 
                         densities = []
 
                         for i in range(int(len(self.quantifier.history.history_pca_net)/window_size)):
-                            density, used_kernel_bandwidth, _ = self.quantifier.kde(self.quantifier.history.history_pca_net[i*window_size:(i+1)*window_size, :], kernel_bandwidth, [x_min, x_max, y_min, y_max])
+                            density, _, _ = self.quantifier.kde(self.quantifier.history.history_pca_net[i*window_size:(i+1)*window_size, :], used_kernel_bandwidth, [x_min, x_max, y_min, y_max])
 
                             densities.append(density)
 
-                            if i == 0:
-                                kernel_bandwidth = used_kernel_bandwidth
+                            # if i == 0:
+                            #     kernel_bandwidth = used_kernel_bandwidth
 
-                        animation.add_weights([densities, kernel_bandwidth, [x_min, x_max, y_min, y_max]])
+                        animation.add_weights([densities, used_kernel_bandwidth, [x_min, x_max, y_min, y_max]])
 
                     if isinstance(animation, PerLayer):
                         window_size = animation.window_size
@@ -194,7 +196,7 @@ class Monitor:
                         min_maxes = []
 
                         for n_layer in range(self.weights_history.n_layers):
-                            x_min, x_max = self.quantifier.history.history_pca_layers[n_layer][:, 0].min() - 1, self.quantifier.history.history_pca_layers[n_layer][:, 1].max() + 1
+                            x_min, x_max = self.quantifier.history.history_pca_layers[n_layer][:, 0].min() - 1, self.quantifier.history.history_pca_layers[n_layer][:, 0].max() + 1
                             y_min, y_max = self.quantifier.history.history_pca_layers[n_layer][:, 1].min() - 1, self.quantifier.history.history_pca_layers[n_layer][:, 1].max() + 1
 
                             min_maxes.append([x_min, x_max, y_min, y_max])
@@ -203,17 +205,21 @@ class Monitor:
                         used_kernel_bandwidths = []
 
                         for n_layer in range(self.weights_history.n_layers):
+                            _, used_kernel_bandwidth, _ = self.quantifier.kde(self.quantifier.history.history_pca_layers[n_layer], kernel_bandwidths[n_layer], min_maxes[n_layer])
+                            used_kernel_bandwidths.append(used_kernel_bandwidth)
+
+                        for n_layer in range(self.weights_history.n_layers):
                             dens = []
 
                             # used_kernel_bandwidth = kernel_bandwidth
 
                             for i in range(int(len(self.quantifier.history.history_pca_net) / window_size)):
-                                density, used_kernel_bandwidth, _ = self.quantifier.kde(self.quantifier.history.history_pca_layers[n_layer][i*window_size:(i+1)*window_size, :], kernel_bandwidths[n_layer], min_maxes[n_layer])
+                                density, _, _ = self.quantifier.kde(self.quantifier.history.history_pca_layers[n_layer][i*window_size:(i+1)*window_size, :], used_kernel_bandwidths[n_layer], min_maxes[n_layer])
 
                                 dens.append(density)
 
-                                if i == 0:
-                                    used_kernel_bandwidths.append(used_kernel_bandwidth)
+                                # if i == 0:
+                                #     used_kernel_bandwidths.append(used_kernel_bandwidth)
 
                             densities.append(dens)
 

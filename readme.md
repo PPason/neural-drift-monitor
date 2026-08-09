@@ -1,16 +1,16 @@
 # How to use?
 
--> [MLP](docs/MLP_readme.md)
+-> [MLP](Docs/MLP_readme.md)
 
--> [Visualizations](docs/Visualizations_readme.md)
+-> [Visualizations](Docs/Visualizations_readme.md)
 
--> [Metrics](docs/Metrics_readme.md)
+-> [Metrics](Docs/Metrics_readme.md)
 
--> [Monitor](docs/Monitor_readme.md)
+-> [Monitor](Docs/Monitor_readme.md)
 
--> [Config](docs/Config_readme.md)
+-> [Config](Docs/Config_readme.md)
 
--> [Detector](docs/Detector_readme.md)
+-> [Detector](Docs/Detector_readme.md)
 
 # Packages
 
@@ -21,7 +21,7 @@ pip install -r requirements.txt
 # Use case
 
 - See config.json
-- Read [Config](docs/Config_readme.md)
+- Read [Config](Docs/Config_readme.md)
 - Run app.py
 
 # Use case (in code)

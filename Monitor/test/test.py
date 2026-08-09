@@ -12,8 +12,8 @@ from Visualizer.norms.PerLayerNormsChart import PerLayerNormsChart
 from Visualizer.norms.PerNetNormsChart import PerNetNormsChart
 from Visualizer.trajectory.PerLayerTrajectoryChart import PerLayerTrajectoryChart
 from Visualizer.trajectory.PerNetTrajectoryChart import PerNetTrajectoryChart
-from WeightsAnalyzer.analyzer.PerLayerAnalyzer import PerLayerAnalyzer
-from WeightsAnalyzer.analyzer.PerNetAnalyzer import PerNetAnalyzer
+from Analyzer.analyzer.PerLayerAnalyzer import PerLayerAnalyzer
+from Analyzer.analyzer.PerNetAnalyzer import PerNetAnalyzer
 from nn.MLP import MLP
 from nn.activation.LeakyReLU import LeakyReLu
 from nn.activation.Linear import Linear

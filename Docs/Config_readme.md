@@ -16,7 +16,7 @@
 
 ## Requirements
 
-### model
+### Model
 
 - random_state - Positive integer. if null then randomized.
 - batch_size - positive integer.
@@ -34,7 +34,7 @@ regularization:
 - lambda - positive float.
 
 If you don't want regularization, use null for both (name and lambda). When using
-adamw it set wd instead.
+adamw set wd instead.
 
 layers:
 - n_neurons - positive integer.
@@ -43,7 +43,7 @@ layers:
 
 Last layer will be set accordingly to stream properties (number of classes).
 
-### stream
+### Stream
 
 - path - path to .csv stream. If null then synthetic stream will be generated.
 - normalization_method - "ema", "first_chunk". If you don't want normalization set it to null.
@@ -57,7 +57,7 @@ Last layer will be set accordingly to stream properties (number of classes).
 n_drifts, n_chunks, concept_sigmoid_spacing and chunk_size are obligatory when
 path is null. When path is not null these are ignored (but chunk_size is still required).
 
-### report
+### Report
 
 - delta_t - positive integer.
 - show - boolean.
@@ -87,12 +87,12 @@ automatically (they are architecture specific).
         "random_state": null,
         "batch_size": 200,
         "optimizer":{
-            "name": "adamw",
+            "name": "adam",
             "lr": 0.001,
             "beta1": 0.9,
             "beta2": 0.999,
             "clip_threshold": 1.0,
-            "wd": 0.001
+            "wd": null
         },
          "regularization":{
             "name": null,
@@ -103,11 +103,6 @@ automatically (they are architecture specific).
                 "n_neurons": 100,
                 "activation": "relu",
                 "initializer": "he"
-            },
-            {
-                "n_neurons": 100,
-                "activation": "relu",
-                "initializer": "he"
             }
         ]
     },
@@ -115,10 +110,11 @@ automatically (they are architecture specific).
         "path": null,
         "normalization_method": null,
         "alpha": null,
-        "n_drifts": 6,
+        "random_state": null,
+        "n_drifts": 3,
         "concept_sigmoid_spacing": 999,
         "incremental": false,
-        "n_chunks": 1000,
+        "n_chunks": 500,
         "chunk_size": 200
     },
     "report":{
@@ -135,12 +131,22 @@ automatically (they are architecture specific).
             "trajectory":{
                  "show": true,
                  "cut_first_n_chunks": 0,
+                 "every_nth": 1,
+                 "per_net": true,
+                 "per_layer": true,
+                 "type": "2d"
+            },
+            "direction_trajectory":{
+                 "show": true,
+                 "cut_first_n_chunks": 0,
+                 "every_nth": 1,
                  "per_net": true,
                  "per_layer": true
             },
             "heatmap":{
                  "show": true,
-                 "kernel_bandwidth": "auto",
+                 "kernel_bandwidth": "silverman",
+                 "kernel_bandwidth_layers": ["silverman", "silverman"],
                  "per_net": true,
                  "per_layer": true
             },
@@ -154,18 +160,23 @@ automatically (they are architecture specific).
         "animations":{
             "heatmap":{
                  "show": true,
-                 "kernel_bandwidth": "auto",
-                 "window_size": 100,
+                 "kernel_bandwidth": "silverman",
+                 "kernel_bandwidth_layers": ["silverman", "silverman"],
+                 "window_size": 50,
                  "per_net": true,
                  "per_layer": true
             }
         },
         "detector":{
-            "type": "velocity",
-            "threshold": 0.0362863682505776,
-            "min_length": 10,
-            "grace_period": 50,
-            "detection_moment": "start"
+            "type": "ema",
+            "threshold": 0.0,
+            "min_length": 17,
+            "grace_period": 0,
+            "detection_moment": "max"
+        },
+        "quantifier":{
+            "window_size_magnitude": 50,
+            "window_size_angle": 50
         }
     }
 }
