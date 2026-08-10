@@ -1,16 +1,15 @@
 class OptimizerValidator:
 
     def __init__(self):
-        self.available_names = ["adam", "adamw", "gd", "gdm"]
-        self.beta2_requiring = ["adam", "adamw"]
-        self.wd_requiring = ["adamw"]
+        self.available_names = ["adam", "gd", "gdm"]
+        self.beta2_requiring = ["adam"]
 
     def _validate_name(self, name):
         if name is None:
             raise ValueError("name can't be None")
 
         if name not in self.available_names:
-            raise ValueError("Invalid optimizer name, use adam, adamw, gd, gdm")
+            raise ValueError("Invalid optimizer name, use adam, gd, gdm")
 
         if not isinstance(name, str):
             raise TypeError("name must be a string")
@@ -124,17 +123,6 @@ class OptimizerValidator:
                 self._validate_beta2(beta2)
             except KeyError:
                 raise KeyError("beta2 field in optimizer config not found")
-            except ValueError as e:
-                raise ValueError(str(e))
-            except TypeError as e:
-                raise TypeError(str(e))
-
-        if name in self.wd_requiring:
-            try:
-                wd = optimizer_config["wd"]
-                self._validate_wd(wd)
-            except KeyError:
-                raise KeyError("wd field in optimizer config not found")
             except ValueError as e:
                 raise ValueError(str(e))
             except TypeError as e:

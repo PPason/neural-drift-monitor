@@ -27,7 +27,6 @@ from nn.loss.SoftmaxCrossEntropy import SoftmaxCrossEntropy
 from nn.optimizer.Adam import Adam
 from nn.optimizer.GradientDescent import GradientDescent
 from nn.optimizer.GradientDescentMomentum import GradientDescentMomentum
-from nn.optimizer.AdamW import AdamW
 
 from nn.regularization.Lasso import Lasso
 from nn.regularization.Ridge import Ridge

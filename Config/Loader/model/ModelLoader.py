@@ -10,7 +10,6 @@ from nn.initializer.Xavier import Xavier
 from nn.loss.BinaryCrossEntropy import BinaryCrossEntropy
 from nn.loss.SoftmaxCrossEntropy import SoftmaxCrossEntropy
 from nn.optimizer.Adam import Adam
-from nn.optimizer.AdamW import AdamW
 from nn.optimizer.GradientDescent import GradientDescent
 from nn.optimizer.GradientDescentMomentum import GradientDescentMomentum
 from nn.regularization.Empty import Empty
@@ -70,12 +69,6 @@ class ModelLoader:
                                               momentum_coefficient_1=optimizer['beta1'],
                                               momentum_coefficient_2=optimizer['beta2'],
                                               clip_threshold=optimizer['clip_threshold']))
-            case 'adamw':
-                self.model.add_optimizer(AdamW(learning_rate=optimizer['lr'],
-                                               momentum_coefficient_1=optimizer['beta1'],
-                                               momentum_coefficient_2=optimizer['beta2'],
-                                               clip_threshold=optimizer['clip_threshold'],
-                                               weight_decay=optimizer['wd']))
             case 'gd':
                 self.model.add_optimizer(GradientDescent(learning_rate=optimizer['lr'],
                                                          clip_threshold=optimizer['clip_threshold']))
@@ -86,25 +79,21 @@ class ModelLoader:
 
         regularization = model_dict['regularization']
 
-        if optimizer["name"] != "adamw":
+        reg_name = regularization["name"]
+        reg_lambda = regularization["lambda"]
 
-            reg_name = regularization["name"]
-            reg_lambda = regularization["lambda"]
-
-            if reg_name is None and reg_lambda is None:
-                self.model.add_regularization(Empty())
-
-            else:
-                match reg_name:
-                    case "l1":
-                        self.model.add_regularization(Lasso(reg_lambda))
-                    case "l2":
-                        self.model.add_regularization(Ridge(reg_lambda))
-
-        else:
+        if reg_name is None and reg_lambda is None:
             self.model.add_regularization(Empty())
 
+        else:
+            match reg_name:
+                case "l1":
+                    self.model.add_regularization(Lasso(reg_lambda))
+                case "l2":
+                    self.model.add_regularization(Ridge(reg_lambda))
+
         layers = model_dict['layers']
+
         for layer in layers:
             n_neurons = layer['n_neurons']
             activation = layer['activation']

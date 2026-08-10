@@ -57,7 +57,6 @@ loss = SoftmaxCrossEntropy()
 
 ```python
 optimizer = Adam(learning_rate=0.001, momentum_coefficient_1=0.9, momentum_coefficient_2=0.999, clip_threshold=1)
-optimizer = AdamW(learning_rate=0.001, momentum_coefficient_1=0.9, momentum_coefficient_2=0.999, weight_decay=0.001, clip_threshold=1)
 optimizer = GradientDescent(learning_rate=0.001, clip_threshold=1)
 optimizer = GradientDescentMomentum(learning_rate=0.001, momentum_coefficient=0.9, clip_threshold=1)
 ```
@@ -72,9 +71,6 @@ regularization = Lasso(l=0.001)
 ```
 
 More here: [Regularizations](MLP/Regularization_readme.md)
-
-`IMPORTANT:` In case of AdamW use weight_decay parameter. You can still set Lasso or Ridge but it would
-do exactly nothing.
 
 ### Getters
 
