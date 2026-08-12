@@ -1,8 +1,7 @@
 from abc import abstractmethod
-from Monitor.WeightsHistoryDemanding import WeightsHistoryDemanding
 from Visualizer.Chart import Chart
 
-class DirectionTrajectoryChart(Chart, WeightsHistoryDemanding):
+class DirectionTrajectoryChart(Chart):
 
     def __init__(self, n_layers=None, cut_first_n_chunks=0, every_nth=1):
         super().__init__(cut_first_n_chunks)
