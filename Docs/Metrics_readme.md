@@ -18,6 +18,10 @@ These metrics are used and displayed in
 - PerNetMetricsChart
 - PerLayerMetricsChart
 
+and calculated in Analyzers:
+- PerNetAnalyzer
+- PerLayerAnalyzer
+
 $$
 \Delta W_{t} = W_{t} - W_{t - \Delta t}
 $$

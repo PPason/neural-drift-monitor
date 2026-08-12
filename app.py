@@ -155,16 +155,11 @@ report += f"name: {mlp.loss_fn.name}\n\n"
 
 report += "Regularization:\n"
 
-if mlp.optimizer.name == "AdamW":
-    report += f"name: weight decay\n"
-    report += f"lambda: {mlp.optimizer.weight_decay}\n"
-
+if mlp.regularization.name == "Empty":
+    report += "No regularization\n"
 else:
-    if mlp.regularization.name == "Empty":
-        report += "No regularization\n"
-    else:
-        report += f"name: {mlp.regularization.name}\n"
-        report += f"lambda: {mlp.regularization.l}\n"
+    report += f"name: {mlp.regularization.name}\n"
+    report += f"lambda: {mlp.regularization.l}\n"
 
 report += "\n"
 

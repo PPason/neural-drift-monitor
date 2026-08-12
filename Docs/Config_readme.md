@@ -22,19 +22,17 @@
 - batch_size - positive integer.
 
 optimizer:
-- name - "adam", "adamw", "gd", "gdm".
+- name - "adam", "gd", "gdm".
 - lr - positive float.
 - beta1 - positive float.
-- beta 2 - positive float. Obligatory when adam or adamw is chosen.
+- beta 2 - positive float. Obligatory when adam is chosen.
 - clip_threshold - positive float.
-- wd - positive float. Obligatory when adamw is chosen.
 
 regularization:
 - name - "l1", "l2".
 - lambda - positive float.
 
-If you don't want regularization, use null for both (name and lambda). When using
-adamw set wd instead.
+If you don't want regularization, use null for both (name and lambda).
 
 layers:
 - n_neurons - positive integer.
@@ -53,6 +51,7 @@ Last layer will be set accordingly to stream properties (number of classes).
 - incremental - boolean,
 - concept_sigmoid_spacing - positive integer.
 - chunk_size - positive integer.
+- random_state - Positive integer. if null then randomized.
 
 n_drifts, n_chunks, concept_sigmoid_spacing and chunk_size are obligatory when
 path is null. When path is not null these are ignored (but chunk_size is still required).
@@ -66,7 +65,9 @@ path is null. When path is not null these are ignored (but chunk_size is still r
 - per_layer - boolean.
 - filter - "gaussian", "median", or null if you don't want it.
 - filter_attribute - positive float. In case of gaussian - sigma, and median - size.
-- kernel_bandwidth - positive float or "auto".
+- kernel_bandwidth - positive float, "silverman" or "scott".
+- kernel_bandwidth_layers - positive float, "silverman" or "scott". Use list 
+with elements amount equal to layers amount.
 - window_size - amount of chunks to perform kde on.
 
 #### detector
@@ -74,7 +75,11 @@ path is null. When path is not null these are ignored (but chunk_size is still r
 - threshold - positive float (or "auto),
 - min_length - non-negative integer (or "auto),
 - grace_period - non-negative integer,
-- detection_moment - "start" or "middle".
+- detection_moment - "start", "middle" or "max".
+
+### quantifier
+- window_size_magnitude - positive integer
+- window_size_angle - positive integer
 
 You can set threshold="auto" and min_length="auto" to get those numbers
 automatically (they are architecture specific).
@@ -91,8 +96,7 @@ automatically (they are architecture specific).
             "lr": 0.001,
             "beta1": 0.9,
             "beta2": 0.999,
-            "clip_threshold": 1.0,
-            "wd": null
+            "clip_threshold": 1.0
         },
          "regularization":{
             "name": null,
