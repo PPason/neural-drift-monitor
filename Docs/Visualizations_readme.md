@@ -27,16 +27,6 @@ PerNet means that net is treated as a whole. And PerLayer means that each
 layer is treated individually. In per net scenario all weights matrices
 are flattened into 1 vector.
 
-#### Filters
-
-You can set it in Metrics and Loss charts. You have to set chart_filter
-parameter to:
-- "gaussian"
-- "median"
-
-You can also set filter_attribute parameter. For gaussian filter it is
-sigma (default = 1) and for median parameter it is size (default = 3).
-
 #### Trajectory
 
 Trajectory of weights is 2D chart where axes are chosen weights. They are
@@ -107,13 +97,13 @@ chart = PerLayerDirectionTrajectoryChart(self, n_layers=None, cut_first_n_chunks
 ##### PerNetMetricsChart
 
 ```python
-chart = PerNetMetricsChart(n_layers=1, cut_first_n_chunks=0, chart_filter=None, filter_attribute=None, save_chart=False, filename="metrics_per_net")
+chart = PerNetMetricsChart(n_layers=1, cut_first_n_chunks=0, save_chart=False, filename="metrics_per_net")
 ```
 
 ##### PerLayerMetricsChart
 
 ```python
-chart = PerLayerMetricsChart(n_layers=None, cut_first_n_chunks=0, chart_filter=None, filter_attribute=None, save_chart=False, filename="_per_layer")
+chart = PerLayerMetricsChart(n_layers=None, cut_first_n_chunks=0, save_chart=False, filename="_per_layer")
 ```
 
 #### Heatmaps
@@ -137,7 +127,7 @@ chart = PerLayerWeightsHeatMapChart(n_layers=None, cut_first_n_chunks=0, bandwid
 `IMPORTANT`: Don't use this in Monitor.
 
 ```python
-chart = LossChart(errors, cut_first_n_chunks=0, chart_filter=None, filter_attribute=None, filename="loss")
+chart = LossChart(errors, cut_first_n_chunks=0, filename="loss")
 ```
 
 #### Detection

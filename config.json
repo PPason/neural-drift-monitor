@@ -39,9 +39,7 @@
                 "show": true,
                 "cut_first_n_chunks": 0,
                 "per_net": true,
-                "per_layer": true,
-                "filter": null,
-                "filter_attribute": null
+                "per_layer": true
             },
             "trajectory":{
                  "show": true,
@@ -67,9 +65,7 @@
             },
             "loss":{
                 "show": true,
-                "cut_first_n_chunks": 0,
-                "filter": null,
-                "filter_attribute": null
+                "cut_first_n_chunks": 0
             }
         },
         "animations":{

@@ -32,19 +32,13 @@ class ReportLoader:
         cut_first_n_chunks = metric_chart_dict['cut_first_n_chunks']
         per_net = metric_chart_dict['per_net']
         per_layer = metric_chart_dict['per_layer']
-        filter = metric_chart_dict['filter']
-        filter_attribute = metric_chart_dict['filter_attribute']
 
         if per_net is True:
             self.charts.append(PerNetMetricsChart(cut_first_n_chunks=cut_first_n_chunks,
-                                                  chart_filter=filter,
-                                                  filter_attribute=filter_attribute,
                                                   save_chart=True))
 
         if per_layer is True:
             self.charts.append(PerLayerMetricsChart(cut_first_n_chunks=cut_first_n_chunks,
-                                                  chart_filter=filter,
-                                                  filter_attribute=filter_attribute,
                                                   save_chart=True))
 
         return None
@@ -127,12 +121,8 @@ class ReportLoader:
         self.loss_chart = True
 
         cut_first_n_chunks = loss_chart_dict['cut_first_n_chunks']
-        filter = loss_chart_dict['filter']
-        filter_attribute = loss_chart_dict['filter_attribute']
 
         self.loss_chart = LossChart(cut_first_n_chunks=cut_first_n_chunks,
-                                     chart_filter=filter,
-                                     filter_attribute=filter_attribute,
                                      losses=None,
                                      save_chart=True)
 

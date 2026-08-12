@@ -24,27 +24,6 @@ class LossValidator:
 
         return True
 
-    def _validate_filter(self, filter):
-        if filter is None:
-            return True
-
-        if filter not in self.available_filters:
-            raise ValueError("Invalid filter, use gaussian or median")
-
-        return True
-
-    def _validate_filter_attribute(self, filter_attribute):
-        if filter_attribute is None:
-            return True
-
-        if not isinstance(filter_attribute, float):
-            raise TypeError("filter_attribute must be a float")
-
-        if filter_attribute <= 0:
-            raise ValueError("filter_attribute must be positive float")
-
-        return True
-
     def validate_loss(self, loss_config):
         try:
             show = loss_config["show"]
@@ -64,24 +43,6 @@ class LossValidator:
             self._validate_cut_first_n_chunks(cut_first_n_chunks)
         except KeyError:
             raise KeyError("field cut_first_n_chunks is missing")
-        except ValueError as e:
-            raise ValueError(str(e))
-        except TypeError as e:
-            raise TypeError(str(e))
-
-        try:
-            filter= loss_config["filter"]
-            self._validate_filter(filter)
-        except KeyError:
-            raise KeyError("field filter is missing")
-        except ValueError as e:
-            raise ValueError(str(e))
-
-        try:
-            filter_attribute = loss_config["filter_attribute"]
-            self._validate_filter_attribute(filter_attribute)
-        except KeyError:
-            raise KeyError("field filter_attribute is missing")
         except ValueError as e:
             raise ValueError(str(e))
         except TypeError as e:

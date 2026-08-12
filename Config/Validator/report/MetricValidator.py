@@ -42,27 +42,6 @@ class MetricValidator:
 
         return True
 
-    def _validate_filter(self, filter):
-        if filter is None:
-            return True
-
-        if filter not in self.available_filters:
-            raise ValueError("Invalid filter, use gaussian or median")
-
-        return True
-
-    def _validate_filter_attribute(self, filter_attribute):
-        if filter_attribute is None:
-            return True
-
-        if not isinstance(filter_attribute, float):
-            raise TypeError("filter_attribute must be a float")
-
-        if filter_attribute <= 0:
-            raise ValueError("filter_attribute must be positive float")
-
-        return True
-
     def validate_metric(self, metric_config):
         try:
             show = metric_config["show"]
@@ -102,24 +81,6 @@ class MetricValidator:
             self._validate_per_layer(per_layer)
         except KeyError:
             raise KeyError("field per_layer is missing")
-        except TypeError as e:
-            raise TypeError(str(e))
-        except ValueError as e:
-            raise ValueError(str(e))
-
-        try:
-            filter = metric_config["filter"]
-            self._validate_filter(filter)
-        except KeyError:
-            raise KeyError("field filter is missing")
-        except ValueError as e:
-            raise ValueError(str(e))
-
-        try:
-            filter_attribute = metric_config["filter_attribute"]
-            self._validate_filter_attribute(filter_attribute)
-        except KeyError:
-            raise KeyError("field filter_attribute is missing")
         except TypeError as e:
             raise TypeError(str(e))
         except ValueError as e:
