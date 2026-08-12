@@ -3,7 +3,6 @@ from abc import abstractmethod
 class LossFunction:
 
     def __init__(self):
-        self.errors = []
         self.name = ''
 
     @abstractmethod

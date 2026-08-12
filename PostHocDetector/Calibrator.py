@@ -29,8 +29,8 @@ class Calibrator:
                 model.partial_fit(X_chunk, y_chunk, classes=[0, 1])
                 monitor.add_weights(deepcopy(model.weights))
 
-            velocities = monitor.analyzers[0].get_metrics()["velocity"][delta_t+1:]
-            ema_velocities = monitor.analyzers[0].get_metrics()["ema_velocity"][delta_t+1:]
+            velocities = monitor.per_net_analyzer.get_metrics()["velocity"][delta_t+1:]
+            ema_velocities = monitor.per_net_analyzer.get_metrics()["ema_velocity"][delta_t+1:]
 
             signal.extend(np.array(velocities) - np.array(ema_velocities))
 
@@ -56,7 +56,7 @@ class Calibrator:
                 model.partial_fit(X_chunk, y_chunk, classes=[0, 1])
                 monitor.add_weights(deepcopy(model.weights))
 
-            velocities = monitor.analyzers[0].get_metrics()["velocity"][delta_t+1+self.warmup:]
+            velocities = monitor.per_net_analyzer.get_metrics()["velocity"][delta_t+1+self.warmup:]
 
             signal.extend(velocities)
 
@@ -82,8 +82,8 @@ class Calibrator:
                 model.partial_fit(X_chunk, y_chunk, classes=[0, 1])
                 monitor.add_weights(deepcopy(model.weights))
 
-            velocities = monitor.analyzers[0].get_metrics()["velocity"][delta_t + 1:]
-            ema_velocities = monitor.analyzers[0].get_metrics()["ema_velocity"][delta_t + 1:]
+            velocities = monitor.per_net_analyzer.get_metrics()["velocity"][delta_t + 1:]
+            ema_velocities = monitor.per_net_analyzer.get_metrics()["ema_velocity"][delta_t + 1:]
 
             signal.extend(np.array(velocities) - np.array(ema_velocities))
 
@@ -108,7 +108,7 @@ class Calibrator:
                 model.partial_fit(X_chunk, y_chunk, classes=[0, 1])
                 monitor.add_weights(deepcopy(model.weights))
 
-            velocities = monitor.analyzers[0].get_metrics()["velocity"][delta_t + 1 + self.warmup:]
+            velocities = monitor.per_net_analyzer.get_metrics()["velocity"][delta_t + 1 + self.warmup:]
 
             signal.extend(velocities)
 

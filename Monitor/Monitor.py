@@ -17,7 +17,8 @@ class Monitor:
     def __init__(self, charts, animations, delta_t=1):
         self.charts = charts
         self.animations = animations
-        self.analyzers = [PerNetAnalyzer(delta_t=delta_t), PerLayerAnalyzer(delta_t=delta_t)]
+        self.per_net_analyzer = PerNetAnalyzer(delta_t=delta_t)
+        self.per_layer_analyzer = PerLayerAnalyzer(delta_t=delta_t)
         self.metrics_charts = []
         self.metrics_charts_indexes = []
         self._inited = False
@@ -56,19 +57,19 @@ class Monitor:
             if isinstance(chart, PerNet):
                 chart.add_weights(flattened_weights)
 
-        self.analyzers[1].analyze(weights)
-        self.analyzers[0].analyze(flattened_weights)
+        self.per_net_analyzer.analyze(flattened_weights)
+        self.per_layer_analyzer.analyze(weights)
 
     def _get_metrics(self, metric_chart):
         metrics = None
 
         if isinstance(metric_chart, PerNet):
             metrics = []
-            for val in self.analyzers[0].get_metrics().values():
+            for val in self.per_net_analyzer.get_metrics().values():
                 metrics.append(val)
 
         if isinstance(metric_chart, PerLayer):
-            metrics_per_layer = self.analyzers[1].get_metrics()
+            metrics_per_layer = self.per_layer_analyzer.get_metrics()
             metrics = [[], [], [], []]
 
             for n_of_layer, m in metrics_per_layer.items():
@@ -85,10 +86,10 @@ class Monitor:
 
         for metric_chart in self.metrics_charts:
             if isinstance(metric_chart, PerNet):
-                last_metrics["Per Net"] = self.analyzers[0].get_last_metrics()
+                last_metrics["Per Net"] = self.per_net_analyzer.get_last_metrics()
 
             if isinstance(metric_chart, PerLayer):
-                last_metrics["Per Layer"] = self.analyzers[1].get_last_metrics()
+                last_metrics["Per Layer"] = self.per_layer_analyzer.get_last_metrics()
 
         return last_metrics
 

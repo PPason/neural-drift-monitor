@@ -60,8 +60,8 @@ def add_weights(self, weights):
         if isinstance(chart, PerNet):
             chart.add_weights(flattened_weights)
 
-    self.analyzers[1].analyze(weights)
-    self.analyzers[0].analyze(flattened_weights)
+    self.per_net_analyzer.analyze(weights)
+    self.per_layer_analyzer.analyze(flattened_weights)
 ```
 
 Another important method is plot. It is essential to visualizations and

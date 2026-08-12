@@ -94,14 +94,14 @@ detected_regions = None
 detection_chart = None
 
 if isinstance(detector, VelocityDetector):
-    velocity = monitor.analyzers[0].get_metrics()["velocity"]
+    velocity = monitor.per_net_analyzer.get_metrics()["velocity"]
 
     detected_regions = detector.detect(velocity)
     detection_chart = DetectionChart(signal=velocity, detections=detected_regions, threshold=detector.threshold, detector="velocity", save_chart=True)
 
 if isinstance(detector, EMADetector):
-    velocity = monitor.analyzers[0].get_metrics()["velocity"]
-    ema_velocity = monitor.analyzers[0].get_metrics()["ema_velocity"]
+    velocity = monitor.per_net_analyzer.get_metrics()["velocity"]
+    ema_velocity = monitor.per_net_analyzer.get_metrics()["ema_velocity"]
 
     detected_regions = detector.detect(velocity, ema_velocity)
     detection_chart = DetectionChart(signal=np.array(velocity) - np.array(ema_velocity), detections=detected_regions, threshold=detector.threshold, detector="ema" ,save_chart=True)
@@ -271,7 +271,7 @@ report += f"{first_line}\n"
 line = "  Net     |"
 
 for region in detected_regions:
-    line += f"   {np.max(monitor.analyzers[0].get_metrics()["velocity"][region[0]:region[-1]]):.3f}   |"
+    line += f"   {np.max(monitor.per_net_analyzer.get_metrics()["velocity"][region[0]:region[-1]]):.3f}   |"
 
 report += f"{line}"
 
