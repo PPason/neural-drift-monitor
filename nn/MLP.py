@@ -202,7 +202,6 @@ class MLP:
 
             for layer in self.layers:
                 layer.optimizer.apply_regularization(self.regularization, layer)
-                layer.optimizer.clip(layer)
                 layer.optimize()
 
         self.losses.append(np.mean(batch_losses))

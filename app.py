@@ -148,8 +148,6 @@ try:
 except AttributeError:
     pass
 
-report += f"clip threshold: {mlp.optimizer.clip_threshold}\n\n"
-
 report += "Loss function:\n"
 report += f"name: {mlp.loss_fn.name}\n\n"
 

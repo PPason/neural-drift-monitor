@@ -67,15 +67,12 @@ class ModelLoader:
             case 'adam':
                 self.model.add_optimizer(Adam(learning_rate=optimizer["lr"],
                                               momentum_coefficient_1=optimizer['beta1'],
-                                              momentum_coefficient_2=optimizer['beta2'],
-                                              clip_threshold=optimizer['clip_threshold']))
+                                              momentum_coefficient_2=optimizer['beta2']))
             case 'gd':
-                self.model.add_optimizer(GradientDescent(learning_rate=optimizer['lr'],
-                                                         clip_threshold=optimizer['clip_threshold']))
+                self.model.add_optimizer(GradientDescent(learning_rate=optimizer['lr']))
             case 'gdm':
                 self.model.add_optimizer(GradientDescentMomentum(learning_rate=optimizer['lr'],
-                                                                 momentum_coefficient=optimizer['beta1'],
-                                                                 clip_threshold=optimizer['clip_threshold']))
+                                                                 momentum_coefficient=optimizer['beta1']))
 
         regularization = model_dict['regularization']
 

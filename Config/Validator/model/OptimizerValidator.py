@@ -52,30 +52,6 @@ class OptimizerValidator:
 
         return True
 
-    def _validate_wd(self, wd):
-        if wd is None:
-            raise ValueError("wd can't be None")
-
-        if not isinstance(wd, float):
-            raise TypeError(f"wd must be a float")
-
-        if wd <= 0:
-            raise ValueError(f"wd must be positive")
-
-        return True
-
-    def _validate_clip_threshold(self, clip_threshold):
-        if clip_threshold is None:
-            raise ValueError("clip_threshold can't be None")
-
-        if not isinstance(clip_threshold, float):
-            raise TypeError(f"clip_threshold must be a float")
-
-        if clip_threshold < 0:
-            raise ValueError(f"clip_threshold must non-negative")
-
-        return True
-
     def validate_optimizer(self, optimizer_config):
         try:
             name = optimizer_config["name"]
@@ -102,16 +78,6 @@ class OptimizerValidator:
             self._validate_beta1(beta1)
         except KeyError:
             raise KeyError("beta1 field in optimizer config not found")
-        except ValueError as e:
-            raise ValueError(str(e))
-        except TypeError as e:
-            raise TypeError(str(e))
-
-        try:
-            clip_threshold = optimizer_config["clip_threshold"]
-            self._validate_clip_threshold(clip_threshold)
-        except KeyError:
-            raise KeyError("clip_threshold field in optimizer config not found")
         except ValueError as e:
             raise ValueError(str(e))
         except TypeError as e:

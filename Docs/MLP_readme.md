@@ -56,9 +56,9 @@ loss = SoftmaxCrossEntropy()
 ### Optimizers
 
 ```python
-optimizer = Adam(learning_rate=0.001, momentum_coefficient_1=0.9, momentum_coefficient_2=0.999, clip_threshold=1)
-optimizer = GradientDescent(learning_rate=0.001, clip_threshold=1)
-optimizer = GradientDescentMomentum(learning_rate=0.001, momentum_coefficient=0.9, clip_threshold=1)
+optimizer = Adam(learning_rate=0.001, momentum_coefficient_1=0.9, momentum_coefficient_2=0.999)
+optimizer = GradientDescent(learning_rate=0.001)
+optimizer = GradientDescentMomentum(learning_rate=0.001, momentum_coefficient=0.9)
 ```
 
 More here: [Optimizers](MLP/Optimizers_readme.md)
