@@ -9,7 +9,7 @@ class WeightsHistory:
 
         self.n_layers = None
 
-    def put_flattened_layer(self, weights):
+    def put_layer(self, weights):
         weights = deepcopy(weights)
 
         if self.history_layers is None:
@@ -23,7 +23,7 @@ class WeightsHistory:
             for layer in range(self.n_layers):
                 self.history_layers[layer] = np.vstack((self.history_layers[layer], np.ravel(weights[layer])))
 
-    def put_flattened_net_normalized(self, weights):
+    def put_flattened_net(self, weights):
         weights = deepcopy(weights)
 
         if self.history_normalized_net is None:

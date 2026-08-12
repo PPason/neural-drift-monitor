@@ -39,42 +39,29 @@ monitor.add_weights(mlp.weights.copy())
 
 add_weights method passes weights to proper analyzers (per net or per layer), but
 before it's role is to transform matrices into 1 vector and then pass it
-to per net analyzer. Before it is done - it saves weights in WeightsHistory class. It is
-worth noting that flattened weights are normalized before:
-
-$$
-W_i = \frac{W_i}{||W_{i} ||}
-$$
-
-where $i$ is number of layer.
-
-It was done in order to make smaller layers appear better and make
-more chances in PCA. It is also worth telling that [Metrics](Metrics_readme.md)
-per net are not normalized.
+to per net analyzer.
 
 ```python
- def add_weights(self, weights):
-        if not self._inited:
-            self._init()
+def add_weights(self, weights):
+    if not self._inited:
+        self._init()
 
-        flattened_weights = self._flatten(weights)
-        normalized_weights = self.layer_normalization.normalize(weights)
-        normalized_flattened_weights = self._flatten(normalized_weights)
+    flattened_weights = self._flatten(weights)
 
-        self.weights_history.put_flattened_layer(weights)
-        self.weights_history.put_flattened_net_normalized(normalized_flattened_weights)
+    self.weights_history.put_layer(weights)
+    self.weights_history.put_flattened_net(flattened_weights)
 
-        for chart in self.charts:
-            if isinstance(chart, WeightsHistoryDemanding):
-                continue
+    for chart in self.charts:
+        if isinstance(chart, WeightsHistoryDemanding):
+            continue
 
-            if isinstance(chart, PerLayer):
-                chart.add_weights(weights)
-            if isinstance(chart, PerNet):
-                chart.add_weights(flattened_weights)
+        if isinstance(chart, PerLayer):
+            chart.add_weights(weights)
+        if isinstance(chart, PerNet):
+            chart.add_weights(flattened_weights)
 
-        self.analyzers[1].analyze(weights)
-        self.analyzers[0].analyze(flattened_weights)
+    self.analyzers[1].analyze(weights)
+    self.analyzers[0].analyze(flattened_weights)
 ```
 
 Another important method is plot. It is essential to visualizations and

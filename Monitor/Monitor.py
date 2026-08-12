@@ -9,7 +9,6 @@ from Visualizer.kde.heatmap.WeightsHeatMapAnimation import WeightsHeatMapAnimati
 from Visualizer.kde.heatmap.WeightsHeatmapChart import WeightsHeatMapChart
 from Visualizer.metrics.MetricsChart import MetricsChart
 from Visualizer.trajectory.TrajectoryChart import TrajectoryChart
-from Visualizer.utils.normalizations.LayerNormalization import LayerNormalization
 from Analyzer.analyzer.PerLayerAnalyzer import PerLayerAnalyzer
 from Analyzer.analyzer.PerNetAnalyzer import PerNetAnalyzer
 
@@ -22,7 +21,6 @@ class Monitor:
         self.metrics_charts = []
         self.metrics_charts_indexes = []
         self._inited = False
-        self.layer_normalization = LayerNormalization()
         self.weights_history = WeightsHistory()
         self.quantifier = Quantifier()
         self.mlp_losses = None
@@ -45,11 +43,9 @@ class Monitor:
             self._init()
 
         flattened_weights = self._flatten(weights)
-        normalized_weights = self.layer_normalization.normalize(weights)
-        normalized_flattened_weights = self._flatten(normalized_weights)
 
-        self.weights_history.put_flattened_layer(weights)
-        self.weights_history.put_flattened_net_normalized(normalized_flattened_weights)
+        self.weights_history.put_layer(weights)
+        self.weights_history.put_flattened_net(flattened_weights)
 
         for chart in self.charts:
             if isinstance(chart, WeightsHistoryDemanding):

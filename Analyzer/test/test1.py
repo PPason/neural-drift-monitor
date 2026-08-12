@@ -11,8 +11,6 @@ from Visualizer.metrics.PerLayerMetricsChart import PerLayerMetricsChart
 from Visualizer.metrics.PerNetMetricsChart import PerNetMetricsChart
 from Visualizer.trajectory.PerLayerTrajectoryChart import PerLayerTrajectoryChart
 from Visualizer.trajectory.PerNetTrajectoryChart import PerNetTrajectoryChart
-from Analyzer.analyzer.PerLayerAnalyzer import PerLayerAnalyzer
-from Analyzer.analyzer.PerNetAnalyzer import PerNetAnalyzer
 from nn.MLP import MLP
 from nn.activation.LeakyReLU import LeakyReLu
 from nn.activation.Linear import Linear
@@ -27,7 +25,6 @@ from nn.loss.SoftmaxCrossEntropy import SoftmaxCrossEntropy
 from nn.optimizer.Adam import Adam
 from nn.optimizer.GradientDescent import GradientDescent
 from nn.optimizer.GradientDescentMomentum import GradientDescentMomentum
-
 from nn.regularization.Lasso import Lasso
 from nn.regularization.Ridge import Ridge
 

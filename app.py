@@ -282,4 +282,6 @@ print(report)
 with open(SAVING_DIR/'report.txt', 'w') as f:
     f.write(report)
 
+f.close()
+
 exit(0)
