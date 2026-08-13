@@ -1,5 +1,5 @@
 from matplotlib import pyplot as plt
-from Monitor.PerLayer import PerLayer
+from Visualizer.PerLayer import PerLayer
 from Visualizer.metrics.MetricsChart import MetricsChart
 
 class PerLayerMetricsChart(MetricsChart, PerLayer):

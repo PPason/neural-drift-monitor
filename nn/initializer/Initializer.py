@@ -1,6 +1,6 @@
-from abc import abstractmethod
+from abc import abstractmethod, ABC
 
-class Initializer:
+class Initializer(ABC):
 
     def __init__(self):
         self.name = ''

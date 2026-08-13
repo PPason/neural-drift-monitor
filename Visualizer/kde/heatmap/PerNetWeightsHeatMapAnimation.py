@@ -1,6 +1,6 @@
 from matplotlib import pyplot as plt
 from matplotlib.animation import FuncAnimation
-from Monitor.PerNet import PerNet
+from Visualizer.PerNet import PerNet
 from Visualizer.kde.heatmap.WeightsHeatMapAnimation import WeightsHeatMapAnimation
 
 class PerNetWeightsHeatMapAnimation(WeightsHeatMapAnimation, PerNet):

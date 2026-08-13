@@ -1,5 +1,5 @@
 from matplotlib import pyplot as plt
-from Monitor.PerNet import PerNet
+from Visualizer.PerNet import PerNet
 from Visualizer.metrics.MetricsChart import MetricsChart
 
 class PerNetMetricsChart(MetricsChart, PerNet):

@@ -8,7 +8,7 @@ class EMADetector(Detector):
 
     def detect(self, velocity, ema_velocity):
         for i in range(len(velocity)):
-            if i is None:
+            if velocity[i] is None:
                 self.nones += 1
             else:
                 break

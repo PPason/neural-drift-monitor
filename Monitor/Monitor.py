@@ -1,6 +1,6 @@
 import numpy as np
-from Monitor.PerLayer import PerLayer
-from Monitor.PerNet import PerNet
+from Visualizer.PerLayer import PerLayer
+from Visualizer.PerNet import PerNet
 from Monitor.WeightsHistory import WeightsHistory
 from Quantifier.Quantifier import Quantifier
 from Visualizer.direction_trajectory.DirectionTrajectoryChart import DirectionTrajectoryChart
@@ -87,18 +87,18 @@ class Monitor:
         if not self._inited:
             return None
 
-        pca_net, var_net = self.quantifier.pca(self.weights_history.history_normalized_net)
+        pca_net, var_net = self.quantifier.pca(self.weights_history.history_net)
         pca_layers, var_layers = [], []
 
-        pca_net_diff, var_net_diff = self.quantifier.pca(np.diff(self.weights_history.history_normalized_net, axis=0))
+        pca_net_diff, var_net_diff = self.quantifier.pca(np.diff(self.weights_history.history_net, axis=0))
         pca_layers_diff, var_layers_diff = [], []
 
         for n_layer in range(self.weights_history.n_layers):
-            pca, var = self.quantifier.pca(self.weights_history.history_layers[n_layer])
+            pca, var = self.quantifier.pca(self.weights_history.history_layer[n_layer])
             pca_layers.append(pca)
             var_layers.append(var)
 
-            pca_diff, var_diff = self.quantifier.pca(np.diff(self.weights_history.history_layers[n_layer], axis=0))
+            pca_diff, var_diff = self.quantifier.pca(np.diff(self.weights_history.history_layer[n_layer], axis=0))
             pca_layers_diff.append(pca_diff)
             var_layers_diff.append(var_diff)
 
@@ -124,7 +124,7 @@ class Monitor:
                     coordinatess = []
 
                     for n_layer in range(self.weights_history.n_layers):
-                        density, used_kernel_bandwidth, coordinates = self.quantifier.kde(self.quantifier.history.history_pca_layers[n_layer], kernel_bandwidths[n_layer])
+                        density, used_kernel_bandwidth, coordinates = self.quantifier.kde(self.quantifier.history.history_pca_layer[n_layer], kernel_bandwidths[n_layer])
                         densities.append(density)
                         used_kernel_bandwidths.append(used_kernel_bandwidth)
                         coordinatess.append(coordinates)
@@ -137,7 +137,7 @@ class Monitor:
                     chart.loss = self.mlp_losses
 
                 if isinstance(chart, PerLayer):
-                    chart.add_weights([self.quantifier.history.history_pca_layers, self.quantifier.history.pca_variance_layers])
+                    chart.add_weights([self.quantifier.history.history_pca_layer, self.quantifier.history.pca_variance_layer])
                     chart.loss = self.mlp_losses
 
             if isinstance(chart, DirectionTrajectoryChart):
@@ -145,7 +145,7 @@ class Monitor:
                     chart.add_weights([self.quantifier.history.history_diff_pca_net, self.quantifier.history.pca_variance_diff_net])
 
                 if isinstance(chart, PerLayer):
-                    chart.add_weights([self.quantifier.history.history_diff_pca_layers, self.quantifier.history.pca_variance_diff_layers])
+                    chart.add_weights([self.quantifier.history.history_diff_pca_layer, self.quantifier.history.pca_variance_diff_layer])
 
             chart.plot()
 
@@ -176,8 +176,8 @@ class Monitor:
                     min_maxes = []
 
                     for n_layer in range(self.weights_history.n_layers):
-                        x_min, x_max = self.quantifier.history.history_pca_layers[n_layer][:, 0].min() - 1, self.quantifier.history.history_pca_layers[n_layer][:, 0].max() + 1
-                        y_min, y_max = self.quantifier.history.history_pca_layers[n_layer][:, 1].min() - 1, self.quantifier.history.history_pca_layers[n_layer][:, 1].max() + 1
+                        x_min, x_max = self.quantifier.history.history_pca_layer[n_layer][:, 0].min() - 1, self.quantifier.history.history_pca_layer[n_layer][:, 0].max() + 1
+                        y_min, y_max = self.quantifier.history.history_pca_layer[n_layer][:, 1].min() - 1, self.quantifier.history.history_pca_layer[n_layer][:, 1].max() + 1
 
                         min_maxes.append([x_min, x_max, y_min, y_max])
 
@@ -185,14 +185,14 @@ class Monitor:
                     used_kernel_bandwidths = []
 
                     for n_layer in range(self.weights_history.n_layers):
-                        _, used_kernel_bandwidth, _ = self.quantifier.kde(self.quantifier.history.history_pca_layers[n_layer], kernel_bandwidths[n_layer], min_maxes[n_layer])
+                        _, used_kernel_bandwidth, _ = self.quantifier.kde(self.quantifier.history.history_pca_layer[n_layer], kernel_bandwidths[n_layer], min_maxes[n_layer])
                         used_kernel_bandwidths.append(used_kernel_bandwidth)
 
                     for n_layer in range(self.weights_history.n_layers):
                         dens = []
 
                         for i in range(int(len(self.quantifier.history.history_pca_net) / window_size)):
-                            density, _, _ = self.quantifier.kde(self.quantifier.history.history_pca_layers[n_layer][i*window_size:(i+1)*window_size, :], used_kernel_bandwidths[n_layer], min_maxes[n_layer])
+                            density, _, _ = self.quantifier.kde(self.quantifier.history.history_pca_layer[n_layer][i * window_size:(i + 1) * window_size, :], used_kernel_bandwidths[n_layer], min_maxes[n_layer])
 
                             dens.append(density)
 

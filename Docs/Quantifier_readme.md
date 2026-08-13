@@ -207,18 +207,18 @@ def plot(self):
     if not self._inited:
         return None
 
-    pca_net, var_net = self.quantifier.pca(self.weights_history.history_normalized_net)
+    pca_net, var_net = self.quantifier.pca(self.weights_history.history_net)
     pca_layers, var_layers = [], []
 
-    pca_net_diff, var_net_diff = self.quantifier.pca(np.diff(self.weights_history.history_normalized_net, axis=0))
+    pca_net_diff, var_net_diff = self.quantifier.pca(np.diff(self.weights_history.history_net, axis=0))
     pca_layers_diff, var_layers_diff = [], []
 
     for n_layer in range(self.weights_history.n_layers):
-        pca, var = self.quantifier.pca(self.weights_history.history_layers[n_layer])
+        pca, var = self.quantifier.pca(self.weights_history.history_layer[n_layer])
         pca_layers.append(pca)
         var_layers.append(var)
 
-        pca_diff, var_diff = self.quantifier.pca(np.diff(self.weights_history.history_layers[n_layer], axis=0))
+        pca_diff, var_diff = self.quantifier.pca(np.diff(self.weights_history.history_layer[n_layer], axis=0))
         pca_layers_diff.append(pca_diff)
         var_layers_diff.append(var_diff)
 
@@ -227,22 +227,20 @@ def plot(self):
 
     self.quantifier.history.put_pca_diff_net(pca_net_diff, var_net_diff)
     self.quantifier.history.put_pca_diff_layer(pca_layers_diff, var_layers_diff)
-
-...
 ```
 
 Quantifier history stores them as attributes:
 
 ```python
-self.history_pca_layers = ...
+self.history_pca_layer = ...
 self.history_pca_net = ...
 
 self.history_diff_pca_net = ...
-self.history_diff_pca_layers = ...
+self.history_diff_pca_layer = ...
 
-self.pca_variance_layers = ...
+self.pca_variance_layer = ...
 self.pca_variance_net = ...
 
-self.pca_variance_diff_layers = ...
+self.pca_variance_diff_layer = ...
 self.pca_variance_diff_net = ...
 ```

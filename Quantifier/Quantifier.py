@@ -38,7 +38,7 @@ class Quantifier:
     def angle_layers(self, n_chunks, window_size):
         angles = []
 
-        for layer in self.history.history_pca_layers:
+        for layer in self.history.history_pca_layer:
             angl = []
 
             max_index = len(layer)
@@ -86,7 +86,7 @@ class Quantifier:
     def distance_layers(self, n_chunks, window_size):
         distances = []
 
-        for layer in self.history.history_pca_layers:
+        for layer in self.history.history_pca_layer:
             dist = []
 
             max_index = len(layer)

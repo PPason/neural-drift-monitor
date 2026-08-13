@@ -1,6 +1,6 @@
 from matplotlib import pyplot as plt
 from matplotlib.animation import FuncAnimation
-from Monitor.PerLayer import PerLayer
+from Visualizer.PerLayer import PerLayer
 from Visualizer.kde.heatmap.WeightsHeatMapAnimation import WeightsHeatMapAnimation
 
 class PerLayerWeightsHeatMapAnimation(WeightsHeatMapAnimation, PerLayer):

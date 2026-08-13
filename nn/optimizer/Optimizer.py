@@ -1,7 +1,7 @@
 import copy
-from abc import abstractmethod
+from abc import abstractmethod, ABC
 
-class Optimizer:
+class Optimizer(ABC):
 
     def __init__(self, learning_rate):
         self.learning_rate = learning_rate

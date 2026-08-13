@@ -1,7 +1,7 @@
 import copy
 import numpy as np
 from matplotlib import pyplot as plt
-from Monitor.PerNet import PerNet
+from Visualizer.PerNet import PerNet
 from Visualizer.trajectory.TrajectoryChart import TrajectoryChart
 
 class PerNetTrajectoryChart(TrajectoryChart, PerNet):

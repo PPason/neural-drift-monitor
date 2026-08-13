@@ -1,6 +1,6 @@
 import copy
 from matplotlib import pyplot as plt
-from Monitor.PerLayer import PerLayer
+from Visualizer.PerLayer import PerLayer
 from Visualizer.direction_trajectory.DirectionTrajectoryChart import DirectionTrajectoryChart
 
 class PerLayerDirectionTrajectoryChart(DirectionTrajectoryChart, PerLayer):

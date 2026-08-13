@@ -51,17 +51,8 @@ def add_weights(self, weights):
     self.weights_history.put_layer(weights)
     self.weights_history.put_flattened_net(flattened_weights)
 
-    for chart in self.charts:
-        if isinstance(chart, WeightsHistoryDemanding):
-            continue
-
-        if isinstance(chart, PerLayer):
-            chart.add_weights(weights)
-        if isinstance(chart, PerNet):
-            chart.add_weights(flattened_weights)
-
-    self.per_net_analyzer.analyze(weights)
-    self.per_layer_analyzer.analyze(flattened_weights)
+    self.per_net_analyzer.analyze(flattened_weights)
+    self.per_layer_analyzer.analyze(weights)
 ```
 
 Another important method is plot. It is essential to visualizations and

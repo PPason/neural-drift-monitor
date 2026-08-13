@@ -1,6 +1,6 @@
-from abc import abstractmethod
+from abc import abstractmethod, ABC
 
-class ChunkNormalization:
+class ChunkNormalization(ABC):
 
     def __init__(self):
         self.mean = None

@@ -1,6 +1,6 @@
-from abc import abstractmethod
+from abc import abstractmethod, ABC
 
-class Analyzer:
+class Analyzer(ABC):
 
     def __init__(self, delta_t=1):
         self.delta_t = delta_t

@@ -1,8 +1,7 @@
-from Monitor.PerNet import PerNet
 from Analyzer.analyzer.Analyzer import Analyzer
 from Analyzer.analyzer.Layer import Layer
 
-class PerNetAnalyzer(Analyzer, PerNet):
+class PerNetAnalyzer(Analyzer):
 
     def __init__(self, delta_t=1):
         super().__init__(delta_t)

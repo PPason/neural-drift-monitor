@@ -1,7 +1,7 @@
-from abc import abstractmethod
+from abc import abstractmethod, ABC
 import numpy as np
 
-class Detector:
+class Detector(ABC):
 
     def __init__(self, threshold, min_length, grace_period, detection_moment):
         self.threshold = threshold

@@ -1,9 +1,8 @@
 import numpy as np
-from Monitor.PerLayer import PerLayer
 from Analyzer.analyzer.Analyzer import Analyzer
 from Analyzer.analyzer.Layer import Layer
 
-class PerLayerAnalyzer(Analyzer, PerLayer):
+class PerLayerAnalyzer(Analyzer):
 
     def __init__(self, delta_t=1):
         super().__init__(delta_t)

@@ -1,6 +1,6 @@
-from abc import abstractmethod
+from abc import abstractmethod, ABC
 
-class LossFunction:
+class LossFunction(ABC):
 
     def __init__(self):
         self.name = ''

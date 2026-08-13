@@ -1,6 +1,6 @@
 import copy
 from matplotlib import pyplot as plt
-from Monitor.PerNet import PerNet
+from Visualizer.PerNet import PerNet
 from Visualizer.direction_trajectory.DirectionTrajectoryChart import DirectionTrajectoryChart
 
 class PerNetDirectionTrajectoryChart(DirectionTrajectoryChart, PerNet):

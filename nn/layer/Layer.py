@@ -1,6 +1,6 @@
-from abc import abstractmethod
+from abc import abstractmethod, ABC
 
-class Layer:
+class Layer(ABC):
     def __init__(self, activation_function, optimizer):
         self.activation_function = activation_function
         self.weights = None
