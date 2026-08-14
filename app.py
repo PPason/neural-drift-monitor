@@ -271,7 +271,7 @@ report += f"{first_line}\n"
 line = "  Net     |"
 
 for region in detected_regions:
-    line += f"   {np.max(monitor.per_net_analyzer.get_metrics()["velocity"][region[0]:region[-1]]):.3f}   |"
+    line += f"   {np.max(monitor.per_net_analyzer.get_metrics()["velocity"][region[0]:region[-1] + 1]):.3f}   |"
 
 report += f"{line}"
 

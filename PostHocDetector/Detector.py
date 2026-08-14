@@ -38,7 +38,7 @@ class Detector(ABC):
             start = regions[i][0]
             end = regions[i][-1]
 
-            if end - start >= self.min_length:
+            if end - start + 1 >= self.min_length:
                 start_end_regions.append((start, end))
 
                 if self.detection_moment == "start":

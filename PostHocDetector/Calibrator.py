@@ -138,6 +138,6 @@ class Calibrator:
             start = regions[i][0]
             end = regions[i][-1]
 
-            regions_lengths.append(end - start)
+            regions_lengths.append(end - start + 1)
 
         return np.percentile(regions_lengths, percentile)
