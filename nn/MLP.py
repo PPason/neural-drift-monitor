@@ -102,11 +102,6 @@ class MLP:
 
         return biases
 
-    def set_params(self, weights, biases):
-        for i, layer in enumerate(self.layers):
-            layer.weights = weights[i]
-            layer.biases = biases[i]
-
     def _one_hot_encoding(self, y):
         y = np.array(y, dtype=int)
         out = np.zeros((y.shape[0], self.n_classes))
@@ -153,7 +148,6 @@ class MLP:
 
                 for layer in self.layers:
                     layer.optimizer.apply_regularization(self.regularization, layer)
-                    layer.optimizer.clip(layer)
                     layer.optimize()
 
             self.losses.append(np.mean(batch_losses))
@@ -202,7 +196,6 @@ class MLP:
 
             for layer in self.layers:
                 layer.optimizer.apply_regularization(self.regularization, layer)
-                layer.optimizer.clip(layer)
                 layer.optimize()
 
         self.losses.append(np.mean(batch_losses))

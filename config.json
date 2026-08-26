@@ -6,9 +6,7 @@
             "name": "adam",
             "lr": 0.001,
             "beta1": 0.9,
-            "beta2": 0.999,
-            "clip_threshold": 1.0,
-            "wd": null
+            "beta2": 0.999
         },
          "regularization":{
             "name": null,
@@ -27,7 +25,7 @@
         "normalization_method": null,
         "alpha": null,
         "random_state": null,
-        "n_drifts": 2,
+        "n_drifts": 3,
         "concept_sigmoid_spacing": 999,
         "incremental": false,
         "n_chunks": 500,
@@ -40,9 +38,7 @@
                 "show": true,
                 "cut_first_n_chunks": 0,
                 "per_net": true,
-                "per_layer": true,
-                "filter": null,
-                "filter_attribute": null
+                "per_layer": true
             },
             "trajectory":{
                  "show": true,
@@ -51,6 +47,13 @@
                  "per_net": true,
                  "per_layer": true,
                  "type": "2d"
+            },
+            "direction_trajectory":{
+                 "show": true,
+                 "cut_first_n_chunks": 0,
+                 "every_nth": 1,
+                 "per_net": true,
+                 "per_layer": true
             },
             "heatmap":{
                  "show": true,
@@ -61,9 +64,7 @@
             },
             "loss":{
                 "show": true,
-                "cut_first_n_chunks": 0,
-                "filter": null,
-                "filter_attribute": null
+                "cut_first_n_chunks": 0
             }
         },
         "animations":{

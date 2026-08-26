@@ -1,5 +1,5 @@
 from matplotlib import pyplot as plt
-from Monitor.PerNet import PerNet
+from Visualizer.PerNet import PerNet
 from Visualizer.kde.heatmap.WeightsHeatmapChart import WeightsHeatMapChart
 
 class PerNetWeightsHeatMapChart(WeightsHeatMapChart, PerNet):

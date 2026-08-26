@@ -20,12 +20,12 @@
 - threshold = decides to which class $y_{pred}$ is assigned (in case of binary classification), default = 0.5
 - random_state = seed for initializers, default = None
 - n_classes = use only in data streams and with softmax, amount of classes, default = 2
-- batch_size = size of batch (in case of mini-batches), default = 64
+- batch_size = size of batch (in case of mini-batches), default = 200
 in stream should be set as this parameter
 
 ### Activation Functions
 
-```pyhton
+```python
 activation = ReLU()
 activation = LeakyReLU(alpha=0.01)
 activation = Tanh()
@@ -33,9 +33,12 @@ activation = Sigmoid()
 activation = Softplus()
 activation = Linear()
 ```
+
+More here: [Activations](MLP/Activations_readme.md)
+
 ### Initializers
 
-```pyhton
+```python
 initializer = He()
 initializer = Xavier()
 ```
@@ -53,11 +56,12 @@ loss = SoftmaxCrossEntropy()
 ### Optimizers
 
 ```python
-optimizer = Adam(learning_rate=0.001, momentum_coefficient_1=0.9, momentum_coefficient_2=0.999, clip_threshold=1)
-optimizer = AdamW(learning_rate=0.001, momentum_coefficient_1=0.9, momentum_coefficient_2=0.999, weight_decay=0.001, clip_threshold=1)
-optimizer = GradientDescent(learning_rate=0.001, clip_threshold=1)
-optimizer = GradientDescentMomentum(learning_rate=0.001, momentum_coefficient=0.9, clip_threshold=1)
+optimizer = Adam(learning_rate=0.001, momentum_coefficient_1=0.9, momentum_coefficient_2=0.999)
+optimizer = GradientDescent(learning_rate=0.001)
+optimizer = GradientDescentMomentum(learning_rate=0.001, momentum_coefficient=0.9)
 ```
+
+More here: [Optimizers](MLP/Optimizers_readme.md)
 
 ### Regularizations
 
@@ -66,8 +70,7 @@ regularization = Ridge(l=0.001)
 regularization = Lasso(l=0.001)
 ```
 
-`IMPORTANT:` In case of AdamW use weight_decay parameter. You can still set Lasso or Ridge but it would
-do exactly nothing.
+More here: [Regularizations](MLP/Regularization_readme.md)
 
 ### Getters
 
@@ -110,11 +113,11 @@ weights[1] = weights of second layer
 ...
 ```
 
-#### Errors
+#### Loss
 
-To get them use .errors. This will return list of errors of each iteration/batch (depends of fit() or partial_fit())
+To get them use .losses. This will return list of errors of each iteration/batch (depends of fit() or partial_fit())
 
-```pyhton
+```python
 mlp = MLP()
 
 ...
@@ -126,7 +129,7 @@ errors = mlp.errors
 
 ### Binary classification
 
-```pyhton
+```python
 mlp = MLP()
 
 mlp.add_optimizer(GradientDescentMomentum())
@@ -141,7 +144,7 @@ mlp.add_layer(1, Sigmoid(), Xavier())
 
 You can also do
 
-```pyhton
+```python
 mlp = MLP()
 
 mlp.add_optimizer(GradientDescentMomentum())
@@ -159,7 +162,7 @@ SoftmaxCrossEntropy() is softmax connected with cross entropy. As
 activation function in last layer use Linear() and set amount of 
 neurons to amount of classes.
 
-```pyhton
+```python
 mlp = MLP()
 
 mlp.add_optimizer(GradientDescentMomentum())

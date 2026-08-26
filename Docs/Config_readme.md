@@ -16,25 +16,23 @@
 
 ## Requirements
 
-### model
+### Model
 
 - random_state - Positive integer. if null then randomized.
 - batch_size - positive integer.
 
 optimizer:
-- name - "adam", "adamw", "gd", "gdm".
+- name - "adam", "gd", "gdm".
 - lr - positive float.
 - beta1 - positive float.
-- beta 2 - positive float. Obligatory when adam or adamw is chosen.
+- beta 2 - positive float. Obligatory when adam is chosen.
 - clip_threshold - positive float.
-- wd - positive float. Obligatory when adamw is chosen.
 
 regularization:
 - name - "l1", "l2".
 - lambda - positive float.
 
-If you don't want regularization, use null for both (name and lambda). When using
-adamw it set wd instead.
+If you don't want regularization, use null for both (name and lambda).
 
 layers:
 - n_neurons - positive integer.
@@ -43,7 +41,7 @@ layers:
 
 Last layer will be set accordingly to stream properties (number of classes).
 
-### stream
+### Stream
 
 - path - path to .csv stream. If null then synthetic stream will be generated.
 - normalization_method - "ema", "first_chunk". If you don't want normalization set it to null.
@@ -53,11 +51,12 @@ Last layer will be set accordingly to stream properties (number of classes).
 - incremental - boolean,
 - concept_sigmoid_spacing - positive integer.
 - chunk_size - positive integer.
+- random_state - Positive integer. if null then randomized.
 
 n_drifts, n_chunks, concept_sigmoid_spacing and chunk_size are obligatory when
 path is null. When path is not null these are ignored (but chunk_size is still required).
 
-### report
+### Report
 
 - delta_t - positive integer.
 - show - boolean.
@@ -66,7 +65,9 @@ path is null. When path is not null these are ignored (but chunk_size is still r
 - per_layer - boolean.
 - filter - "gaussian", "median", or null if you don't want it.
 - filter_attribute - positive float. In case of gaussian - sigma, and median - size.
-- kernel_bandwidth - positive float or "auto".
+- kernel_bandwidth - positive float, "silverman" or "scott".
+- kernel_bandwidth_layers - positive float, "silverman" or "scott". Use list 
+with elements amount equal to layers amount.
 - window_size - amount of chunks to perform kde on.
 
 #### detector
@@ -74,7 +75,11 @@ path is null. When path is not null these are ignored (but chunk_size is still r
 - threshold - positive float (or "auto),
 - min_length - non-negative integer (or "auto),
 - grace_period - non-negative integer,
-- detection_moment - "start" or "middle".
+- detection_moment - "start", "middle" or "max".
+
+### quantifier
+- window_size_magnitude - positive integer
+- window_size_angle - positive integer
 
 You can set threshold="auto" and min_length="auto" to get those numbers
 automatically (they are architecture specific).
@@ -87,12 +92,11 @@ automatically (they are architecture specific).
         "random_state": null,
         "batch_size": 200,
         "optimizer":{
-            "name": "adamw",
+            "name": "adam",
             "lr": 0.001,
             "beta1": 0.9,
             "beta2": 0.999,
-            "clip_threshold": 1.0,
-            "wd": 0.001
+            "clip_threshold": 1.0
         },
          "regularization":{
             "name": null,
@@ -103,11 +107,6 @@ automatically (they are architecture specific).
                 "n_neurons": 100,
                 "activation": "relu",
                 "initializer": "he"
-            },
-            {
-                "n_neurons": 100,
-                "activation": "relu",
-                "initializer": "he"
             }
         ]
     },
@@ -115,10 +114,11 @@ automatically (they are architecture specific).
         "path": null,
         "normalization_method": null,
         "alpha": null,
-        "n_drifts": 6,
+        "random_state": null,
+        "n_drifts": 3,
         "concept_sigmoid_spacing": 999,
         "incremental": false,
-        "n_chunks": 1000,
+        "n_chunks": 500,
         "chunk_size": 200
     },
     "report":{
@@ -135,12 +135,22 @@ automatically (they are architecture specific).
             "trajectory":{
                  "show": true,
                  "cut_first_n_chunks": 0,
+                 "every_nth": 1,
+                 "per_net": true,
+                 "per_layer": true,
+                 "type": "2d"
+            },
+            "direction_trajectory":{
+                 "show": true,
+                 "cut_first_n_chunks": 0,
+                 "every_nth": 1,
                  "per_net": true,
                  "per_layer": true
             },
             "heatmap":{
                  "show": true,
-                 "kernel_bandwidth": "auto",
+                 "kernel_bandwidth": "silverman",
+                 "kernel_bandwidth_layers": ["silverman", "silverman"],
                  "per_net": true,
                  "per_layer": true
             },
@@ -154,18 +164,23 @@ automatically (they are architecture specific).
         "animations":{
             "heatmap":{
                  "show": true,
-                 "kernel_bandwidth": "auto",
-                 "window_size": 100,
+                 "kernel_bandwidth": "silverman",
+                 "kernel_bandwidth_layers": ["silverman", "silverman"],
+                 "window_size": 50,
                  "per_net": true,
                  "per_layer": true
             }
         },
         "detector":{
-            "type": "velocity",
-            "threshold": 0.0362863682505776,
-            "min_length": 10,
-            "grace_period": 50,
-            "detection_moment": "start"
+            "type": "ema",
+            "threshold": 0.0,
+            "min_length": 17,
+            "grace_period": 0,
+            "detection_moment": "max"
+        },
+        "quantifier":{
+            "window_size_magnitude": 50,
+            "window_size_angle": 50
         }
     }
 }

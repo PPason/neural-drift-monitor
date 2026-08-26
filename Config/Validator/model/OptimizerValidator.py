@@ -1,16 +1,15 @@
 class OptimizerValidator:
 
     def __init__(self):
-        self.available_names = ["adam", "adamw", "gd", "gdm"]
-        self.beta2_requiring = ["adam", "adamw"]
-        self.wd_requiring = ["adamw"]
+        self.available_names = ["adam", "gd", "gdm"]
+        self.beta2_requiring = ["adam"]
 
     def _validate_name(self, name):
         if name is None:
             raise ValueError("name can't be None")
 
         if name not in self.available_names:
-            raise ValueError("Invalid optimizer name, use adam, adamw, gd, gdm")
+            raise ValueError("Invalid optimizer name, use adam, gd, gdm")
 
         if not isinstance(name, str):
             raise TypeError("name must be a string")
@@ -53,30 +52,6 @@ class OptimizerValidator:
 
         return True
 
-    def _validate_wd(self, wd):
-        if wd is None:
-            raise ValueError("wd can't be None")
-
-        if not isinstance(wd, float):
-            raise TypeError(f"wd must be a float")
-
-        if wd <= 0:
-            raise ValueError(f"wd must be positive")
-
-        return True
-
-    def _validate_clip_threshold(self, clip_threshold):
-        if clip_threshold is None:
-            raise ValueError("clip_threshold can't be None")
-
-        if not isinstance(clip_threshold, float):
-            raise TypeError(f"clip_threshold must be a float")
-
-        if clip_threshold < 0:
-            raise ValueError(f"clip_threshold must non-negative")
-
-        return True
-
     def validate_optimizer(self, optimizer_config):
         try:
             name = optimizer_config["name"]
@@ -108,33 +83,12 @@ class OptimizerValidator:
         except TypeError as e:
             raise TypeError(str(e))
 
-        try:
-            clip_threshold = optimizer_config["clip_threshold"]
-            self._validate_clip_threshold(clip_threshold)
-        except KeyError:
-            raise KeyError("clip_threshold field in optimizer config not found")
-        except ValueError as e:
-            raise ValueError(str(e))
-        except TypeError as e:
-            raise TypeError(str(e))
-
         if name in self.beta2_requiring:
             try:
                 beta2 = optimizer_config["beta2"]
                 self._validate_beta2(beta2)
             except KeyError:
                 raise KeyError("beta2 field in optimizer config not found")
-            except ValueError as e:
-                raise ValueError(str(e))
-            except TypeError as e:
-                raise TypeError(str(e))
-
-        if name in self.wd_requiring:
-            try:
-                wd = optimizer_config["wd"]
-                self._validate_wd(wd)
-            except KeyError:
-                raise KeyError("wd field in optimizer config not found")
             except ValueError as e:
                 raise ValueError(str(e))
             except TypeError as e:

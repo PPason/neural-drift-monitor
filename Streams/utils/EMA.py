@@ -19,4 +19,6 @@ class EMA(ChunkNormalization):
         self.mean = self.alpha * np.mean(X_chunk, axis=0) + (1 - self.alpha) * self.previous_chunk_mean
         self.std = self.alpha * np.std(X_chunk, axis=0) + (1 - self.alpha) * self.previous_chunk_std
 
+        self.std[self.std == 0] = 1
+
         return (X_chunk - self.mean)/self.std

@@ -7,7 +7,7 @@ class Ridge(Regularization):
         self.name = 'Ridge'
 
     def value(self, weights):
-        return self.l * np.sum(weights**2)
+        return self.l * 0.5 * np.sum(weights**2)
 
     def backward(self, weights):
-        return 2 * self.l * weights
+        return self.l * weights

@@ -17,17 +17,17 @@ class Quantifier:
             start = max(0, n_chunk - window_size)
             end = min(max_index, n_chunk + window_size)
 
-            direction1 = self.history.history_pca_net[start:n_chunk] - self.history.history_pca_net[start-1:n_chunk-1 :]
-            direction2 = self.history.history_pca_net[n_chunk:end, :] - self.history.history_pca_net[n_chunk-1:end-1, :]
+            directions1 = self.history.history_diff_pca_net[start:n_chunk]
+            directions2 = self.history.history_diff_pca_net[n_chunk:end, :]
 
-            avg_direction1 = np.mean(direction1, axis=0)
-            avg_direction2 = np.mean(direction2, axis=0)
+            avg_directions1 = np.mean(directions1, axis=0)
+            avg_directions2 = np.mean(directions2, axis=0)
 
-            dir1 = avg_direction1/np.linalg.norm(avg_direction1)
-            dir2 = avg_direction2/np.linalg.norm(avg_direction2)
+            direction1 = avg_directions1/np.linalg.norm(avg_directions1)
+            direction2 = avg_directions2/np.linalg.norm(avg_directions2)
 
-            cross = dir1[0] * dir2[1] - dir1[1] * dir2[0]
-            dot = np.dot(dir1, dir2)
+            cross = direction1[0] * direction2[1] - direction1[1] * direction2[0]
+            dot = np.dot(direction1, direction2)
 
             angle = np.arctan2(cross, dot)
 
@@ -38,7 +38,7 @@ class Quantifier:
     def angle_layers(self, n_chunks, window_size):
         angles = []
 
-        for layer in self.history.history_pca_layers:
+        for layer in self.history.history_pca_layer:
             angl = []
 
             max_index = len(layer)
@@ -47,17 +47,17 @@ class Quantifier:
                 start = max(0, n_chunk - window_size)
                 end = min(max_index, n_chunk + window_size)
 
-                direction1 = layer[start:n_chunk] - layer[start - 1:n_chunk - 1:]
-                direction2 = layer[n_chunk:end, :] - layer[n_chunk - 1:end - 1, :]
+                directions1 = layer[start:n_chunk] - layer[start - 1:n_chunk - 1:]
+                directions2 = layer[n_chunk:end, :] - layer[n_chunk - 1:end - 1, :]
 
-                avg_direction1 = np.mean(direction1, axis=0)
-                avg_direction2 = np.mean(direction2, axis=0)
+                avg_directions1 = np.mean(directions1, axis=0)
+                avg_directions2 = np.mean(directions2, axis=0)
 
-                dir1 = avg_direction1 / np.linalg.norm(avg_direction1)
-                dir2 = avg_direction2 / np.linalg.norm(avg_direction2)
+                direction1 = avg_directions1 / np.linalg.norm(avg_directions1)
+                direction2 = avg_directions2 / np.linalg.norm(avg_directions2)
 
-                cross = dir1[0] * dir2[1] - dir1[1] * dir2[0]
-                dot = np.dot(dir1, dir2)
+                cross = direction1[0] * direction2[1] - direction1[1] * direction2[0]
+                dot = np.dot(direction1, direction2)
 
                 angle = np.arctan2(cross, dot)
 
@@ -86,7 +86,7 @@ class Quantifier:
     def distance_layers(self, n_chunks, window_size):
         distances = []
 
-        for layer in self.history.history_pca_layers:
+        for layer in self.history.history_pca_layer:
             dist = []
 
             max_index = len(layer)

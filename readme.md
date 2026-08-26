@@ -1,16 +1,16 @@
 # How to use?
 
--> [MLP](docs/MLP_readme.md)
+-> [MLP](Docs/MLP_readme.md)
 
--> [Visualizations](docs/Visualizations_readme.md)
+-> [Visualizations](Docs/Visualizations_readme.md)
 
--> [Metrics](docs/Metrics_readme.md)
+-> [Metrics](Docs/Metrics_readme.md)
 
--> [Monitor](docs/Monitor_readme.md)
+-> [Monitor](Docs/Monitor_readme.md)
 
--> [Config](docs/Config_readme.md)
+-> [Config](Docs/Config_readme.md)
 
--> [Detector](docs/Detector_readme.md)
+-> [Detector](Docs/Detector_readme.md)
 
 # Packages
 
@@ -21,12 +21,12 @@ pip install -r requirements.txt
 # Use case
 
 - See config.json
-- Read [Config](docs/Config_readme.md)
+- Read [Config](Docs/Config_readme.md)
 - Run app.py
 
 # Use case (in code)
 
-```pyhton
+```python
 # imports
 
 n_chunks = 500
@@ -48,6 +48,8 @@ charts = [PerNetMetricsChart(),
           PerLayerMetricsChart(),
           PerNetTrajectoryChart(),
           PerLayerTrajectoryChart(),
+          PerNetDirectionTrajectoryChart(),
+          PerLayerDirectionTrajectoryChart(),
           PerNetWeightsHeatMapChart(kernel_bandwidth="silverman"), # you can also use float number or 'scott'
           PerLayerWeightsHeatMapChart(kernel_bandwidth=["silverman", "silverman"])]
 
@@ -67,9 +69,9 @@ monitor.mlp_losses = mlp.losses
 monitor.plot()
 
 detector = EMADetector(threshold=0.0, min_length=17)
-detected_regions = detector.detect(monitor.analyzers[0].get_metrics()["velocity"], monitor.analyzers[0].get_metrics()["ema_velocity"])
+detected_regions = detector.detect(monitor.per_net_analyzer.get_metrics()["velocity"], monitor.per_net_analyzer.get_metrics()["ema_velocity"])
 
-signal = np.array(monitor.analyzers[0].get_metrics()["velocity"]) - np.array(monitor.analyzers[0].get_metrics()["ema_velocity"])
+signal = np.array(monitor.per_net_analyzer.get_metrics()["velocity"]) - np.array(monitor.per_net_analyzer.get_metrics()["ema_velocity"])
 
 detection_chart = DetectionChart(signal=signal, threshold=0.0, detector="ema", detections=deteced_regions)
 detection_chart.plot()

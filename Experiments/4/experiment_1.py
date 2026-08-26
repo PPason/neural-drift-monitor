@@ -65,10 +65,10 @@ for optimizer in optimizers:
             mlp.partial_fit(X_chunk, y_chunk, [0, 1])
             monitor.add_weights(copy.deepcopy(mlp.weights))
 
-        weights_net = monitor.weights_history.history_normalized_net
+        weights_net = monitor.weights_history.history_net
         diff_net = np.diff(weights_net, axis=0)
 
-        weights_layers = monitor.weights_history.history_layers
+        weights_layers = monitor.weights_history.history_layer
         weights_layer0 = weights_layers[0]
         weights_layer1 = weights_layers[1]
 

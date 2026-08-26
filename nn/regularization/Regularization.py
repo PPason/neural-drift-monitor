@@ -1,7 +1,7 @@
 import copy
-from abc import abstractmethod
+from abc import abstractmethod, ABC
 
-class Regularization:
+class Regularization(ABC):
     def __init__(self, l):
         self.l = l
         self.name = ''

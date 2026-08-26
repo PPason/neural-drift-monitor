@@ -1,6 +1,5 @@
 import copy
 import numpy as np
-from matplotlib import pyplot as plt
 from Config.Loader.ConfigLoader import ConfigLoader
 from Config.Validator.ConfigValidator import ConfigValidator
 from pathlib import Path
@@ -95,14 +94,14 @@ detected_regions = None
 detection_chart = None
 
 if isinstance(detector, VelocityDetector):
-    velocity = monitor.analyzers[0].get_metrics()["velocity"]
+    velocity = monitor.per_net_analyzer.get_metrics()["velocity"]
 
     detected_regions = detector.detect(velocity)
     detection_chart = DetectionChart(signal=velocity, detections=detected_regions, threshold=detector.threshold, detector="velocity", save_chart=True)
 
 if isinstance(detector, EMADetector):
-    velocity = monitor.analyzers[0].get_metrics()["velocity"]
-    ema_velocity = monitor.analyzers[0].get_metrics()["ema_velocity"]
+    velocity = monitor.per_net_analyzer.get_metrics()["velocity"]
+    ema_velocity = monitor.per_net_analyzer.get_metrics()["ema_velocity"]
 
     detected_regions = detector.detect(velocity, ema_velocity)
     detection_chart = DetectionChart(signal=np.array(velocity) - np.array(ema_velocity), detections=detected_regions, threshold=detector.threshold, detector="ema" ,save_chart=True)
@@ -149,23 +148,16 @@ try:
 except AttributeError:
     pass
 
-report += f"clip threshold: {mlp.optimizer.clip_threshold}\n\n"
-
 report += "Loss function:\n"
 report += f"name: {mlp.loss_fn.name}\n\n"
 
 report += "Regularization:\n"
 
-if mlp.optimizer.name == "AdamW":
-    report += f"name: weight decay\n"
-    report += f"lambda: {mlp.optimizer.weight_decay}\n"
-
+if mlp.regularization.name == "Empty":
+    report += "No regularization\n"
 else:
-    if mlp.regularization.name == "Empty":
-        report += "No regularization\n"
-    else:
-        report += f"name: {mlp.regularization.name}\n"
-        report += f"lambda: {mlp.regularization.l}\n"
+    report += f"name: {mlp.regularization.name}\n"
+    report += f"lambda: {mlp.regularization.l}\n"
 
 report += "\n"
 
@@ -255,9 +247,6 @@ report += f"Window size: {angle_window_size}\n"
 first_line = "  Chunks  |"
 net_line = "  Net     |"
 
-print(angles_per_net)
-print(angles_per_layer)
-
 for i in range(n_detections):
     first_line += f"    {detector.detected_chunks[i]}    |"
     net_line += f"   {angles_per_net[i]:.3f}deg   |"
@@ -282,7 +271,7 @@ report += f"{first_line}\n"
 line = "  Net     |"
 
 for region in detected_regions:
-    line += f"   {np.max(monitor.analyzers[0].get_metrics()["velocity"][region[0]:region[-1]]):.3f}   |"
+    line += f"   {np.max(monitor.per_net_analyzer.get_metrics()["velocity"][region[0]:region[-1] + 1]):.3f}   |"
 
 report += f"{line}"
 
@@ -290,5 +279,7 @@ print(report)
 
 with open(SAVING_DIR/'report.txt', 'w') as f:
     f.write(report)
+
+f.close()
 
 exit(0)

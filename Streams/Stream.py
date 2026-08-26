@@ -1,9 +1,9 @@
-from abc import abstractmethod
+from abc import abstractmethod, ABC
 
-class Stream:
+class Stream(ABC):
 
     @abstractmethod
-    def get_n_classes(self):
+    def get_classes(self):
         pass
 
     @abstractmethod

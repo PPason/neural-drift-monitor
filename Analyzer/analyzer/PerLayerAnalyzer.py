@@ -1,9 +1,8 @@
 import numpy as np
-from Monitor.PerLayer import PerLayer
-from WeightsAnalyzer.analyzer.Analyzer import Analyzer
-from WeightsAnalyzer.analyzer.Layer import Layer
+from Analyzer.analyzer.Analyzer import Analyzer
+from Analyzer.analyzer.Layer import Layer
 
-class PerLayerAnalyzer(Analyzer, PerLayer):
+class PerLayerAnalyzer(Analyzer):
 
     def __init__(self, delta_t=1):
         super().__init__(delta_t)
@@ -33,20 +32,6 @@ class PerLayerAnalyzer(Analyzer, PerLayer):
     def _update_weights(self, weights):
         for (weight, layer) in zip(weights, self._layers):
             layer.update_weights(np.ravel(weight))
-
-    def get_delta_w_t(self):
-        return {layer.n_of_layer:
-            {
-                "delta_w_t": layer.delta_w_t
-            }
-            for layer in self._layers}
-
-    def get_delta_w_t_minus1(self):
-        return {layer.n_of_layer:
-            {
-                "delta_w_t_minus1": layer.delta_w_t_minus_1
-            }
-            for layer in self._layers}
 
     def get_metrics(self):
         return {layer.n_of_layer:

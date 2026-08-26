@@ -1,8 +1,7 @@
-from Monitor.PerNet import PerNet
-from WeightsAnalyzer.analyzer.Analyzer import Analyzer
-from WeightsAnalyzer.analyzer.Layer import Layer
+from Analyzer.analyzer.Analyzer import Analyzer
+from Analyzer.analyzer.Layer import Layer
 
-class PerNetAnalyzer(Analyzer, PerNet):
+class PerNetAnalyzer(Analyzer):
 
     def __init__(self, delta_t=1):
         super().__init__(delta_t)
@@ -19,16 +18,6 @@ class PerNetAnalyzer(Analyzer, PerNet):
 
     def _update_weights(self, weights):
         self.net.update_weights(weights)
-
-    def get_delta_w_t(self):
-        return {
-            "delta_w_t": self.net.delta_w_t
-        }
-
-    def get_delta_w_t_minus1(self):
-        return {
-            "delta_w_t_minus1": self.net.delta_w_t_minus_1
-        }
 
     def get_metrics(self):
         return {

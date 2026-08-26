@@ -1,7 +1,7 @@
 import copy
 import numpy as np
 from matplotlib import pyplot as plt
-from Monitor.PerLayer import PerLayer
+from Visualizer.PerLayer import PerLayer
 from Visualizer.trajectory.TrajectoryChart import TrajectoryChart
 
 class PerLayerTrajectoryChart(TrajectoryChart, PerLayer):

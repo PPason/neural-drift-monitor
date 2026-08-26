@@ -1,7 +1,7 @@
-from abc import abstractmethod
+from abc import abstractmethod, ABC
 import numpy as np
 
-class Detector:
+class Detector(ABC):
 
     def __init__(self, threshold, min_length, grace_period, detection_moment):
         self.threshold = threshold
@@ -38,7 +38,7 @@ class Detector:
             start = regions[i][0]
             end = regions[i][-1]
 
-            if end - start >= self.min_length:
+            if end - start + 1 >= self.min_length:
                 start_end_regions.append((start, end))
 
                 if self.detection_moment == "start":

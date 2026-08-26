@@ -7,7 +7,6 @@ from Config.Validator.model.RegularizationValidator import RegularizationValidat
 class ModelValidator:
 
     def __init__(self):
-        self.model = None
         self.batch_size_validator = BatchSizeValidator()
         self.random_state_validator = RandomStateValidator()
         self.regularization_validator = RegularizationValidator()
