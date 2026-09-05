@@ -1,5 +1,5 @@
 from nn.MLP import MLP
-from nn.activation.LeakyReLU import LeakyReLu
+from nn.activation.LeakyReLU import LeakyReLU
 from nn.activation.Linear import Linear
 from nn.activation.ReLU import ReLU
 from nn.activation.Sigmoid import Sigmoid
@@ -102,7 +102,7 @@ class ModelLoader:
                 case "relu":
                     activation = ReLU()
                 case "leaky_relu":
-                    activation = LeakyReLu()
+                    activation = LeakyReLU()
                 case "softplus":
                     activation = Softplus()
                 case "tanh":

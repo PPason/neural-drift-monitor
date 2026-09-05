@@ -38,6 +38,14 @@ class Monitor:
     def _flatten(self, weights):
         return np.concatenate([x.ravel() for x in weights])
 
+    def _merge_weights_and_biases(self, weights, biases):
+        params = []
+
+        for w, b in zip(weights, biases):
+            params.append(np.concatenate([w.ravel(), b.ravel()]))
+
+        return params
+
     def add_weights(self, weights):
         if not self._inited:
             self._init()
@@ -49,6 +57,20 @@ class Monitor:
 
         self.per_net_analyzer.analyze(flattened_weights)
         self.per_layer_analyzer.analyze(weights)
+
+    def add_weights_and_biases(self, weights, biases):
+        if not self._inited:
+            self._init()
+
+        params = self._merge_weights_and_biases(weights, biases)
+
+        flattened_params = self._flatten(params)
+
+        self.weights_history.put_layer(params)
+        self.weights_history.put_flattened_net(flattened_params)
+
+        self.per_net_analyzer.analyze(flattened_params)
+        self.per_layer_analyzer.analyze(params)
 
     def _get_metrics(self, metric_chart):
         metrics = None

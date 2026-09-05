@@ -1,7 +1,7 @@
 import numpy as np
 from nn.activation.ActivationFunction import ActivationFunction
 
-class LeakyReLu(ActivationFunction):
+class LeakyReLU(ActivationFunction):
 
     def __init__(self, alpha=0.01):
         super().__init__()

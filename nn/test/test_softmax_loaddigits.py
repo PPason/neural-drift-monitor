@@ -5,7 +5,7 @@ from sklearn.metrics import accuracy_score, confusion_matrix
 from sklearn.preprocessing import StandardScaler
 
 from nn.MLP import MLP
-from nn.activation.LeakyReLU import LeakyReLu
+from nn.activation.LeakyReLU import LeakyReLU
 from nn.activation.Linear import Linear
 from nn.activation.ReLU import ReLu
 from nn.initializer.He import He

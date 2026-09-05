@@ -12,7 +12,7 @@ from Visualizer.metrics.PerNetMetricsChart import PerNetMetricsChart
 from Visualizer.trajectory.PerLayerTrajectoryChart import PerLayerTrajectoryChart
 from Visualizer.trajectory.PerNetTrajectoryChart import PerNetTrajectoryChart
 from nn.MLP import MLP
-from nn.activation.LeakyReLU import LeakyReLu
+from nn.activation.LeakyReLU import LeakyReLU
 from nn.activation.Linear import Linear
 from nn.activation.ReLU import ReLU
 from nn.activation.Sigmoid import Sigmoid
@@ -55,16 +55,8 @@ monitor = Monitor(charts, animations, delta_t=delta_t)
 for n_chunk in range(n_chunks):
     X_chunk, y_chunk = stream.get_chunk()
 
-    if first:
-        mlp.partial_fit(X_chunk, y_chunk, classes=[0,1])
-        first = False
-        monitor.add_weights(mlp.weights.copy())
-        continue
-
-    predictions = mlp.predict(X_chunk)
-
-    mlp.partial_fit(X_chunk, y_chunk)
-    monitor.add_weights(copy.deepcopy(mlp.weights))
+    mlp.partial_fit(X_chunk, y_chunk, classes=[0,1])
+    monitor.add_weights_and_biases(copy.deepcopy(mlp.weights), copy.deepcopy(mlp.biases))
 
 monitor.plot()
 
