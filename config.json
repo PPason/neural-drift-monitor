@@ -32,6 +32,7 @@
         "chunk_size": 200
     },
     "report":{
+        "analysis_type": "weights",
         "delta_t": 1,
         "charts":{
             "metric":{

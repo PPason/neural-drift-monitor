@@ -30,6 +30,7 @@ monitor = report[0]
 loss_chart = report[1]
 detector = report[2]
 quantifier_windows = report[3]
+analysis_type = report[4]
 magnitude_window_size = quantifier_windows[0]
 angle_window_size = quantifier_windows[1]
 
@@ -55,7 +56,16 @@ while not valid_stream.is_dry():
         mapped_y.append(mapped_classes[classes.index(label)])
 
     mlp.partial_fit(X_chunk_normalized, np.array(mapped_y), classes=classes)
-    monitor.add_weights(copy.deepcopy(mlp.weights))
+
+    match analysis_type:
+        case "weights":
+            monitor.add_weights(copy.deepcopy(mlp.weights))
+        case "biases":
+            monitor.add_weights(copy.deepcopy(mlp.biases))
+        case "weights_and_biases":
+            monitor.add_weights_and_biases(copy.deepcopy(mlp.weights), copy.deepcopy(mlp.biases))
+        case _:
+           print("Error! Analysis type not recognized")
 
 monitor.mlp_losses = mlp.losses
 
@@ -205,6 +215,10 @@ else:
         report += f"alpha: {stream.normalization_method.alpha}\n"
     except AttributeError:
         pass
+
+report += "\n"
+
+report += f"Analysis type (object of analysis): {analysis_type} \n"
 
 report += "\n"
 

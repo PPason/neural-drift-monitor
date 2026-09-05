@@ -10,6 +10,7 @@ class ReportValidator:
         self.charts_validator = ChartsValidator()
         self.detector_validator = DetectorValidator()
         self.quantifier_validator = QuantifierValidator()
+        self.available_types = ["weights", "biases", "weights_and_biases"]
 
     def _validate_delta_t_(self, delta_t):
         if not isinstance(delta_t, int):
@@ -20,7 +21,28 @@ class ReportValidator:
 
         return True
 
+    def _validate_analysis_type(self, analysis_type):
+        if not isinstance(analysis_type, str):
+            raise ValueError("analysis_type has to be a string, one of 'weights', 'biases', or 'weights_and_biases'")
+
+        if not analysis_type in self.available_types:
+            raise ValueError("analysis_type has one of 'weights', 'biases', or 'weights_and_biases'")
+
+        return True
+
     def validate_report(self, raport_config, n_layers):
+        # =========================================================
+        # analysis_type
+        # =========================================================
+
+        try:
+            analysis_type = raport_config['analysis_type']
+            self._validate_analysis_type(analysis_type)
+        except KeyError:
+            raise KeyError("field analysis_type is missing")
+        except ValueError as e:
+            raise ValueError(str(e))
+
         # =========================================================
         # delta_t
         # =========================================================

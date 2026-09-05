@@ -22,6 +22,7 @@ class ReportLoader:
         self.loss_chart = None
         self.detector = None
         self.quantifier_windows = []
+        self.analysis_type = None
 
     def _load_metric_chart(self, metric_chart_dict):
         show = metric_chart_dict['show']
@@ -174,6 +175,7 @@ class ReportLoader:
 
     def load_report(self, raport_dict):
         delta_t = raport_dict["delta_t"]
+        self.analysis_type = raport_dict["analysis_type"]
 
         charts_config = raport_dict["charts"]
         animations_config = raport_dict["animations"]
@@ -199,4 +201,4 @@ class ReportLoader:
         self._load_detector(detector)
         self._load_quantifier(quantifier)
 
-        return Monitor(delta_t=delta_t, charts=self.charts, animations=self.animations), self.loss_chart, self.detector, self.quantifier_windows
+        return Monitor(delta_t=delta_t, charts=self.charts, animations=self.animations), self.loss_chart, self.detector, self.quantifier_windows, self.analysis_type
