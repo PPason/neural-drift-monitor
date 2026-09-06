@@ -1,26 +1,30 @@
 import numpy as np
 from sklearn.datasets import make_classification
 from nn.MLP import MLP
+from nn.activation.LeakyReLU import LeakyReLU
+from nn.activation.Linear import Linear
 from nn.activation.ReLU import ReLU
 from nn.activation.Sigmoid import Sigmoid
+from nn.activation.Tanh import Tanh
 from nn.initializer.He import He
 from nn.initializer.Xavier import Xavier
-from nn.loss.BinaryCrossEntropy import BinaryCrossEntropy
+from nn.loss.SoftmaxCrossEntropy import SoftmaxCrossEntropy
 from nn.optimizer.Adam import Adam
-from nn.regularization.Ridge import Ridge
 
 mlp = MLP(batch_size=500)
 mlp.add_optimizer(Adam())
-mlp.add_loss_function(BinaryCrossEntropy())
+mlp.add_loss_function(SoftmaxCrossEntropy())
 
 mlp.add_layer(100, ReLU(), He())
 mlp.add_layer(100, ReLU(), He())
 mlp.add_layer(100, ReLU(), He())
-mlp.add_layer(1, Sigmoid(), Xavier())
+mlp.add_layer(5, Linear(), Xavier())
 
-X, y = make_classification(n_samples=500)
+X, y = make_classification(n_samples=500, n_classes=5, n_features=30, n_informative=10)
 
-y = y.reshape(-1, 1)
+mlp.n_classes = 5
+
+y = mlp._one_hot_encoding(y)
 
 mlp._initialize_layers(X)
 
