@@ -3,21 +3,24 @@ from sklearn.datasets import make_classification
 from nn.MLP import MLP
 from nn.activation.ReLU import ReLU
 from nn.activation.Sigmoid import Sigmoid
+from nn.activation.Tanh import Tanh
 from nn.initializer.He import He
 from nn.initializer.Xavier import Xavier
 from nn.loss.BinaryCrossEntropy import BinaryCrossEntropy
 from nn.optimizer.Adam import Adam
+from nn.regularization.Lasso import Lasso
+from nn.regularization.Ridge import Ridge
 
 mlp = MLP(batch_size=500)
 mlp.add_optimizer(Adam())
 mlp.add_loss_function(BinaryCrossEntropy())
+mlp.add_regularization(Lasso())
 
-mlp.add_layer(100, ReLU(), He())
-mlp.add_layer(100, ReLU(), He())
-mlp.add_layer(100, ReLU(), He())
+mlp.add_layer(100, Tanh(), He())
+mlp.add_layer(100, Tanh(), He())
 mlp.add_layer(1, Sigmoid(), Xavier())
 
-X, y = make_classification(n_samples=500)
+X, y = make_classification(n_samples=500, n_classes=1, n_features=30, n_informative=10)
 
 y = y.reshape(-1, 1)
 
@@ -25,7 +28,7 @@ mlp._initialize_layers(X)
 
 y_pred = mlp._forward(X)
 
-loss = mlp.loss_fn.value(y, y_pred)
+# loss = mlp.loss_fn.value(y, y_pred)
 
 grad = mlp.loss_fn.backward(y, y_pred)
 
@@ -51,14 +54,20 @@ for i, layer in enumerate(mlp.layers):
             layer.weights[width][height] += epsilon
 
             y_pred = mlp._forward(X)
+
             loss_plus_epsilon = mlp.loss_fn.value(y, y_pred)
+            for l in mlp.layers:
+                loss_plus_epsilon += mlp.regularization.value(l.weights)
 
             layer.weights[width][height] = original_param
 
             layer.weights[width][height] -= epsilon
 
             y_pred = mlp._forward(X)
+
             loss_minus_epsilon = mlp.loss_fn.value(y, y_pred)
+            for l in mlp.layers:
+                loss_minus_epsilon += mlp.regularization.value(l.weights)
 
             layer.weights[width][height] = original_param
 
@@ -79,14 +88,20 @@ for i, layer in enumerate(mlp.layers):
             layer.biases[width][height] += epsilon
 
             y_pred = mlp._forward(X)
+
             loss_plus_epsilon = mlp.loss_fn.value(y, y_pred)
+            for l in mlp.layers:
+                loss_plus_epsilon += mlp.regularization.value(l.weights)
 
             layer.biases[width][height] = original_param
 
             layer.biases[width][height] -= epsilon
 
             y_pred = mlp._forward(X)
+
             loss_minus_epsilon = mlp.loss_fn.value(y, y_pred)
+            for l in mlp.layers:
+                loss_minus_epsilon += mlp.regularization.value(l.weights)
 
             layer.biases[width][height] = original_param
 

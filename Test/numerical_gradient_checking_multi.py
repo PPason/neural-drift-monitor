@@ -10,12 +10,14 @@ from nn.initializer.He import He
 from nn.initializer.Xavier import Xavier
 from nn.loss.SoftmaxCrossEntropy import SoftmaxCrossEntropy
 from nn.optimizer.Adam import Adam
+from nn.regularization.Lasso import Lasso
+from nn.regularization.Ridge import Ridge
 
 mlp = MLP(batch_size=500)
 mlp.add_optimizer(Adam())
 mlp.add_loss_function(SoftmaxCrossEntropy())
+mlp.add_regularization(Lasso())
 
-mlp.add_layer(100, ReLU(), He())
 mlp.add_layer(100, ReLU(), He())
 mlp.add_layer(100, ReLU(), He())
 mlp.add_layer(5, Linear(), Xavier())
@@ -30,7 +32,7 @@ mlp._initialize_layers(X)
 
 y_pred = mlp._forward(X)
 
-loss = mlp.loss_fn.value(y, y_pred)
+# loss = mlp.loss_fn.value(y, y_pred)
 
 grad = mlp.loss_fn.backward(y, y_pred)
 
@@ -56,14 +58,20 @@ for i, layer in enumerate(mlp.layers):
             layer.weights[width][height] += epsilon
 
             y_pred = mlp._forward(X)
+
             loss_plus_epsilon = mlp.loss_fn.value(y, y_pred)
+            for l in mlp.layers:
+                loss_plus_epsilon += mlp.regularization.value(l.weights)
 
             layer.weights[width][height] = original_param
 
             layer.weights[width][height] -= epsilon
 
             y_pred = mlp._forward(X)
+
             loss_minus_epsilon = mlp.loss_fn.value(y, y_pred)
+            for l in mlp.layers:
+                loss_minus_epsilon += mlp.regularization.value(l.weights)
 
             layer.weights[width][height] = original_param
 
@@ -84,14 +92,20 @@ for i, layer in enumerate(mlp.layers):
             layer.biases[width][height] += epsilon
 
             y_pred = mlp._forward(X)
+
             loss_plus_epsilon = mlp.loss_fn.value(y, y_pred)
+            for l in mlp.layers:
+                loss_plus_epsilon += mlp.regularization.value(l.weights)
 
             layer.biases[width][height] = original_param
 
             layer.biases[width][height] -= epsilon
 
             y_pred = mlp._forward(X)
+
             loss_minus_epsilon = mlp.loss_fn.value(y, y_pred)
+            for l in mlp.layers:
+                loss_minus_epsilon += mlp.regularization.value(l.weights)
 
             layer.biases[width][height] = original_param
 
