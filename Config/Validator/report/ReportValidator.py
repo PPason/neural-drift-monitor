@@ -30,6 +30,15 @@ class ReportValidator:
 
         return True
 
+    def _validate_initial_fit(self, initial_fit):
+        if not isinstance(initial_fit, int):
+            raise ValueError("initial_fit has to be a non-negative integer")
+
+        if initial_fit < 0:
+            raise ValueError("initial_fit has to be a non-negative integer")
+
+        return True
+
     def validate_report(self, raport_config, n_layers):
         # =========================================================
         # analysis_type
@@ -40,6 +49,18 @@ class ReportValidator:
             self._validate_analysis_type(analysis_type)
         except KeyError:
             raise KeyError("field analysis_type is missing")
+        except ValueError as e:
+            raise ValueError(str(e))
+
+        # =========================================================
+        # initial_fit
+        # =========================================================
+
+        try:
+            initial_fit = raport_config['initial_fit']
+            self._validate_initial_fit(initial_fit)
+        except KeyError:
+            raise KeyError("field initial_fit is missing")
         except ValueError as e:
             raise ValueError(str(e))
 

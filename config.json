@@ -33,6 +33,7 @@
     },
     "report":{
         "analysis_type": "weights",
+        "initial_fit": 0,
         "delta_t": 1,
         "charts":{
             "metric":{

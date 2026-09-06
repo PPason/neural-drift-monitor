@@ -31,6 +31,7 @@ loss_chart = report[1]
 detector = report[2]
 quantifier_windows = report[3]
 analysis_type = report[4]
+initial_fit = report[5]
 magnitude_window_size = quantifier_windows[0]
 angle_window_size = quantifier_windows[1]
 
@@ -41,6 +42,8 @@ mapped_classes = [i for i in range(len(classes))]
 normalization_method = stream.normalization_method
 
 valid_stream = stream.get_stream()
+
+first = True
 
 while not valid_stream.is_dry():
     X_chunk, y_chunk = valid_stream.get_chunk()
@@ -54,6 +57,13 @@ while not valid_stream.is_dry():
 
     for i, label in enumerate(y_chunk):
         mapped_y.append(mapped_classes[classes.index(label)])
+
+    if first:
+        mlp.n_classes = len(classes)
+        mlp.n_epochs = initial_fit
+        mlp.fit(X_chunk_normalized, y_chunk, save_loss=False)
+        first = False
+        continue
 
     mlp.partial_fit(X_chunk_normalized, np.array(mapped_y), classes=classes)
 
@@ -219,6 +229,8 @@ else:
 report += "\n"
 
 report += f"Analysis type (object of analysis): {analysis_type} \n"
+
+report += f"Initial fit chunks: {initial_fit} \n"
 
 report += "\n"
 
