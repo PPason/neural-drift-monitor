@@ -16,7 +16,9 @@ class SoftmaxCrossEntropy(LossFunction):
     def value(self, y, y_pred):
         prob = self._softmax(y_pred)
 
-        log_probs = np.log(np.clip(prob, 1e-12, 1.0))
+        epsilon = 1e-7
+
+        log_probs = np.log(prob + epsilon)
 
         return -np.mean(np.sum(y * log_probs, axis=1))
 
