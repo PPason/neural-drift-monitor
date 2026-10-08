@@ -217,10 +217,13 @@ class MLP:
             predictions = self._predict_forward(X)
 
             if self._classification_type == 'binary':
+                predictions = self.loss_fn._sigmoid(predictions)
+
                 return (predictions > self.threshold).astype(int).reshape(-1)
 
             else:
                 predictions = self.loss_fn._softmax(predictions)
+
                 return np.argmax(predictions, axis=1)
 
         return None

@@ -8,7 +8,7 @@ class Sigmoid(ActivationFunction):
         self.name = 'Sigmoid'
 
     def value(self, z):
-        z = np.clip(z, -500, 500)
+        # z = np.clip(z, -500, 500)
 
         return 1 / (1 + np.exp(-z))
 

@@ -1,5 +1,5 @@
 import numpy as np
-from sklearn.datasets import make_classification
+from sklearn.datasets import make_classification, make_moons
 from nn.MLP import MLP
 from nn.activation.LeakyReLU import LeakyReLU
 from nn.activation.Linear import Linear
@@ -16,13 +16,19 @@ from nn.regularization.Ridge import Ridge
 mlp = MLP(batch_size=500)
 mlp.add_optimizer(Adam())
 mlp.add_loss_function(SoftmaxCrossEntropy())
-mlp.add_regularization(Lasso())
+# mlp.add_regularization(Lasso())
 
-mlp.add_layer(100, ReLU(), He())
+# mlp.add_layer(100, ReLU(), He())
 mlp.add_layer(100, ReLU(), He())
 mlp.add_layer(5, Linear(), Xavier())
 
-X, y = make_classification(n_samples=500, n_classes=5, n_features=30, n_informative=10)
+# X, y = make_moons(
+#     n_samples=500,
+#     noise=0.1,
+#     random_state=42
+# )
+
+X, y = make_classification(n_samples=500, n_classes=5, n_informative=10)
 
 mlp.n_classes = 5
 
@@ -41,7 +47,7 @@ mlp._backward(grad)
 for layer in mlp.layers:
     layer.optimizer.apply_regularization(mlp.regularization, layer)
 
-epsilon = 0.000001
+epsilon = 1e-6
 
 for i, layer in enumerate(mlp.layers):
 
@@ -78,6 +84,7 @@ for i, layer in enumerate(mlp.layers):
             numerical_grad[width, height] = (loss_plus_epsilon - loss_minus_epsilon)/(2*epsilon)
 
     print(f"weights, layer {i}: {np.linalg.norm(w_grad - numerical_grad)/(np.linalg.norm(w_grad) + np.linalg.norm(numerical_grad))}")
+    # print(f"weights, layer {i}: {np.linalg.norm(w_grad - numerical_grad) / (np.max([np.abs(np.linalg.norm(w_grad)), np.abs(np.linalg.norm(numerical_grad))]))}")
 
     b_grad = layer.biases_grad
 
@@ -112,3 +119,4 @@ for i, layer in enumerate(mlp.layers):
             numerical_grad[width, height] = (loss_plus_epsilon - loss_minus_epsilon) / (2 * epsilon)
 
         print(f"biases, layer {i}: {np.linalg.norm(b_grad - numerical_grad) / (np.linalg.norm(b_grad) + np.linalg.norm(numerical_grad))}")
+        # print(f"biases, layer {i}: {np.linalg.norm(b_grad - numerical_grad) / (np.max([np.abs(np.linalg.norm(b_grad)), np.abs(np.linalg.norm(numerical_grad))]))}")

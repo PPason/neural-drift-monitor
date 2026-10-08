@@ -1,3 +1,4 @@
+import sys
 import copy
 import numpy as np
 from Config.Loader.ConfigLoader import ConfigLoader
@@ -11,8 +12,12 @@ from Streams.LoadedStream import LoadedStream
 from Visualizer.detection.DetectionChart import DetectionChart
 from save_config import SAVING_DIR
 
+# config = sys.argv[1]
+
+config = "config.json"
+
 BASE_DIR = Path(__file__).parent
-config_file = BASE_DIR / "config.json"
+config_file = BASE_DIR / config
 
 validator = ConfigValidator()
 
@@ -33,7 +38,6 @@ quantifier_windows = report[3]
 analysis_type = report[4]
 initial_fit = report[5]
 magnitude_window_size = quantifier_windows[0]
-angle_window_size = quantifier_windows[1]
 
 classes = stream.get_classes()
 
@@ -61,7 +65,7 @@ while not valid_stream.is_dry():
     if first:
         mlp.n_classes = len(classes)
         mlp.n_epochs = initial_fit
-        mlp.fit(X_chunk_normalized, y_chunk, save_loss=False)
+        mlp.fit(X_chunk_normalized, np.array(mapped_y), save_loss=False)
         first = False
         continue
 
@@ -128,9 +132,6 @@ if isinstance(detector, EMADetector):
 
 magnitudes_per_net = monitor.quantifier.distance_net(detector.detected_chunks, magnitude_window_size)
 magnitudes_per_layer = monitor.quantifier.distance_layers(detector.detected_chunks, magnitude_window_size)
-
-angles_per_net = monitor.quantifier.angle_net(detector.detected_chunks, angle_window_size)
-angles_per_layer = monitor.quantifier.angle_layers(detector.detected_chunks, angle_window_size)
 
 detection_chart.plot()
 
@@ -262,29 +263,6 @@ for i in range(n_layers):
 
     for j in range(n_detections):
         layer_line += f"   {magnitudes_per_layer[i][j]:.3f}   |"
-
-    report += f"{layer_line}\n"
-
-report += "\n"
-
-report += "Trajectory angle change \n"
-report += f"Window size: {angle_window_size}\n"
-
-first_line = "  Chunks  |"
-net_line = "  Net     |"
-
-for i in range(n_detections):
-    first_line += f"    {detector.detected_chunks[i]}    |"
-    net_line += f"   {angles_per_net[i]:.3f}deg   |"
-
-report += f"{first_line}\n"
-report += f"{net_line}\n"
-
-for i in range(n_layers):
-    layer_line = f"  Layer {i} |"
-
-    for j in range(n_detections):
-        layer_line += f"   {angles_per_layer[i][j]:.3f}deg   |"
 
     report += f"{layer_line}\n"
 

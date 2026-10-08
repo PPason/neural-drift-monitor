@@ -4,12 +4,16 @@ from PostHocDetector.VelocityDetector import VelocityDetector
 from Visualizer.Loss.LossChart import LossChart
 from Visualizer.direction_trajectory.PerLayerDirectionTrajectoryChart import PerLayerDirectionTrajectoryChart
 from Visualizer.direction_trajectory.PerNetDirectionTrajectoryChart import PerNetDirectionTrajectoryChart
+from Visualizer.kde.driftmap.PerLayerDriftMapChart import PerLayerDriftMapChart
+from Visualizer.kde.driftmap.PerNetDriftMapChart import PerNetDriftMapChart
 from Visualizer.kde.heatmap.PerLayerWeightsHeatmapAnimation import PerLayerWeightsHeatMapAnimation
 from Visualizer.kde.heatmap.PerLayerWeightsHeatmapChart import PerLayerWeightsHeatMapChart
 from Visualizer.kde.heatmap.PerNetWeightsHeatMapAnimation import PerNetWeightsHeatMapAnimation
 from Visualizer.kde.heatmap.PerNetWeightsHeatmapChart import PerNetWeightsHeatMapChart
 from Visualizer.metrics.PerLayerMetricsChart import PerLayerMetricsChart
 from Visualizer.metrics.PerNetMetricsChart import PerNetMetricsChart
+from Visualizer.special_trajectory.PerLayerSpecialTrajectoryChart import PerLayerSpecialTrajectoryChart
+from Visualizer.special_trajectory.PerNetSpecialTrajectoryChart import PerNetSpecialTrajectoryChart
 from Visualizer.trajectory.PerLayerTrajectoryChart import PerLayerTrajectoryChart
 from Visualizer.trajectory.PerNetTrajectoryChart import PerNetTrajectoryChart
 
@@ -55,18 +59,15 @@ class ReportLoader:
         per_net = trajectory_chart_dict['per_net']
         per_layer = trajectory_chart_dict['per_layer']
         every_nth = trajectory_chart_dict['every_nth']
-        type = trajectory_chart_dict['type']
 
         if per_net is True:
             self.charts.append(PerNetTrajectoryChart(cut_first_n_chunks=cut_first_n_chunks,
                                                      every_nth=every_nth,
-                                                     type=type,
                                                      save_chart=True))
 
         if per_layer is True:
             self.charts.append(PerLayerTrajectoryChart(cut_first_n_chunks=cut_first_n_chunks,
                                                        every_nth=every_nth,
-                                                       type=type,
                                                        save_chart=True))
 
         return None
@@ -94,6 +95,29 @@ class ReportLoader:
 
         return None
 
+    def _load_special_trajectory_chart(self, special_trajectory_chart_dict):
+        show = special_trajectory_chart_dict['show']
+
+        if show is False:
+            return None
+
+        cut_first_n_chunks = special_trajectory_chart_dict['cut_first_n_chunks']
+        per_net = special_trajectory_chart_dict['per_net']
+        per_layer = special_trajectory_chart_dict['per_layer']
+        every_nth = special_trajectory_chart_dict['every_nth']
+
+        if per_net is True:
+            self.charts.append(PerNetSpecialTrajectoryChart(cut_first_n_chunks=cut_first_n_chunks,
+                                                     every_nth=every_nth,
+                                                     save_chart=True))
+
+        if per_layer is True:
+            self.charts.append(PerLayerSpecialTrajectoryChart(cut_first_n_chunks=cut_first_n_chunks,
+                                                       every_nth=every_nth,
+                                                       save_chart=True))
+
+        return None
+
     def _load_heatmap_chart(self, heatmap_chart_dict):
         show = heatmap_chart_dict['show']
 
@@ -112,6 +136,32 @@ class ReportLoader:
             kernel_bandwidth = heatmap_chart_dict['kernel_bandwidth_layers']
             self.charts.append(PerLayerWeightsHeatMapChart(kernel_bandwidth=kernel_bandwidth,
                                                            save_chart=True))
+        return None
+
+    def _load_drift_map_chart(self, drift_map_chart_dict):
+        show = drift_map_chart_dict['show']
+
+        if show is False:
+            return None
+
+        per_net = drift_map_chart_dict['per_net']
+        per_layer = drift_map_chart_dict['per_layer']
+        window_size = drift_map_chart_dict['window_size']
+        step_size = drift_map_chart_dict['step_size']
+
+        if per_net is True:
+            kernel_bandwidth = drift_map_chart_dict['kernel_bandwidth']
+            self.charts.append(PerNetDriftMapChart(kernel_bandwidth=kernel_bandwidth,
+                                                   window_size=window_size,
+                                                   step_size=step_size,
+                                                   save_chart=True))
+
+        if per_layer is True:
+            kernel_bandwidth = drift_map_chart_dict['kernel_bandwidth_layers']
+            self.charts.append(PerLayerDriftMapChart(kernel_bandwidth=kernel_bandwidth,
+                                                     window_size=window_size,
+                                                     step_size=step_size,
+                                                     save_chart=True))
         return None
 
     def _load_loss_chart(self, loss_chart_dict):
@@ -170,9 +220,8 @@ class ReportLoader:
 
     def _load_quantifier(self, quantifier_dict):
         window_size_magnitude = quantifier_dict['window_size_magnitude']
-        window_size_angle = quantifier_dict['window_size_angle']
 
-        self.quantifier_windows = [window_size_magnitude, window_size_angle]
+        self.quantifier_windows = [window_size_magnitude]
 
     def load_report(self, raport_dict):
         delta_t = raport_dict["delta_t"]
@@ -187,6 +236,8 @@ class ReportLoader:
         heatmap_chart = charts_config["heatmap"]
         metric_chart = charts_config["metric"]
         direction_trajectory_chart = charts_config["direction_trajectory"]
+        special_trajectory_chart = charts_config["special_trajectory"]
+        drift_map_chart = charts_config["drift_map"]
 
         heatmap_animation = animations_config["heatmap"]
 
@@ -202,5 +253,7 @@ class ReportLoader:
         self._load_heatmap_animation(heatmap_animation)
         self._load_detector(detector)
         self._load_quantifier(quantifier)
+        self._load_drift_map_chart(drift_map_chart)
+        self._load_special_trajectory_chart(special_trajectory_chart)
 
         return Monitor(delta_t=delta_t, charts=self.charts, animations=self.animations), self.loss_chart, self.detector, self.quantifier_windows, self.analysis_type, self.initial_fit

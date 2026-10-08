@@ -8,65 +8,6 @@ class Quantifier:
     def __init__(self):
         self.history = QuantifierHistory()
 
-    def angle_net(self, n_chunks, window_size):
-        angles = []
-
-        max_index = len(self.history.history_pca_net)
-
-        for n_chunk in n_chunks:
-            start = max(0, n_chunk - window_size)
-            end = min(max_index, n_chunk + window_size)
-
-            directions1 = self.history.history_diff_pca_net[start:n_chunk]
-            directions2 = self.history.history_diff_pca_net[n_chunk:end, :]
-
-            avg_directions1 = np.mean(directions1, axis=0)
-            avg_directions2 = np.mean(directions2, axis=0)
-
-            direction1 = avg_directions1/np.linalg.norm(avg_directions1)
-            direction2 = avg_directions2/np.linalg.norm(avg_directions2)
-
-            cross = direction1[0] * direction2[1] - direction1[1] * direction2[0]
-            dot = np.dot(direction1, direction2)
-
-            angle = np.arctan2(cross, dot)
-
-            angles.append(np.degrees(angle))
-
-        return angles
-
-    def angle_layers(self, n_chunks, window_size):
-        angles = []
-
-        for layer in self.history.history_pca_layer:
-            angl = []
-
-            max_index = len(layer)
-
-            for n_chunk in n_chunks:
-                start = max(0, n_chunk - window_size)
-                end = min(max_index, n_chunk + window_size)
-
-                directions1 = layer[start:n_chunk] - layer[start - 1:n_chunk - 1:]
-                directions2 = layer[n_chunk:end, :] - layer[n_chunk - 1:end - 1, :]
-
-                avg_directions1 = np.mean(directions1, axis=0)
-                avg_directions2 = np.mean(directions2, axis=0)
-
-                direction1 = avg_directions1 / np.linalg.norm(avg_directions1)
-                direction2 = avg_directions2 / np.linalg.norm(avg_directions2)
-
-                cross = direction1[0] * direction2[1] - direction1[1] * direction2[0]
-                dot = np.dot(direction1, direction2)
-
-                angle = np.arctan2(cross, dot)
-
-                angl.append(np.degrees(angle))
-
-            angles.append(angl)
-
-        return angles
-
     def distance_net(self, n_chunks, window_size):
         distances = []
 
@@ -104,8 +45,11 @@ class Quantifier:
 
         return distances
 
-    def pca(self, data):
+    def pca(self, data, return_eigen_vectors=False):
         pca = PCA(n_components=2)
+
+        if return_eigen_vectors:
+            return pca.fit(data), pca.explained_variance_ratio_, pca.components_
 
         return pca.fit_transform(data), pca.explained_variance_ratio_
 

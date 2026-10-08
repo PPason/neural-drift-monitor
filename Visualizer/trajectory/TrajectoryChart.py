@@ -3,12 +3,11 @@ from Visualizer.Chart import Chart
 
 class TrajectoryChart(Chart):
 
-    def __init__(self, n_layers=None, cut_first_n_chunks=0, every_nth=1, type='2d'):
+    def __init__(self, n_layers=None, cut_first_n_chunks=0, every_nth=1):
         super().__init__(cut_first_n_chunks)
         self.n_layers = n_layers
         self.every_nth = every_nth
         self.loss = None
-        self.type = type
 
     @abstractmethod
     def plot(self):
