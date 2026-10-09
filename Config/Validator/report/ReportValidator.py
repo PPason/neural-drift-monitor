@@ -141,7 +141,7 @@ class ReportValidator:
             raise KeyError("field quantifier is missing")
 
         try:
-            self.quantifier_validator.validate_quantifier(quantifier)
+            self.quantifier_validator.validate_quantifier(quantifier, n_layers)
         except KeyError as e:
             raise KeyError(str(e))
         except ValueError as e:

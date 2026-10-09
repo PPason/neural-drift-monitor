@@ -18,10 +18,14 @@ class GeneratedStream(Stream):
         return [x for x in range(self.n_classes)]
 
     def get_stream(self):
-        return StreamGenerator(n_drifts=self.n_drifts,
+        stream = StreamGenerator(n_drifts=self.n_drifts,
                                chunk_size=self.chunk_size,
                                n_chunks=self.n_chunks,
                                concept_sigmoid_spacing=self.concept_sigmoid_spacing,
                                incremental=self.incremental,
                                n_classes=self.n_classes,
                                random_state=self.random_state)
+
+        self.random_state = stream.random_state
+
+        return stream

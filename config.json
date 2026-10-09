@@ -102,7 +102,9 @@
             "detection_moment": "max"
         },
         "quantifier":{
-            "window_size_magnitude": 30
+            "window_size": 30,
+            "kernel_bandwidth":  "silverman",
+            "kernel_bandwidth_layers":  ["silverman", "silverman"]
         }
     }
 }

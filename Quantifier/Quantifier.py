@@ -8,7 +8,7 @@ class Quantifier:
     def __init__(self):
         self.history = QuantifierHistory()
 
-    def distance_net(self, n_chunks, window_size):
+    def distance_net(self, n_chunks, window_size, kernel_bandwidth):
         distances = []
 
         max_index = len(self.history.history_pca_net)
@@ -20,14 +20,14 @@ class Quantifier:
             data1 = self.history.history_pca_net[start:n_chunk, :]
             data2 = self.history.history_pca_net[n_chunk:end, :]
 
-            distances.append(self.hellinger_distance_kde(data1, data2))
+            distances.append(self.hellinger_distance_kde(data1, data2, kernel_bandwidth))
 
         return distances
 
-    def distance_layers(self, n_chunks, window_size):
+    def distance_layers(self, n_chunks, window_size, kernel_bandwidths):
         distances = []
 
-        for layer in self.history.history_pca_layer:
+        for i, layer in enumerate(self.history.history_pca_layer):
             dist = []
 
             max_index = len(layer)
@@ -39,7 +39,7 @@ class Quantifier:
                 data1 = layer[start:n_chunk, :]
                 data2 = layer[n_chunk:end, :]
 
-                dist.append(self.hellinger_distance_kde(data1, data2))
+                dist.append(self.hellinger_distance_kde(data1, data2, kernel_bandwidths[i]))
 
             distances.append(dist)
 

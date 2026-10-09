@@ -4,8 +4,8 @@ from Visualizer.kde.driftmap.DriftMapChart import DriftMapChart
 
 class PerLayerDriftMapChart(DriftMapChart, PerLayer):
 
-    def __init__(self, n_layers=None, cut_first_n_chunks=0, windows_sizes=None, step_size=1, kernel_bandwidth='silverman', save_chart=False, filename="drift_map_per_layer"):
-        super().__init__(n_layers, cut_first_n_chunks, kernel_bandwidth, windows_sizes, step_size)
+    def __init__(self, n_layers=None, cut_first_n_chunks=0, windows_sizes=None, step_size=1, kernel_bandwidth='silverman', save_chart=False, filename="drift_map_per_layer", show=True):
+        super().__init__(n_layers, cut_first_n_chunks, kernel_bandwidth, windows_sizes, step_size, show=show)
         self.save_chart = save_chart
         self.filename = filename
         self.used_kernel_bandwidth = None
@@ -34,8 +34,15 @@ class PerLayerDriftMapChart(DriftMapChart, PerLayer):
     def plot(self):
         self._create_chart()
 
-        if self.save_chart:
-            self.save()
+        try:
+            if self.save_chart:
+                self.save()
+
+            if self.show:
+                plt.show()
+        finally:
+            for n_layer in range(self.n_layers):
+                plt.close(self.figs[n_layer])
 
     def save(self):
         from save_config import SAVING_DIR

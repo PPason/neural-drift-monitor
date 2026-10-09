@@ -7,7 +7,6 @@ from nn.activation.Softplus import Softplus
 from nn.activation.Tanh import Tanh
 from nn.initializer.He import He
 from nn.initializer.Xavier import Xavier
-from nn.loss.BinaryCrossEntropy import BinaryCrossEntropy
 from nn.loss.SoftmaxCrossEntropy import SoftmaxCrossEntropy
 from nn.optimizer.Adam import Adam
 from nn.optimizer.GradientDescent import GradientDescent

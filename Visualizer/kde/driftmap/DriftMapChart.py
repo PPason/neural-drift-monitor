@@ -3,8 +3,8 @@ from Visualizer.Chart import Chart
 
 class DriftMapChart(Chart):
 
-    def __init__(self, n_layers=None, cut_first_n_chunks=0, kernel_bandwidth='silverman', windows_sizes=None, step_size=1):
-        super().__init__(cut_first_n_chunks)
+    def __init__(self, n_layers=None, cut_first_n_chunks=0, kernel_bandwidth='silverman', windows_sizes=None, step_size=1, show=True):
+        super().__init__(cut_first_n_chunks, show=show)
         self.n_layers = n_layers
         self.kernel_bandwidth = kernel_bandwidth
         self.step_size = step_size

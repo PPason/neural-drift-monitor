@@ -47,15 +47,12 @@ class DriftMapValidator:
 
         return True
 
-    def _validate_window_size(self, window_size, n_layers):
+    def _validate_window_size(self, window_size):
         if window_size is None:
             raise TypeError("window_size cannot be None")
 
         if not isinstance(window_size, list):
             raise TypeError("window_size has to be a list")
-
-        if not n_layers + 1 == len(window_size):
-            raise ValueError("n_layers has to be equal to len(window_size)")
 
         for i in window_size:
             if not isinstance(i, int):

@@ -6,8 +6,8 @@ from Visualizer.special_trajectory.SpecialTrajectoryChart import SpecialTrajecto
 
 class PerLayerSpecialTrajectoryChart(SpecialTrajectoryChart, PerLayer):
 
-    def __init__(self, n_layers=None, cut_first_n_chunks=0, every_nth=1, save_chart=False, filename="special_trajectory_per_layer"):
-        super().__init__(n_layers=n_layers, cut_first_n_chunks=cut_first_n_chunks, every_nth=every_nth)
+    def __init__(self, n_layers=None, cut_first_n_chunks=0, every_nth=1, save_chart=False, filename="special_trajectory_per_layer", show=True):
+        super().__init__(n_layers=n_layers, cut_first_n_chunks=cut_first_n_chunks, every_nth=every_nth, show=show)
         self.reduced_weights = None
         self.explained_variance = None
         self.filename = filename
@@ -42,8 +42,15 @@ class PerLayerSpecialTrajectoryChart(SpecialTrajectoryChart, PerLayer):
     def plot(self):
         self._create_chart()
 
-        if self.save_chart:
-            self.save()
+        try:
+            if self.save_chart:
+                self.save()
+
+            if self.show:
+                plt.show()
+        finally:
+            for n_layer in range(self.n_layers):
+                plt.close(self.figs[n_layer])
 
     def save(self):
         from save_config import SAVING_DIR

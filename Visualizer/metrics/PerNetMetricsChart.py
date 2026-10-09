@@ -4,8 +4,8 @@ from Visualizer.metrics.MetricsChart import MetricsChart
 
 class PerNetMetricsChart(MetricsChart, PerNet):
 
-    def __init__(self, n_layers=1, cut_first_n_chunks=0, save_chart=False, filename="metrics_per_net"):
-        super().__init__(n_layers, cut_first_n_chunks)
+    def __init__(self, n_layers=1, cut_first_n_chunks=0, save_chart=False, filename="metrics_per_net", show=True):
+        super().__init__(n_layers, cut_first_n_chunks, show=show)
         self.filename = filename
         self.save_chart = save_chart
 
@@ -36,8 +36,14 @@ class PerNetMetricsChart(MetricsChart, PerNet):
     def plot(self):
         self._create_chart()
 
-        if self.save_chart:
-            self.save()
+        try:
+            if self.save_chart:
+                self.save()
+
+            if self.show:
+                plt.show()
+        finally:
+            plt.close(self.fig)
 
     def save(self):
         from save_config import SAVING_DIR

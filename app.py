@@ -1,3 +1,4 @@
+import argparse
 import sys
 import copy
 import numpy as np
@@ -12,9 +13,11 @@ from Streams.LoadedStream import LoadedStream
 from Visualizer.detection.DetectionChart import DetectionChart
 from save_config import SAVING_DIR
 
-# config = sys.argv[1]
+parser = argparse.ArgumentParser()
+parser.add_argument("config", help="Path do json config file")
 
-config = "config.json"
+args = parser.parse_args()
+config = args.config
 
 BASE_DIR = Path(__file__).parent
 config_file = BASE_DIR / config
@@ -25,7 +28,7 @@ validated_config = validator.validate_config(config_file)
 
 if validated_config is None:
     print("Config validation failed")
-    exit(0)
+    sys.exit(1)
 
 loader = ConfigLoader()
 
@@ -34,10 +37,12 @@ mlp, stream, report = loader.load_config(validated_config)
 monitor = report[0]
 loss_chart = report[1]
 detector = report[2]
-quantifier_windows = report[3]
+quantifier = report[3]
 analysis_type = report[4]
 initial_fit = report[5]
-magnitude_window_size = quantifier_windows[0]
+magnitude_window_size = quantifier[0]
+magnitude_kernel_bandwidth = quantifier[1]
+magnitude_kernel_bandwidth_layers = quantifier[2]
 
 classes = stream.get_classes()
 
@@ -121,23 +126,21 @@ if isinstance(detector, VelocityDetector):
     velocity = monitor.per_net_analyzer.get_metrics()["velocity"]
 
     detected_regions = detector.detect(velocity)
-    detection_chart = DetectionChart(signal=velocity, detections=detected_regions, threshold=detector.threshold, detector="velocity", save_chart=True)
+    detection_chart = DetectionChart(signal=velocity, detections=detected_regions, threshold=detector.threshold, detector="velocity", save_chart=True, show=False)
 
 if isinstance(detector, EMADetector):
     velocity = monitor.per_net_analyzer.get_metrics()["velocity"]
     ema_velocity = monitor.per_net_analyzer.get_metrics()["ema_velocity"]
 
     detected_regions = detector.detect(velocity, ema_velocity)
-    detection_chart = DetectionChart(signal=np.array(velocity) - np.array(ema_velocity), detections=detected_regions, threshold=detector.threshold, detector="ema" ,save_chart=True)
+    detection_chart = DetectionChart(signal=np.array(velocity) - np.array(ema_velocity), detections=detected_regions, threshold=detector.threshold, detector="ema" ,save_chart=True, show=False)
 
-magnitudes_per_net = monitor.quantifier.distance_net(detector.detected_chunks, magnitude_window_size)
-magnitudes_per_layer = monitor.quantifier.distance_layers(detector.detected_chunks, magnitude_window_size)
+magnitudes_per_net = monitor.quantifier.distance_net(detector.detected_chunks, magnitude_window_size, magnitude_kernel_bandwidth)
+magnitudes_per_layer = monitor.quantifier.distance_layers(detector.detected_chunks, magnitude_window_size, magnitude_kernel_bandwidth_layers)
 
 detection_chart.plot()
 
-report = ""
-
-report += f"Charts and animations are saved in {SAVING_DIR}\n\n"
+report = f"Charts and animations are saved in {SAVING_DIR}"
 
 report += f"Model\n"
 
@@ -229,12 +232,6 @@ else:
 
 report += "\n"
 
-report += f"Analysis type (object of analysis): {analysis_type} \n"
-
-report += f"Initial fit chunks: {initial_fit} \n"
-
-report += "\n"
-
 report += "Detector\n"
 report += f"threshold: {threshold}\n"
 report += f"min_length: {min_length}\n"
@@ -283,7 +280,3 @@ print(report)
 
 with open(SAVING_DIR/'report.txt', 'w') as f:
     f.write(report)
-
-f.close()
-
-exit(0)
