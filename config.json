@@ -25,14 +25,14 @@
         "normalization_method": null,
         "alpha": null,
         "random_state": null,
-        "n_drifts": 2,
-        "concept_sigmoid_spacing": 999,
+        "n_drifts": 1,
+        "concept_sigmoid_spacing": 100,
         "incremental": false,
         "n_chunks": 500,
         "chunk_size": 200
     },
     "report":{
-        "analysis_type": "weights",
+        "analysis_type": "weights_and_biases",
         "initial_fit": 0,
         "delta_t": 1,
         "charts":{
@@ -65,19 +65,19 @@
             },
             "heatmap":{
                  "show": true,
-                 "kernel_bandwidth": "silverman",
-                 "kernel_bandwidth_layers": ["silverman", "silverman"],
+                 "kernel_bandwidth": 0.2,
+                 "kernel_bandwidth_layers": [0.2, 0.2, 0.2, 0.2],
                  "per_net": true,
                  "per_layer": true
             },
             "drift_map": {
                "show": true,
-               "window_size": [30],
+               "window_size": [5, 10, 30],
                "step_size": 1,
-               "kernel_bandwidth": "silverman",
-               "kernel_bandwidth_layers": ["silverman", "silverman"],
+               "kernel_bandwidth": 0.2,
+               "kernel_bandwidth_layers": [0.2, 0.2, 0.2, 0.2],
                "per_net": true,
-               "per_layer": false
+               "per_layer": true
             },
             "loss":{
                 "show": true,
@@ -87,8 +87,8 @@
         "animations":{
             "heatmap":{
                  "show": true,
-                 "kernel_bandwidth": "silverman",
-                 "kernel_bandwidth_layers": ["silverman", "silverman"],
+                 "kernel_bandwidth": 0.2,
+                 "kernel_bandwidth_layers": [0.2, 0.2, 0.2, 0.2],
                  "window_size": 30,
                  "per_net": true,
                  "per_layer": true
@@ -99,12 +99,12 @@
             "threshold": 0.0,
             "min_length": 17,
             "grace_period": 0,
-            "detection_moment": "max"
+            "detection_moment": "middle"
         },
         "quantifier":{
             "window_size": 30,
-            "kernel_bandwidth":  "silverman",
-            "kernel_bandwidth_layers":  ["silverman", "silverman"]
+            "kernel_bandwidth":  0.2,
+            "kernel_bandwidth_layers":  [0.2, 0.2, 0.2, 0.2]
         }
     }
 }

@@ -89,31 +89,29 @@ class Quantifier:
 
         all_data = np.vstack([data1, data2])
 
-        x_min, x_max = all_data[:, 0].min() - 1, all_data[:, 0].max() + 1
-        y_min, y_max = all_data[:, 1].min() - 1, all_data[:, 1].max() + 1
-
-        xx, yy = np.meshgrid(
-            np.linspace(x_min, x_max, 100),
-            np.linspace(y_min, y_max, 100)
-        )
-
-        grid = np.c_[xx.ravel(), yy.ravel()]
-
         kde = KernelDensity(kernel='gaussian', bandwidth=kernel_bandwidth)
-
         kde.fit(all_data)
 
-        kde1 = KernelDensity(kernel='gaussian', bandwidth=kde.bandwidth_)
-        kde2 = KernelDensity(kernel='gaussian', bandwidth=kde.bandwidth_)
+        bandwidth = kde.bandwidth_
+
+        kde1 = KernelDensity(kernel='gaussian', bandwidth=bandwidth)
+        kde2 = KernelDensity(kernel='gaussian', bandwidth=bandwidth)
 
         kde1.fit(data1)
         kde2.fit(data2)
 
-        log_density1 = kde1.score_samples(grid)
-        log_density2 = kde2.score_samples(grid)
+        x_min, x_max = all_data[:, 0].min() - 3 * bandwidth, all_data[:, 0].max() + 3 * bandwidth
+        y_min, y_max = all_data[:, 1].min() - 3 * bandwidth, all_data[:, 1].max() + 3 * bandwidth
 
-        density1 = np.exp(log_density1)
-        density2 = np.exp(log_density2)
+        xx, yy = np.meshgrid(
+            np.linspace(x_min, x_max, 200),
+            np.linspace(y_min, y_max, 200)
+        )
+
+        grid = np.c_[xx.ravel(), yy.ravel()]
+
+        density1 = np.exp(kde1.score_samples(grid)).reshape(xx.shape)
+        density2 = np.exp(kde2.score_samples(grid)).reshape(xx.shape)
 
         dx = xx[0, 1] - xx[0, 0]
         dy = yy[1, 0] - yy[0, 0]

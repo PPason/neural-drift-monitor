@@ -23,7 +23,7 @@ class PerLayerDriftMapChart(DriftMapChart, PerLayer):
             self.figs.append(fig)
 
             ax.set_title(f"Layer {n_layer}, Drift map | bandwidth: {self.used_kernel_bandwidth[n_layer]:.3f}")
-            ax.set_xlabel("N-th Chunk")
+            ax.set_xlabel("N-th Chunk + window size")
             ax.set_ylabel("Magnitude")
 
             for i, n_window_size in enumerate(self.windows_sizes):

@@ -21,9 +21,6 @@ from nn.activation.ReLU import ReLU
 from nn.activation.Sigmoid import Sigmoid
 from nn.initializer.He import He
 from nn.initializer.Xavier import Xavier
-from nn.loss.BinaryCrossEntropy import BinaryCrossEntropy
-from nn.loss.MAE import MAE
-from nn.loss.MSE import MSE
 from nn.loss.SoftmaxCrossEntropy import SoftmaxCrossEntropy
 from nn.optimizer.Adam import Adam
 from nn.optimizer.GradientDescent import GradientDescent

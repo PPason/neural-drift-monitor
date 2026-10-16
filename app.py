@@ -210,6 +210,7 @@ if isinstance(stream, GeneratedStream):
     report += f"random_state: {valid_stream.random_state}\n"
     report += f"n_drifts {stream.n_drifts}\n"
     report += f"concept_sigmoid_spacing {stream.concept_sigmoid_spacing}\n"
+    report += f"incremental {stream.incremental}\n"
     report += f"n_chunks {stream.n_chunks}\n"
 
 if isinstance(stream, LoadedStream):

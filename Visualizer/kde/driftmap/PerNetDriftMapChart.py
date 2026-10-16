@@ -18,7 +18,7 @@ class PerNetDriftMapChart(DriftMapChart, PerNet):
         self.fig, self.ax = plt.subplots(nrows=1, ncols=1, figsize=(10, 10))
 
         self.ax.set_title(f"Drift map | bandwidth: {self.used_kernel_bandwidth:.3f}")
-        self.ax.set_xlabel("N-th Chunk")
+        self.ax.set_xlabel("N-th Chunk + window size")
         self.ax.set_ylabel("Magnitude")
 
         for i, n_window_size in enumerate(self.windows_sizes):

@@ -6,10 +6,8 @@ from PostHocDetector.EMADetector import EMADetector
 from nn.MLP import MLP
 from nn.activation.Linear import Linear
 from nn.activation.ReLU import ReLU
-from nn.activation.Sigmoid import Sigmoid
 from nn.initializer.He import He
 from nn.initializer.Xavier import Xavier
-from nn.loss.BinaryCrossEntropy import BinaryCrossEntropy
 from nn.loss.SoftmaxCrossEntropy import SoftmaxCrossEntropy
 from nn.optimizer.Adam import Adam
 from ADWIN import ADWIN
