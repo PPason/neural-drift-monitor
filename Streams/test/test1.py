@@ -63,7 +63,7 @@ animations = []
 monitor = Monitor(charts, animations, delta_t=delta_t)
 
 streamLoader = StreamLoader(mlp, monitor)
-streamLoader.perform(path="../real/INSECTS abrupt_balanced.csv", chunk_size=batch_size, normalization_method="ema")
+streamLoader.perform(path="../real/INSECTSabrupt_balanced.csv", chunk_size=batch_size, normalization_method="ema")
 
 monitor.plot()
 

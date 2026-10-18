@@ -24,4 +24,7 @@ class LoadedStream(Stream):
         return unique_classes.tolist()
 
     def get_stream(self):
-        return CSVParser(self.path, chunk_size=self.chunk_size)
+        if self.n_classes is None:
+            self.get_classes()
+
+        return CSVParser(self.path, chunk_size=self.chunk_size, classes=self.n_classes)
