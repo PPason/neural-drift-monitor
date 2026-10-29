@@ -20,8 +20,6 @@ class PerLayerMetricsChart(MetricsChart, PerLayer):
         for n_layer in range(self.n_layers):
            fig, ax = plt.subplots(nrows=2, ncols=1, figsize=(10, 10))
 
-           fig.suptitle(f"Layer {n_layer}")
-
            self.figs.append(fig)
 
            velocities = self.metrics[0][n_layer][self.cut_first_n_chunks:]

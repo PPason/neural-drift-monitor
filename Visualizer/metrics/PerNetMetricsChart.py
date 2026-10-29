@@ -12,8 +12,6 @@ class PerNetMetricsChart(MetricsChart, PerNet):
     def _create_chart(self):
         self.fig, self.ax = plt.subplots(nrows=2, ncols=1, figsize=(10, 10))
 
-        self.fig.suptitle(f"Net")
-
         velocities = self.metrics[0][self.cut_first_n_chunks:]
         accelerations = self.metrics[1][self.cut_first_n_chunks:]
         ema_velocities = self.metrics[2][self.cut_first_n_chunks:]
