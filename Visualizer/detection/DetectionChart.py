@@ -19,7 +19,7 @@ class DetectionChart(Chart):
         self.ax.set_title("Detections")
 
         if self.detector == "ema":
-            self.ax.set_ylabel("Velocity - EMA")
+            self.ax.set_ylabel("Velocity - EMA(Velocity)")
         elif self.detector == "velocity":
             self.ax.set_ylabel("Velocity")
         else:

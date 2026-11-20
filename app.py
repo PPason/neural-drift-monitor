@@ -140,7 +140,7 @@ magnitudes_per_layer = monitor.quantifier.distance_layers(detector.detected_chun
 
 detection_chart.plot()
 
-report = f"Charts and animations are saved in {SAVING_DIR}"
+report = f"Charts and animations are saved in {SAVING_DIR} \n \n"
 
 report += f"Model\n"
 
@@ -172,6 +172,8 @@ try:
 except AttributeError:
     pass
 
+print()
+
 report += "Loss function:\n"
 report += f"name: {mlp.loss_fn.name}\n\n"
 
@@ -190,7 +192,7 @@ report += "Layers:\n"
 n_layers = len(mlp.layers)
 
 for n_layer in range(n_layers):
-    report += f"Layer {n_layer}:\n"
+    report += f"Layer {n_layer + 1}:\n"
 
     activation = mlp.activation_functions[n_layer].name
     neurons = mlp.n_neurons_in_layers[n_layer]
@@ -257,7 +259,7 @@ report += f"{first_line}\n"
 report += f"{net_line}\n"
 
 for i in range(n_layers):
-    layer_line = f"  Layer {i} |"
+    layer_line = f"  Layer {i + 1} |"
 
     for j in range(n_detections):
         layer_line += f"   {magnitudes_per_layer[i][j]:.3f}   |"

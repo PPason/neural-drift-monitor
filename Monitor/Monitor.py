@@ -237,6 +237,8 @@ class Monitor:
                     chart.add_weights(
                         [pca, variance])
 
+                    chart.loss = self.mlp_losses
+
                 if isinstance(chart, PerLayer):
                     pca_to_vis = []
                     var_to_vis = []
@@ -252,6 +254,8 @@ class Monitor:
                         var_to_vis.append(variance)
 
                     chart.add_weights([pca_to_vis, var_to_vis])
+
+                    chart.loss = self.mlp_losses
 
             chart.plot()
 
