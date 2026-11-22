@@ -26,7 +26,7 @@ class ReportValidator:
             raise ValueError("analysis_type has to be a string, one of 'weights', 'biases', or 'weights_and_biases'")
 
         if not analysis_type in self.available_types:
-            raise ValueError("analysis_type has one of 'weights', 'biases', or 'weights_and_biases'")
+            raise ValueError("analysis_type has to be one of 'weights', 'biases', or 'weights_and_biases'")
 
         return True
 

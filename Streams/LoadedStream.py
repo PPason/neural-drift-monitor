@@ -27,4 +27,12 @@ class LoadedStream(Stream):
         if self.n_classes is None:
             self.get_classes()
 
-        return CSVParser(self.path, chunk_size=self.chunk_size, classes=self.n_classes)
+        n_samples = sum(1 for _ in open(self.path)) - 1
+        n_chunks = n_samples // self.chunk_size
+
+        return CSVParser(
+            self.path,
+            chunk_size=self.chunk_size,
+            classes=self.n_classes,
+            n_chunks=n_chunks
+        )
