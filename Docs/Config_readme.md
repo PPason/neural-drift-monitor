@@ -58,6 +58,8 @@ path is null. When path is not null these are ignored (but chunk_size is still r
 
 ### Report
 
+- analysis_type - "weights, "biases", "weights_and_biases".
+- initial_fit - non-negative integer, how many epochs should be performed using first chunk. It won't be included in later analysis.
 - delta_t - positive integer.
 - show - boolean.
 - cut_first_n_chunks - non-negative integer.
@@ -122,6 +124,7 @@ automatically (they are architecture specific).
         "chunk_size": 200
     },
     "report":{
+        "type": "weights",
         "delta_t": 1,
         "charts":{
             "metric":{

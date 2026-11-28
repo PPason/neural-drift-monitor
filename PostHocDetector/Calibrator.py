@@ -16,7 +16,12 @@ class Calibrator:
         signal = []
 
         for i in range(self.iterations):
-            stream = StreamGenerator(n_chunks=self.n_chunks, n_drifts=0, chunk_size=self.model.batch_size)
+            stream = StreamGenerator(n_chunks=self.n_chunks,
+                                     n_classes=self.model.layers[-1].weights.shape[1],
+                                     n_features=self.model.layers[0].weights.shape[0],
+                                     n_informative=int(0.8*self.model.layers[0].weights.shape[0]),
+                                     n_drifts=0,
+                                     chunk_size=self.model.batch_size)
 
             model = deepcopy(self.model)
 
@@ -43,7 +48,12 @@ class Calibrator:
         signal = []
 
         for i in range(self.iterations):
-            stream = StreamGenerator(n_chunks=self.n_chunks, n_drifts=0, chunk_size=self.model.batch_size)
+            stream = StreamGenerator(n_chunks=self.n_chunks,
+                                     n_classes=self.model.layers[-1].weights.shape[1],
+                                     n_features=self.model.layers[0].weights.shape[0],
+                                     n_informative=int(0.8 * self.model.layers[0].weights.shape[0]),
+                                     n_drifts=0,
+                                     chunk_size=self.model.batch_size)
 
             model = deepcopy(self.model)
 
@@ -69,7 +79,12 @@ class Calibrator:
         signal = []
 
         for i in range(self.iterations):
-            stream = StreamGenerator(n_chunks=self.n_chunks, n_drifts=0, chunk_size=self.model.batch_size)
+            stream = StreamGenerator(n_chunks=self.n_chunks,
+                                     n_classes=self.model.layers[-1].weights.shape[1],
+                                     n_features=self.model.layers[0].weights.shape[0],
+                                     n_informative=int(0.8 * self.model.layers[0].weights.shape[0]),
+                                     n_drifts=0,
+                                     chunk_size=self.model.batch_size)
 
             model = deepcopy(self.model)
 
@@ -95,7 +110,12 @@ class Calibrator:
         signal = []
 
         for i in range(self.iterations):
-            stream = StreamGenerator(n_chunks=self.n_chunks, n_drifts=0, chunk_size=self.model.batch_size)
+            stream = StreamGenerator(n_chunks=self.n_chunks,
+                                     n_classes=self.model.layers[-1].weights.shape[1],
+                                     n_features=self.model.layers[0].weights.shape[0],
+                                     n_informative=int(0.8 * self.model.layers[0].weights.shape[0]),
+                                     n_drifts=0,
+                                     chunk_size=self.model.batch_size)
 
             model = deepcopy(self.model)
 

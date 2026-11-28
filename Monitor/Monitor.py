@@ -4,9 +4,11 @@ from Visualizer.PerNet import PerNet
 from Monitor.WeightsHistory import WeightsHistory
 from Quantifier.Quantifier import Quantifier
 from Visualizer.direction_trajectory.DirectionTrajectoryChart import DirectionTrajectoryChart
+from Visualizer.kde.driftmap.DriftMapChart import DriftMapChart
 from Visualizer.kde.heatmap.WeightsHeatMapAnimation import WeightsHeatMapAnimation
 from Visualizer.kde.heatmap.WeightsHeatmapChart import WeightsHeatMapChart
 from Visualizer.metrics.MetricsChart import MetricsChart
+from Visualizer.special_trajectory.SpecialTrajectoryChart import SpecialTrajectoryChart
 from Visualizer.trajectory.TrajectoryChart import TrajectoryChart
 from Analyzer.analyzer.PerLayerAnalyzer import PerLayerAnalyzer
 from Analyzer.analyzer.PerNetAnalyzer import PerNetAnalyzer
@@ -38,6 +40,14 @@ class Monitor:
     def _flatten(self, weights):
         return np.concatenate([x.ravel() for x in weights])
 
+    def _merge_weights_and_biases(self, weights, biases):
+        params = []
+
+        for w, b in zip(weights, biases):
+            params.append(np.concatenate([w.ravel(), b.ravel()]))
+
+        return params
+
     def add_weights(self, weights):
         if not self._inited:
             self._init()
@@ -49,6 +59,20 @@ class Monitor:
 
         self.per_net_analyzer.analyze(flattened_weights)
         self.per_layer_analyzer.analyze(weights)
+
+    def add_weights_and_biases(self, weights, biases):
+        if not self._inited:
+            self._init()
+
+        params = self._merge_weights_and_biases(weights, biases)
+
+        flattened_params = self._flatten(params)
+
+        self.weights_history.put_layer(params)
+        self.weights_history.put_flattened_net(flattened_params)
+
+        self.per_net_analyzer.analyze(flattened_params)
+        self.per_layer_analyzer.analyze(params)
 
     def _get_metrics(self, metric_chart):
         metrics = None
@@ -131,6 +155,61 @@ class Monitor:
 
                     chart.add_weights([densities, used_kernel_bandwidths, coordinatess])
 
+            if isinstance(chart, DriftMapChart):
+                if isinstance(chart, PerNet):
+                    kernel_bandwidth = chart.kernel_bandwidth
+
+                    _, used_kernel_bandwidth, _ = self.quantifier.kde(self.quantifier.history.history_pca_net, kernel_bandwidth)
+
+                    chart.used_kernel_bandwidth = used_kernel_bandwidth
+
+                    values = []
+
+                    for n_window_size in chart.windows_sizes:
+
+                        values_window = []
+
+                        for i in range(n_window_size, self.quantifier.history.history_pca_net.shape[0] - n_window_size, chart.step_size):
+                            window1 = self.quantifier.history.history_pca_net[i-n_window_size:i, :]
+                            window2 = self.quantifier.history.history_pca_net[i:i+n_window_size, :]
+
+                            values_window.append(self.quantifier.hellinger_distance_kde(window1, window2, used_kernel_bandwidth))
+
+                        values.append(values_window)
+
+                    chart.add_weights(values)
+
+                if isinstance(chart, PerLayer):
+                    kernel_bandwidths = chart.kernel_bandwidth
+
+                    used_kernel_bandwidths = []
+
+                    for n_layer in range(self.weights_history.n_layers):
+                        _, used_kernel_bandwidth, _ = self.quantifier.kde(self.quantifier.history.history_pca_layer[n_layer], kernel_bandwidths[n_layer])
+                        used_kernel_bandwidths.append(used_kernel_bandwidth)
+
+                    chart.used_kernel_bandwidth = used_kernel_bandwidths
+
+                    values = []
+
+                    for n_layer in range(self.weights_history.n_layers):
+                        values_layer = []
+
+                        for n_window_size in chart.windows_sizes:
+                            values_window = []
+
+                            for i in range(n_window_size, self.quantifier.history.history_pca_net.shape[0] - n_window_size, chart.step_size):
+                                window1 = self.quantifier.history.history_pca_layer[n_layer][i-n_window_size:i, :]
+                                window2 = self.quantifier.history.history_pca_layer[n_layer][i:i+n_window_size, :]
+
+                                values_window.append(self.quantifier.hellinger_distance_kde(window1, window2, used_kernel_bandwidths[n_layer]))
+
+                            values_layer.append(values_window)
+
+                        values.append(values_layer)
+
+                    chart.add_weights(values)
+
             if isinstance(chart, TrajectoryChart):
                 if isinstance(chart, PerNet):
                     chart.add_weights([self.quantifier.history.history_pca_net, self.quantifier.history.pca_variance_net])
@@ -146,6 +225,37 @@ class Monitor:
 
                 if isinstance(chart, PerLayer):
                     chart.add_weights([self.quantifier.history.history_diff_pca_layer, self.quantifier.history.pca_variance_diff_layer])
+
+            if isinstance(chart, SpecialTrajectoryChart):
+                if isinstance(chart, PerNet):
+                    data = np.diff(self.weights_history.history_net, axis=0)
+
+                    _, variance, eigen_vectors = self.quantifier.pca(data=data, return_eigen_vectors=True)
+
+                    pca = (self.weights_history.history_net - self.weights_history.history_net[0]) @ eigen_vectors.T
+
+                    chart.add_weights(
+                        [pca, variance])
+
+                    chart.loss = self.mlp_losses
+
+                if isinstance(chart, PerLayer):
+                    pca_to_vis = []
+                    var_to_vis = []
+
+                    for n_layer in range(self.weights_history.n_layers):
+                        data = np.diff(self.weights_history.history_layer[n_layer], axis=0)
+
+                        _, variance, eigen_vectors = self.quantifier.pca(data=data, return_eigen_vectors=True)
+
+                        pca = (self.weights_history.history_layer[n_layer] - self.weights_history.history_layer[n_layer][0]) @ eigen_vectors.T
+
+                        pca_to_vis.append(pca)
+                        var_to_vis.append(variance)
+
+                    chart.add_weights([pca_to_vis, var_to_vis])
+
+                    chart.loss = self.mlp_losses
 
             chart.plot()
 

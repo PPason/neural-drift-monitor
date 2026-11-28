@@ -5,8 +5,8 @@ from Visualizer.kde.heatmap.WeightsHeatMapAnimation import WeightsHeatMapAnimati
 
 class PerLayerWeightsHeatMapAnimation(WeightsHeatMapAnimation, PerLayer):
 
-    def __init__(self, n_layers=None, window_size=100, cut_first_n_chunks=0, kernel_bandwidth='silverman', save_animation=False, filename="heatmap_animation"):
-        super().__init__(n_layers, window_size, cut_first_n_chunks, kernel_bandwidth)
+    def __init__(self, n_layers=None, window_size=100, cut_first_n_chunks=0, kernel_bandwidth='silverman', save_animation=False, filename="heatmap_animation", show=True):
+        super().__init__(n_layers, window_size, cut_first_n_chunks, kernel_bandwidth, show=show)
         self.animation = None
         self.save_animation = save_animation
         self.filename = filename
@@ -35,8 +35,15 @@ class PerLayerWeightsHeatMapAnimation(WeightsHeatMapAnimation, PerLayer):
             self.axes.append(ax)
             self.animations.append(animation)
 
-        if self.save_animation:
-            self.save()
+        try:
+            if self.save_animation:
+                self.save()
+
+            if self.show:
+                plt.show()
+        finally:
+            for n_layer in range(self.n_layers):
+                plt.close(self.figs[n_layer])
 
     def save(self):
         from save_config import SAVING_DIR

@@ -1,3 +1,5 @@
+import argparse
+import sys
 import copy
 import numpy as np
 from Config.Loader.ConfigLoader import ConfigLoader
@@ -11,8 +13,14 @@ from Streams.LoadedStream import LoadedStream
 from Visualizer.detection.DetectionChart import DetectionChart
 from save_config import SAVING_DIR
 
+parser = argparse.ArgumentParser()
+parser.add_argument("config", help="Path do json config file")
+
+args = parser.parse_args()
+config = args.config
+
 BASE_DIR = Path(__file__).parent
-config_file = BASE_DIR / "config.json"
+config_file = BASE_DIR / config
 
 validator = ConfigValidator()
 
@@ -20,7 +28,7 @@ validated_config = validator.validate_config(config_file)
 
 if validated_config is None:
     print("Config validation failed")
-    exit(0)
+    sys.exit(1)
 
 loader = ConfigLoader()
 
@@ -29,9 +37,12 @@ mlp, stream, report = loader.load_config(validated_config)
 monitor = report[0]
 loss_chart = report[1]
 detector = report[2]
-quantifier_windows = report[3]
-magnitude_window_size = quantifier_windows[0]
-angle_window_size = quantifier_windows[1]
+quantifier = report[3]
+analysis_type = report[4]
+initial_fit = report[5]
+magnitude_window_size = quantifier[0]
+magnitude_kernel_bandwidth = quantifier[1]
+magnitude_kernel_bandwidth_layers = quantifier[2]
 
 classes = stream.get_classes()
 
@@ -40,6 +51,8 @@ mapped_classes = [i for i in range(len(classes))]
 normalization_method = stream.normalization_method
 
 valid_stream = stream.get_stream()
+
+first = True
 
 while not valid_stream.is_dry():
     X_chunk, y_chunk = valid_stream.get_chunk()
@@ -54,8 +67,24 @@ while not valid_stream.is_dry():
     for i, label in enumerate(y_chunk):
         mapped_y.append(mapped_classes[classes.index(label)])
 
+    if first:
+        mlp.n_classes = len(classes)
+        mlp.n_epochs = initial_fit
+        mlp.fit(X_chunk_normalized, np.array(mapped_y), save_loss=False)
+        first = False
+        continue
+
     mlp.partial_fit(X_chunk_normalized, np.array(mapped_y), classes=classes)
-    monitor.add_weights(copy.deepcopy(mlp.weights))
+
+    match analysis_type:
+        case "weights":
+            monitor.add_weights(copy.deepcopy(mlp.weights))
+        case "biases":
+            monitor.add_weights(copy.deepcopy(mlp.biases))
+        case "weights_and_biases":
+            monitor.add_weights_and_biases(copy.deepcopy(mlp.weights), copy.deepcopy(mlp.biases))
+        case _:
+           print("Error! Analysis type not recognized")
 
 monitor.mlp_losses = mlp.losses
 
@@ -97,26 +126,21 @@ if isinstance(detector, VelocityDetector):
     velocity = monitor.per_net_analyzer.get_metrics()["velocity"]
 
     detected_regions = detector.detect(velocity)
-    detection_chart = DetectionChart(signal=velocity, detections=detected_regions, threshold=detector.threshold, detector="velocity", save_chart=True)
+    detection_chart = DetectionChart(signal=velocity, detections=detected_regions, threshold=detector.threshold, detector="velocity", save_chart=True, show=False)
 
 if isinstance(detector, EMADetector):
     velocity = monitor.per_net_analyzer.get_metrics()["velocity"]
     ema_velocity = monitor.per_net_analyzer.get_metrics()["ema_velocity"]
 
     detected_regions = detector.detect(velocity, ema_velocity)
-    detection_chart = DetectionChart(signal=np.array(velocity) - np.array(ema_velocity), detections=detected_regions, threshold=detector.threshold, detector="ema" ,save_chart=True)
+    detection_chart = DetectionChart(signal=np.array(velocity) - np.array(ema_velocity), detections=detected_regions, threshold=detector.threshold, detector="ema" ,save_chart=True, show=False)
 
-magnitudes_per_net = monitor.quantifier.distance_net(detector.detected_chunks, magnitude_window_size)
-magnitudes_per_layer = monitor.quantifier.distance_layers(detector.detected_chunks, magnitude_window_size)
-
-angles_per_net = monitor.quantifier.angle_net(detector.detected_chunks, angle_window_size)
-angles_per_layer = monitor.quantifier.angle_layers(detector.detected_chunks, angle_window_size)
+magnitudes_per_net = monitor.quantifier.distance_net(detector.detected_chunks, magnitude_window_size, magnitude_kernel_bandwidth)
+magnitudes_per_layer = monitor.quantifier.distance_layers(detector.detected_chunks, magnitude_window_size, magnitude_kernel_bandwidth_layers)
 
 detection_chart.plot()
 
-report = ""
-
-report += f"Charts and animations are saved in {SAVING_DIR}\n\n"
+report = f"Charts and animations are saved in {SAVING_DIR} \n \n"
 
 report += f"Model\n"
 
@@ -148,6 +172,8 @@ try:
 except AttributeError:
     pass
 
+print()
+
 report += "Loss function:\n"
 report += f"name: {mlp.loss_fn.name}\n\n"
 
@@ -166,7 +192,7 @@ report += "Layers:\n"
 n_layers = len(mlp.layers)
 
 for n_layer in range(n_layers):
-    report += f"Layer {n_layer}:\n"
+    report += f"Layer {n_layer + 1}:\n"
 
     activation = mlp.activation_functions[n_layer].name
     neurons = mlp.n_neurons_in_layers[n_layer]
@@ -186,6 +212,7 @@ if isinstance(stream, GeneratedStream):
     report += f"random_state: {valid_stream.random_state}\n"
     report += f"n_drifts {stream.n_drifts}\n"
     report += f"concept_sigmoid_spacing {stream.concept_sigmoid_spacing}\n"
+    report += f"incremental {stream.incremental}\n"
     report += f"n_chunks {stream.n_chunks}\n"
 
 if isinstance(stream, LoadedStream):
@@ -232,33 +259,10 @@ report += f"{first_line}\n"
 report += f"{net_line}\n"
 
 for i in range(n_layers):
-    layer_line = f"  Layer {i} |"
+    layer_line = f"  Layer {i + 1} |"
 
     for j in range(n_detections):
         layer_line += f"   {magnitudes_per_layer[i][j]:.3f}   |"
-
-    report += f"{layer_line}\n"
-
-report += "\n"
-
-report += "Trajectory angle change \n"
-report += f"Window size: {angle_window_size}\n"
-
-first_line = "  Chunks  |"
-net_line = "  Net     |"
-
-for i in range(n_detections):
-    first_line += f"    {detector.detected_chunks[i]}    |"
-    net_line += f"   {angles_per_net[i]:.3f}deg   |"
-
-report += f"{first_line}\n"
-report += f"{net_line}\n"
-
-for i in range(n_layers):
-    layer_line = f"  Layer {i} |"
-
-    for j in range(n_detections):
-        layer_line += f"   {angles_per_layer[i][j]:.3f}deg   |"
 
     report += f"{layer_line}\n"
 
@@ -279,7 +283,3 @@ print(report)
 
 with open(SAVING_DIR/'report.txt', 'w') as f:
     f.write(report)
-
-f.close()
-
-exit(0)

@@ -1,5 +1,5 @@
 from nn.MLP import MLP
-from nn.activation.LeakyReLU import LeakyReLu
+from nn.activation.LeakyReLU import LeakyReLU
 from nn.activation.Linear import Linear
 from nn.activation.ReLU import ReLU
 from nn.activation.Sigmoid import Sigmoid
@@ -7,7 +7,6 @@ from nn.activation.Softplus import Softplus
 from nn.activation.Tanh import Tanh
 from nn.initializer.He import He
 from nn.initializer.Xavier import Xavier
-from nn.loss.BinaryCrossEntropy import BinaryCrossEntropy
 from nn.loss.SoftmaxCrossEntropy import SoftmaxCrossEntropy
 from nn.optimizer.Adam import Adam
 from nn.optimizer.GradientDescent import GradientDescent
@@ -102,7 +101,7 @@ class ModelLoader:
                 case "relu":
                     activation = ReLU()
                 case "leaky_relu":
-                    activation = LeakyReLu()
+                    activation = LeakyReLU()
                 case "softplus":
                     activation = Softplus()
                 case "tanh":

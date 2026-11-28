@@ -5,8 +5,8 @@ from Visualizer.direction_trajectory.DirectionTrajectoryChart import DirectionTr
 
 class PerNetDirectionTrajectoryChart(DirectionTrajectoryChart, PerNet):
 
-    def __init__(self, n_layers=None, cut_first_n_chunks=0, every_nth=1, save_chart=False, filename="direction_trajectory_per_net"):
-        super().__init__(n_layers=n_layers, cut_first_n_chunks=cut_first_n_chunks, every_nth=every_nth)
+    def __init__(self, n_layers=None, cut_first_n_chunks=0, every_nth=1, save_chart=False, filename="direction_trajectory_per_net", show=True):
+        super().__init__(n_layers=n_layers, cut_first_n_chunks=cut_first_n_chunks, every_nth=every_nth, show=show)
         self.reduced_weights = None
         self.explained_variance = None
         self.filename = filename
@@ -29,8 +29,14 @@ class PerNetDirectionTrajectoryChart(DirectionTrajectoryChart, PerNet):
     def plot(self):
         self._create_chart()
 
-        if self.save_chart:
-            self.save()
+        try:
+            if self.save_chart:
+                self.save()
+
+            if self.show:
+                plt.show()
+        finally:
+            plt.close(self.fig)
 
     def save(self):
         from save_config import SAVING_DIR

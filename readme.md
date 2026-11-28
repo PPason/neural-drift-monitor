@@ -73,7 +73,7 @@ detected_regions = detector.detect(monitor.per_net_analyzer.get_metrics()["veloc
 
 signal = np.array(monitor.per_net_analyzer.get_metrics()["velocity"]) - np.array(monitor.per_net_analyzer.get_metrics()["ema_velocity"])
 
-detection_chart = DetectionChart(signal=signal, threshold=0.0, detector="ema", detections=deteced_regions)
+detection_chart = DetectionChart(signal=signal, threshold=0.0, detector="ema", detections=detected_regions)
 detection_chart.plot()
 
 loss_chart = LossChart(mlp.losses)

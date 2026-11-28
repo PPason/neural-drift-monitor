@@ -4,8 +4,8 @@ from Visualizer.metrics.MetricsChart import MetricsChart
 
 class PerLayerMetricsChart(MetricsChart, PerLayer):
 
-    def __init__(self, n_layers=None, cut_first_n_chunks=0, save_chart=False, filename="metrics_per_layer"):
-        super().__init__(n_layers, cut_first_n_chunks)
+    def __init__(self, n_layers=None, cut_first_n_chunks=0, save_chart=False, filename="metrics_per_layer", show=True):
+        super().__init__(n_layers, cut_first_n_chunks, show=show)
         self.filename = filename
         self.save_chart = save_chart
         self.figs = []
@@ -19,8 +19,6 @@ class PerLayerMetricsChart(MetricsChart, PerLayer):
 
         for n_layer in range(self.n_layers):
            fig, ax = plt.subplots(nrows=2, ncols=1, figsize=(10, 10))
-
-           fig.suptitle(f"Layer {n_layer}")
 
            self.figs.append(fig)
 
@@ -46,8 +44,15 @@ class PerLayerMetricsChart(MetricsChart, PerLayer):
     def plot(self):
         self._create_chart()
 
-        if self.save_chart:
-            self.save()
+        try:
+            if self.save_chart:
+                self.save()
+
+            if self.show:
+                plt.show()
+        finally:
+            for n_layer in range(self.n_layers):
+                plt.close(self.figs[n_layer])
 
     def save(self):
         from save_config import SAVING_DIR

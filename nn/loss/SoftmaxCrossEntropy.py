@@ -14,13 +14,13 @@ class SoftmaxCrossEntropy(LossFunction):
         return exp_z / (np.sum(exp_z, axis=1, keepdims=True))
 
     def value(self, y, y_pred):
-        prob = self._softmax(y_pred)
+        z = y_pred - np.max(y_pred, axis=1, keepdims=True)
 
-        log_probs = np.log(np.clip(prob, 1e-12, 1.0))
+        log_sum_exp = np.log(np.sum(np.exp(z), axis=1, keepdims=True))
+
+        log_probs = z - log_sum_exp
 
         return -np.mean(np.sum(y * log_probs, axis=1))
 
     def backward(self, y, y_pred):
-        prob = self._softmax(y_pred)
-
-        return (prob - y) / y.shape[0]
+        return (self._softmax(y_pred) - y) / y.shape[0]

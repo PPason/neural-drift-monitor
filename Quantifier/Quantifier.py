@@ -8,66 +8,7 @@ class Quantifier:
     def __init__(self):
         self.history = QuantifierHistory()
 
-    def angle_net(self, n_chunks, window_size):
-        angles = []
-
-        max_index = len(self.history.history_pca_net)
-
-        for n_chunk in n_chunks:
-            start = max(0, n_chunk - window_size)
-            end = min(max_index, n_chunk + window_size)
-
-            directions1 = self.history.history_diff_pca_net[start:n_chunk]
-            directions2 = self.history.history_diff_pca_net[n_chunk:end, :]
-
-            avg_directions1 = np.mean(directions1, axis=0)
-            avg_directions2 = np.mean(directions2, axis=0)
-
-            direction1 = avg_directions1/np.linalg.norm(avg_directions1)
-            direction2 = avg_directions2/np.linalg.norm(avg_directions2)
-
-            cross = direction1[0] * direction2[1] - direction1[1] * direction2[0]
-            dot = np.dot(direction1, direction2)
-
-            angle = np.arctan2(cross, dot)
-
-            angles.append(np.degrees(angle))
-
-        return angles
-
-    def angle_layers(self, n_chunks, window_size):
-        angles = []
-
-        for layer in self.history.history_pca_layer:
-            angl = []
-
-            max_index = len(layer)
-
-            for n_chunk in n_chunks:
-                start = max(0, n_chunk - window_size)
-                end = min(max_index, n_chunk + window_size)
-
-                directions1 = layer[start:n_chunk] - layer[start - 1:n_chunk - 1:]
-                directions2 = layer[n_chunk:end, :] - layer[n_chunk - 1:end - 1, :]
-
-                avg_directions1 = np.mean(directions1, axis=0)
-                avg_directions2 = np.mean(directions2, axis=0)
-
-                direction1 = avg_directions1 / np.linalg.norm(avg_directions1)
-                direction2 = avg_directions2 / np.linalg.norm(avg_directions2)
-
-                cross = direction1[0] * direction2[1] - direction1[1] * direction2[0]
-                dot = np.dot(direction1, direction2)
-
-                angle = np.arctan2(cross, dot)
-
-                angl.append(np.degrees(angle))
-
-            angles.append(angl)
-
-        return angles
-
-    def distance_net(self, n_chunks, window_size):
+    def distance_net(self, n_chunks, window_size, kernel_bandwidth):
         distances = []
 
         max_index = len(self.history.history_pca_net)
@@ -79,14 +20,14 @@ class Quantifier:
             data1 = self.history.history_pca_net[start:n_chunk, :]
             data2 = self.history.history_pca_net[n_chunk:end, :]
 
-            distances.append(self.hellinger_distance_kde(data1, data2))
+            distances.append(self.hellinger_distance_kde(data1, data2, kernel_bandwidth))
 
         return distances
 
-    def distance_layers(self, n_chunks, window_size):
+    def distance_layers(self, n_chunks, window_size, kernel_bandwidths):
         distances = []
 
-        for layer in self.history.history_pca_layer:
+        for i, layer in enumerate(self.history.history_pca_layer):
             dist = []
 
             max_index = len(layer)
@@ -98,14 +39,17 @@ class Quantifier:
                 data1 = layer[start:n_chunk, :]
                 data2 = layer[n_chunk:end, :]
 
-                dist.append(self.hellinger_distance_kde(data1, data2))
+                dist.append(self.hellinger_distance_kde(data1, data2, kernel_bandwidths[i]))
 
             distances.append(dist)
 
         return distances
 
-    def pca(self, data):
+    def pca(self, data, return_eigen_vectors=False):
         pca = PCA(n_components=2)
+
+        if return_eigen_vectors:
+            return pca.fit(data), pca.explained_variance_ratio_, pca.components_
 
         return pca.fit_transform(data), pca.explained_variance_ratio_
 
@@ -145,31 +89,29 @@ class Quantifier:
 
         all_data = np.vstack([data1, data2])
 
-        x_min, x_max = all_data[:, 0].min() - 1, all_data[:, 0].max() + 1
-        y_min, y_max = all_data[:, 1].min() - 1, all_data[:, 1].max() + 1
-
-        xx, yy = np.meshgrid(
-            np.linspace(x_min, x_max, 100),
-            np.linspace(y_min, y_max, 100)
-        )
-
-        grid = np.c_[xx.ravel(), yy.ravel()]
-
         kde = KernelDensity(kernel='gaussian', bandwidth=kernel_bandwidth)
-
         kde.fit(all_data)
 
-        kde1 = KernelDensity(kernel='gaussian', bandwidth=kde.bandwidth_)
-        kde2 = KernelDensity(kernel='gaussian', bandwidth=kde.bandwidth_)
+        bandwidth = kde.bandwidth_
+
+        kde1 = KernelDensity(kernel='gaussian', bandwidth=bandwidth)
+        kde2 = KernelDensity(kernel='gaussian', bandwidth=bandwidth)
 
         kde1.fit(data1)
         kde2.fit(data2)
 
-        log_density1 = kde1.score_samples(grid)
-        log_density2 = kde2.score_samples(grid)
+        x_min, x_max = all_data[:, 0].min() - 3 * bandwidth, all_data[:, 0].max() + 3 * bandwidth
+        y_min, y_max = all_data[:, 1].min() - 3 * bandwidth, all_data[:, 1].max() + 3 * bandwidth
 
-        density1 = np.exp(log_density1)
-        density2 = np.exp(log_density2)
+        xx, yy = np.meshgrid(
+            np.linspace(x_min, x_max, 200),
+            np.linspace(y_min, y_max, 200)
+        )
+
+        grid = np.c_[xx.ravel(), yy.ravel()]
+
+        density1 = np.exp(kde1.score_samples(grid)).reshape(xx.shape)
+        density2 = np.exp(kde2.score_samples(grid)).reshape(xx.shape)
 
         dx = xx[0, 1] - xx[0, 0]
         dy = yy[1, 0] - yy[0, 0]

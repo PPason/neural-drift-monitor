@@ -23,15 +23,17 @@
     "stream":{
         "path": null,
         "normalization_method": null,
-        "alpha": null,
+        "alpha": 0.05,
         "random_state": null,
-        "n_drifts": 3,
+        "n_drifts": 2,
         "concept_sigmoid_spacing": 999,
         "incremental": false,
         "n_chunks": 500,
         "chunk_size": 200
     },
     "report":{
+        "analysis_type": "weights_and_biases",
+        "initial_fit": 0,
         "delta_t": 1,
         "charts":{
             "metric":{
@@ -45,8 +47,7 @@
                  "cut_first_n_chunks": 0,
                  "every_nth": 1,
                  "per_net": true,
-                 "per_layer": true,
-                 "type": "2d"
+                 "per_layer": true
             },
             "direction_trajectory":{
                  "show": true,
@@ -55,12 +56,28 @@
                  "per_net": true,
                  "per_layer": true
             },
-            "heatmap":{
+             "special_trajectory":{
                  "show": true,
-                 "kernel_bandwidth": "silverman",
-                 "kernel_bandwidth_layers": ["silverman", "silverman"],
+                 "cut_first_n_chunks": 0,
+                 "every_nth": 1,
                  "per_net": true,
                  "per_layer": true
+            },
+            "heatmap":{
+                 "show": true,
+                 "kernel_bandwidth": 0.2,
+                 "kernel_bandwidth_layers": [0.2, 0.2],
+                 "per_net": true,
+                 "per_layer": true
+            },
+            "drift_map": {
+               "show": true,
+               "window_size": [30],
+               "step_size": 1,
+               "kernel_bandwidth": 0.2,
+               "kernel_bandwidth_layers": [0.2, 0.2],
+               "per_net": true,
+               "per_layer": true
             },
             "loss":{
                 "show": true,
@@ -70,9 +87,9 @@
         "animations":{
             "heatmap":{
                  "show": true,
-                 "kernel_bandwidth": "silverman",
-                 "kernel_bandwidth_layers": ["silverman", "silverman"],
-                 "window_size": 50,
+                 "kernel_bandwidth": 0.2,
+                 "kernel_bandwidth_layers": [0.2, 0.2],
+                 "window_size": 30,
                  "per_net": true,
                  "per_layer": true
             }
@@ -82,11 +99,12 @@
             "threshold": 0.0,
             "min_length": 17,
             "grace_period": 0,
-            "detection_moment": "max"
+            "detection_moment": "middle"
         },
         "quantifier":{
-            "window_size_magnitude": 50,
-            "window_size_angle": 50
+            "window_size": 30,
+            "kernel_bandwidth":  0.2,
+            "kernel_bandwidth_layers":  [0.2, 0.2]
         }
     }
 }

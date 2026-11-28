@@ -15,7 +15,7 @@ from Visualizer.trajectory.PerNetTrajectoryChart import PerNetTrajectoryChart
 from Analyzer.analyzer.PerLayerAnalyzer import PerLayerAnalyzer
 from Analyzer.analyzer.PerNetAnalyzer import PerNetAnalyzer
 from nn.MLP import MLP
-from nn.activation.LeakyReLU import LeakyReLu
+from nn.activation.LeakyReLU import LeakyReLU
 from nn.activation.Linear import Linear
 from nn.activation.ReLU import ReLU
 from nn.activation.Sigmoid import Sigmoid
@@ -43,8 +43,8 @@ mlp.add_optimizer(GradientDescent(learning_rate=0.001))
 mlp.add_loss_function(BinaryCrossEntropy())
 #mlp.add_regularization(Lasso(l=0.001))
 
-mlp.add_layer(100, LeakyReLu(), He())
-mlp.add_layer(100, LeakyReLu(), He())
+mlp.add_layer(100, LeakyReLU(), He())
+mlp.add_layer(100, LeakyReLU(), He())
 #mmlp.add_layer(8, ReLu(), He())
 mlp.add_layer(1, Sigmoid(), Xavier())
 

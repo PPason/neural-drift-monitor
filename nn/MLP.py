@@ -109,8 +109,11 @@ class MLP:
 
         return out
 
-    def fit(self, X, y):
+    def fit(self, X, y, save_loss=True):
         if not self.optimizer or not self.loss_function_added:
+            return None
+
+        if self.n_epochs <= 0:
             return None
 
         if not self.layers_initialized:
@@ -150,13 +153,14 @@ class MLP:
                     layer.optimizer.apply_regularization(self.regularization, layer)
                     layer.optimize()
 
-            self.losses.append(np.mean(batch_losses))
+            if save_loss:
+                self.losses.append(np.mean(batch_losses))
 
         self.is_fitted = True
 
         return self
 
-    def partial_fit(self, X, y, classes=None):
+    def partial_fit(self, X, y, classes=None, save_loss=True):
         if not self.optimizer or not self.loss_function_added:
             return None
 
@@ -198,7 +202,8 @@ class MLP:
                 layer.optimizer.apply_regularization(self.regularization, layer)
                 layer.optimize()
 
-        self.losses.append(np.mean(batch_losses))
+        if save_loss:
+            self.losses.append(np.mean(batch_losses))
 
         self.weights = self._collect_weights()
         self.biases = self._collect_biases()
@@ -212,10 +217,13 @@ class MLP:
             predictions = self._predict_forward(X)
 
             if self._classification_type == 'binary':
+                predictions = self.loss_fn._sigmoid(predictions)
+
                 return (predictions > self.threshold).astype(int).reshape(-1)
 
             else:
                 predictions = self.loss_fn._softmax(predictions)
+
                 return np.argmax(predictions, axis=1)
 
         return None
